@@ -90,6 +90,9 @@ app.Use((ctx, next) =>
 {
     ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
     ctx.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    ctx.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    // Not a full script policy: the pages still have inline scripts and onclick handlers. This part needs no page changes.
+    ctx.Response.Headers["Content-Security-Policy"] = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'";
     return next(ctx);
 });
 app.UseRouting();
