@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="EstimationStation.csproj" />
+  <Project Path="EstimationStation.Tests\EstimationStation.Tests.csproj" />
 </Solution>

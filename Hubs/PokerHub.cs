@@ -68,8 +68,11 @@ public class PokerHub : Hub
         await base.OnDisconnectedAsync(exception);
     }
 
-    public async Task JoinRoom(string roomName, string userName, bool isObserver, string? pin = null)
+    public async Task JoinRoom(string roomName, string userName, bool isObserver, string? pin = null, string? participantKey = null)
     {
+        participantKey = string.IsNullOrWhiteSpace(participantKey) ? null : participantKey.Trim();
+        if (participantKey != null && participantKey.Length > 64) participantKey = participantKey[..64];
+
         // Canonicalize once at the boundary so the group, connection map, dictionary key and
         // persisted file all agree (every downstream method reads the name back via
         // GetRoomForConnection). Reject names that have no usable characters.
@@ -110,6 +113,7 @@ public class PokerHub : Hub
         {
             ConnectionId = Context.ConnectionId,
             Name = userName,
+            Key = participantKey,
             IsObserver = isObserver
         };
 
@@ -126,7 +130,26 @@ public class PokerHub : Hub
             // re-key its chair claim and host status, and drop the stale entry — otherwise
             // a doppelganger lingers (with a non-interactive chair claim) until SignalR's
             // disconnect detection eventually catches up.
-            foreach (var stale in room.Participants.Where(p => p.Name == userName && p.ConnectionId != Context.ConnectionId).ToList())
+            // Only the same browser (matching participant key) may take over a name's old
+            // session. Someone else using a taken name is renamed instead, so knowing a
+            // display name never gives away the host role.
+            bool IsMine(Participant p) => participantKey != null && p.Key == participantKey;
+            if (room.Participants.Any(p => p.Name == userName && p.ConnectionId != Context.ConnectionId && !IsMine(p)))
+            {
+                string baseName = userName.Length > 44 ? userName[..44] : userName;
+                for (int n = 2; ; n++)
+                {
+                    var candidate = $"{baseName} ({n})";
+                    if (!room.Participants.Any(p => p.Name == candidate && p.ConnectionId != Context.ConnectionId && !IsMine(p)))
+                    {
+                        userName = candidate;
+                        participant.Name = candidate;
+                        break;
+                    }
+                }
+            }
+
+            foreach (var stale in room.Participants.Where(p => p.Name == userName && p.ConnectionId != Context.ConnectionId && IsMine(p)).ToList())
             {
                 room.Participants.Remove(stale);
                 staleConnectionIds.Add(stale.ConnectionId);
@@ -364,6 +387,18 @@ public class PokerHub : Hub
         await Clients.OthersInGroup(roomName).SendAsync("WhiteboardStroke", strokeJson);
     }
 
+    private static readonly System.Text.RegularExpressions.Regex RoomIconImage =
+        new(@"^data:image/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    // Empty/null clears. Otherwise a base64 raster image data URL (~200 KB cap) or a short glyph
+    // with no markup or quote characters: clients show the icon, so nothing else may get through.
+    public static bool IsValidRoomIcon(string? icon)
+    {
+        if (string.IsNullOrEmpty(icon)) return true;
+        if (icon.StartsWith("data:")) return icon.Length <= 280_000 && RoomIconImage.IsMatch(icon);
+        return icon.Length <= 16 && icon.IndexOfAny(['<', '>', '"', '\'', '&', '`', '\\']) < 0;
+    }
+
     // AP1: host sets the room identity icon (emoji glyph or a data: URL image).
     public async Task SetRoomIcon(string? icon)
     {
@@ -371,11 +406,7 @@ public class PokerHub : Hub
         if (roomName == null) return;
         var room = _roomService.GetRoom(roomName);
         if (room == null || room.HostConnectionId != Context.ConnectionId) return;
-        if (icon != null)
-        {
-            if (icon.Length > 280_000) return;                       // ~200 KB image cap
-            if (!icon.StartsWith("data:") && icon.Length > 16) return; // emoji glyph only otherwise
-        }
+        if (!IsValidRoomIcon(icon)) return;
         lock (room) { room.RoomIcon = string.IsNullOrEmpty(icon) ? null : icon; }
         _roomService.SaveRoom(room);
         await Clients.Group(roomName).SendAsync("RoomIconChanged", room.RoomIcon);
@@ -387,6 +418,7 @@ public class PokerHub : Hub
         if (roomName == null) return;
         var room = _roomService.GetRoom(roomName);
         if (room == null) return;
+        if (!CanChangeRoomSetting(room, Context.ConnectionId)) return;
         lock (room) { room.WhiteboardStrokes.Clear(); }
         _roomService.SaveRoom(room);
         await Clients.Group(roomName).SendAsync("WhiteboardCleared");
@@ -492,6 +524,7 @@ public class PokerHub : Hub
         if (roomName == null) return;
         var room = _roomService.GetRoom(roomName);
         if (room == null) return;
+        if (!CanChangeRoomSetting(room, Context.ConnectionId)) return;
 
         try
         {

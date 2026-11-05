@@ -396,6 +396,10 @@ public class Participant
 {
     public string ConnectionId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
+    // Random per-browser id sent on join. Only the same key may take over a name's old session
+    // (host role, chairs); never sent to other clients and never written to the room file.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? Key { get; set; }
     public string? Vote { get; set; }
     public bool IsObserver { get; set; } = false;
     public bool IsGhost { get; set; } = false;

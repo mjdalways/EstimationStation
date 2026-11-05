@@ -17,6 +17,14 @@
     <Content Remove="wwwroot\js\wgt-test.js" />
   </ItemGroup>
 
+  <!-- The test project lives in a subfolder; keep it out of this project's build and publish. -->
+  <ItemGroup>
+    <Compile Remove="EstimationStation.Tests\**" />
+    <Content Remove="EstimationStation.Tests\**" />
+    <None Remove="EstimationStation.Tests\**" />
+    <EmbeddedResource Remove="EstimationStation.Tests\**" />
+  </ItemGroup>
+
   <!-- rooms\ holds local test rooms (the app's data folder). Never publish it: uploading would put test rooms on
        the live site and could overwrite a real room with the same name. -->
   <ItemGroup>

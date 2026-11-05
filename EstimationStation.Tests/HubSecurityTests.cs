@@ -1,0 +1,159 @@
+using System.Collections.Concurrent;
+using System.Text.Json;
+using EstimationStation.Hubs;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.SignalR.Client;
+using Xunit;
+
+namespace EstimationStation.Tests;
+
+public class RoomIconRuleTests
+{
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("", true)]
+    [InlineData("🎯", true)]
+    [InlineData("data:image/png;base64,iVBORw0KGgo=", true)]
+    [InlineData("data:image/jpeg;base64,/9j/4AAQ", true)]
+    [InlineData("data:x\" onerror=\"alert(1)", false)]
+    [InlineData("data:image/svg+xml;base64,PHN2Zz4=", false)]
+    [InlineData("data:image/png;base64,AAAA\" onerror=\"x", false)]
+    [InlineData("data:text/html;base64,PHNjcmlwdD4=", false)]
+    [InlineData("<b>", false)]
+    [InlineData("a\"b", false)]
+    [InlineData("this is far too long for a glyph", false)]
+    public void Icon_validation(string? icon, bool expected) =>
+        Assert.Equal(expected, PokerHub.IsValidRoomIcon(icon));
+}
+
+/// <summary>Starts the real app in memory with rooms stored in a temp folder.</summary>
+public class HubFixture : WebApplicationFactory<Program>
+{
+    private readonly string _roomsDir = Path.Combine(Path.GetTempPath(), "es-tests-" + Guid.NewGuid().ToString("N"));
+
+    protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
+    {
+        Directory.CreateDirectory(_roomsDir);
+        builder.UseSetting("RoomStoragePath", _roomsDir);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        try { Directory.Delete(_roomsDir, true); } catch { /* best effort */ }
+    }
+
+    public async Task<TestClient> Join(string room, string name, string? key)
+    {
+        var c = new TestClient(this);
+        await c.Conn.StartAsync();
+        c.ConnectionId = c.Conn.ConnectionId!;
+        await c.Conn.InvokeAsync("JoinRoom", room, name, false, null, key);
+        await c.WaitFor("RoomState");
+        return c;
+    }
+}
+
+public class TestClient : IAsyncDisposable
+{
+    private readonly ConcurrentQueue<string> _events = new();
+    public HubConnection Conn { get; }
+    public string ConnectionId = "";
+    public JsonElement State { get; private set; }
+    public string? Icon { get; private set; }
+
+    public TestClient(HubFixture f)
+    {
+        Conn = new HubConnectionBuilder()
+            .WithUrl(new Uri(f.Server.BaseAddress, "/pokerhub"), o =>
+            {
+                o.HttpMessageHandlerFactory = _ => f.Server.CreateHandler();
+                o.Transports = HttpTransportType.LongPolling;
+            })
+            .Build();
+        Conn.On<JsonElement>("RoomState", s => { State = s; _events.Enqueue("RoomState"); });
+        Conn.On<string?>("RoomIconChanged", i => { Icon = i; _events.Enqueue("RoomIconChanged"); });
+        Conn.On("WhiteboardCleared", () => _events.Enqueue("WhiteboardCleared"));
+        Conn.On<string>("RemovedFromRoom", _ => _events.Enqueue("RemovedFromRoom"));
+    }
+
+    public bool IsHost => State.GetProperty("isHost").GetBoolean();
+    public string MyName => State.GetProperty("participants").EnumerateArray()
+        .First(p => p.GetProperty("connectionId").GetString() == ConnectionId).GetProperty("name").GetString()!;
+
+    public async Task WaitFor(string evt, int ms = 3000)
+    {
+        if (!await SeesWithin(evt, ms)) throw new TimeoutException("No " + evt);
+    }
+
+    public async Task<bool> SeesWithin(string evt, int ms)
+    {
+        var end = DateTime.UtcNow.AddMilliseconds(ms);
+        while (DateTime.UtcNow < end)
+        {
+            if (_events.Contains(evt)) return true;
+            await Task.Delay(25);
+        }
+        return false;
+    }
+
+    public ValueTask DisposeAsync() => Conn.DisposeAsync();
+}
+
+public class HubSecurityTests : IClassFixture<HubFixture>
+{
+    private readonly HubFixture _f;
+    public HubSecurityTests(HubFixture f) => _f = f;
+
+    [Fact]
+    public async Task Same_name_different_browser_does_not_take_host()
+    {
+        await using var host = await _f.Join("take-over", "Alice", "key-alice");
+        Assert.True(host.IsHost);
+
+        await using var intruder = await _f.Join("take-over", "Alice", "key-someone-else");
+
+        Assert.False(intruder.IsHost);
+        Assert.Equal("Alice (2)", intruder.MyName);
+        Assert.False(await host.SeesWithin("RemovedFromRoom", 500)); // host session untouched
+    }
+
+    [Fact]
+    public async Task Same_browser_rejoining_keeps_host()
+    {
+        await using var first = await _f.Join("rejoin", "Bob", "key-bob");
+        await using var second = await _f.Join("rejoin", "Bob", "key-bob");
+
+        Assert.True(second.IsHost);
+        Assert.Equal("Bob", second.MyName);
+        await first.WaitFor("RemovedFromRoom");
+    }
+
+    [Fact]
+    public async Task Room_icon_rejects_markup_and_accepts_emoji()
+    {
+        await using var host = await _f.Join("icon", "Host", "k1");
+
+        await host.Conn.InvokeAsync("SetRoomIcon", "data:x\" onerror=\"alert(1)");
+        Assert.False(await host.SeesWithin("RoomIconChanged", 600));
+
+        await host.Conn.InvokeAsync("SetRoomIcon", "🎯");
+        await host.WaitFor("RoomIconChanged");
+        Assert.Equal("🎯", host.Icon);
+    }
+
+    [Fact]
+    public async Task Whiteboard_clear_respects_host_only_lock()
+    {
+        await using var host = await _f.Join("lock", "Host", "k1");
+        await using var guest = await _f.Join("lock", "Guest", "k2");
+        await host.Conn.InvokeAsync("SetSettingsLock", "hostonly");
+
+        await guest.Conn.InvokeAsync("WhiteboardClear");
+        Assert.False(await host.SeesWithin("WhiteboardCleared", 600));
+
+        await host.Conn.InvokeAsync("WhiteboardClear");
+        await guest.WaitFor("WhiteboardCleared");
+    }
+}

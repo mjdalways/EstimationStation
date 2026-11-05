@@ -213,25 +213,55 @@ window.RoomSceneNet = {
     }
 };
 
+// Random per-browser id sent on JoinRoom: only the same browser can take over its own old
+// session (host role, chair) after a reconnect; someone else using the same display name can't.
+var _participantKeyMem = null;
+function _participantKey() {
+    try {
+        var k = localStorage.getItem('es_participantKey');
+        if (!k) {
+            k = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+                : Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+            localStorage.setItem('es_participantKey', k);
+        }
+        return k;
+    } catch (e) {
+        if (!_participantKeyMem) _participantKeyMem = String(Math.random()).slice(2) + Date.now();
+        return _participantKeyMem;
+    }
+}
+
 // AP1: room identity icon. Host sets; everyone applies to the navbar badge + favicon.
 window.setRoomIcon = function (icon) {
     if (connection) connection.invoke('SetRoomIcon', icon || '').catch(function(e){ console.error('SetRoomIcon failed', e); });
 };
+// Mirrors PokerHub.IsValidRoomIcon: saved rooms may hold older, unchecked values.
+var _ROOM_ICON_IMG = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
+function _validRoomIcon(icon) {
+    if (typeof icon !== 'string' || !icon) return false;
+    if (icon.indexOf('data:') === 0) return _ROOM_ICON_IMG.test(icon);
+    return icon.length <= 16 && !/[<>"'&`\\]/.test(icon);
+}
 function _applyRoomIcon(icon) {
+    if (!_validRoomIcon(icon)) icon = null;
     var badge = document.getElementById('roomIconBadge');
     if (badge) {
         if (icon) {
             badge.classList.remove('d-none'); badge.classList.add('d-inline-flex');
-            badge.innerHTML = (typeof icon === 'string' && icon.indexOf('data:') === 0)
-                ? '<img src="' + icon + '" alt="Room icon" style="height:26px;width:26px;object-fit:cover;border-radius:5px;">'
-                : _escIcon(icon);
+            if (icon.indexOf('data:') === 0) {
+                var img = document.createElement('img');
+                img.src = icon; img.alt = 'Room icon';
+                img.style.cssText = 'height:26px;width:26px;object-fit:cover;border-radius:5px;';
+                badge.replaceChildren(img);
+            } else {
+                badge.textContent = icon;
+            }
         } else {
-            badge.classList.add('d-none'); badge.classList.remove('d-inline-flex'); badge.innerHTML = '';
+            badge.classList.add('d-none'); badge.classList.remove('d-inline-flex'); badge.replaceChildren();
         }
     }
     _setFavicon(icon);
 }
-function _escIcon(s){ return String(s).replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function _setFavicon(icon) {
     try {
         var href;
@@ -601,7 +631,7 @@ async function initSignalR() {
         // Room Scene reads window.ROOM_CONFIG.connectionId to know which seat is "mine".
         if (window.ROOM_CONFIG) ROOM_CONFIG.connectionId = myConnectionId;
         const _savedPin = sessionStorage.getItem('es_roomPin_' + ROOM_CONFIG.roomName) || null;
-        await connection.invoke('JoinRoom', ROOM_CONFIG.roomName, ROOM_CONFIG.playerName, isObserver, _savedPin);
+        await connection.invoke('JoinRoom', ROOM_CONFIG.roomName, ROOM_CONFIG.playerName, isObserver, _savedPin, _participantKey());
         if (typeof initVoiceRecognition === 'function') initVoiceRecognition();
         _promptSoundPreferenceOnce();
     } catch (err) {
@@ -1371,7 +1401,7 @@ function registerHandlers() {
         document.body.classList.remove('conn-lost');
         _showConnBanner('reconnected', '✓ Reconnected');
         setTimeout(_hideConnBanner, 3000);
-        connection.invoke('JoinRoom', ROOM_CONFIG.roomName, ROOM_CONFIG.playerName, isObserver, _rPin);
+        connection.invoke('JoinRoom', ROOM_CONFIG.roomName, ROOM_CONFIG.playerName, isObserver, _rPin, _participantKey());
     });
 
     connection.on('Error', (msg) => {
@@ -2064,7 +2094,7 @@ function submitPin() {
     if (_pendingRoomName) {
         // Re-join after PIN prompt
         sessionStorage.setItem('es_roomPin_' + _pendingRoomName, pin);
-        connection.invoke('JoinRoom', _pendingRoomName, _pendingUserName, _pendingIsObserver, pin).catch(console.error);
+        connection.invoke('JoinRoom', _pendingRoomName, _pendingUserName, _pendingIsObserver, pin, _participantKey()).catch(console.error);
         _pendingRoomName = null;
     } else if (pin) {
         connection.invoke('SetRoomPin', pin).catch(console.error);          // Set PIN
@@ -2191,7 +2221,7 @@ async function toggleObserver(enabled) {
     try {
         await connection.invoke('LeaveRoom');
         const _pin2 = sessionStorage.getItem('es_roomPin_' + ROOM_CONFIG.roomName) || null;
-        await connection.invoke('JoinRoom', ROOM_CONFIG.roomName, ROOM_CONFIG.playerName, enabled, _pin2);
+        await connection.invoke('JoinRoom', ROOM_CONFIG.roomName, ROOM_CONFIG.playerName, enabled, _pin2, _participantKey());
     } catch(e) { console.error(e); }
 }
 

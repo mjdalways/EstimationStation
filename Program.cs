@@ -127,3 +127,5 @@ app.MapControllerRoute(
 app.MapHub<PokerHub>("/pokerhub");
 
 app.Run();
+
+public partial class Program { } // lets EstimationStation.Tests start the app
