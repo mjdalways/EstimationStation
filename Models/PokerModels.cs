@@ -2,6 +2,8 @@ namespace EstimationStation.Models;
 
 public class Room
 {
+    internal SemaphoreSlim JiraImportGate { get; } = new(1, 1);
+    internal long NextJiraImportAt { get; set; }
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Name { get; set; } = string.Empty;
     public List<Participant> Participants { get; set; } = new();
@@ -305,6 +307,9 @@ public class Room
     public bool PetEnabled { get; set; } = true;
     public bool PlanningOnly { get; set; }
     public string? ReflectionBoardCode { get; set; }
+    public Guid? ReflectionBoardRequestId { get; set; }
+    public string? ReflectionBoardOwnerHash { get; set; }
+    internal SemaphoreSlim ReflectionBoardCreation { get; } = new(1, 1);
     public List<RoomPushSubscription> PushSubscriptions { get; set; } = new();
     public DateTime LastRoomPushUtc { get; set; }
 }

@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="QRCoder" Version="1.8.1" />
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.1" />
     <PackageReference Include="WebPush" Version="1.0.13" />
     <None Include=".github\copilot-instructions.md" />
     <InternalsVisibleTo Include="EstimationStation.Tests" />

@@ -54,7 +54,15 @@ builder.Services.AddSingleton<LeaveRequestStore>();
 builder.Services.AddHostedService<RoomCleanupService>();
 builder.Services.AddHostedService<RoomPersistenceService>();
 builder.Services.AddHostedService<ParticipantSweepService>();
-builder.Services.AddHttpClient("jira");
+builder.Services.AddHttpClient("jira", client => client.MaxResponseContentBufferSize = 8 * 1024 * 1024)
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddHttpClient("reflection-boards", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(12);
+    client.MaxResponseContentBufferSize = 16 * 1024;
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+    .RemoveAllLoggers();
+builder.Services.AddSingleton<ReflectionBoardClient>();
 builder.Services.AddHttpClient("github-issues", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(15);

@@ -22,6 +22,7 @@ public class PokerHub : Hub
     private readonly GitHubIssueService _gitHubIssues;
     private readonly ResultsWebhookService _resultsWebhook;
     private readonly RoomPushService _roomPush;
+    private readonly ReflectionBoardClient _reflectionBoards;
 
     // AD3 — Pending setting-change requests for "ask" lock mode
     private static readonly ConcurrentDictionary<string, PendingSettingRequest> _pendingRequests = new();
@@ -46,12 +47,13 @@ public class PokerHub : Hub
     public PokerHub(RoomService roomService, JiraService jiraService, LeaveRequestStore leaveStore, WordListService wordList, CrosswordGenerator crosswordGen,
         WordSearchGenerator wordSearchGen, SpellingBeeGenerator spellingBeeGen, JumbleGenerator jumbleGen,
         ConnectionsGenerator connectionsGen, RoomCreationGuard roomGuard, GitHubIssueService gitHubIssues,
-        ResultsWebhookService resultsWebhook, RoomPushService roomPush)
+        ResultsWebhookService resultsWebhook, RoomPushService roomPush, ReflectionBoardClient reflectionBoards)
     {
         _roomGuard = roomGuard;
         _gitHubIssues = gitHubIssues;
         _resultsWebhook = resultsWebhook;
         _roomPush = roomPush;
+        _reflectionBoards = reflectionBoards;
         _connectionsGen = connectionsGen;
         _roomService = roomService;
         _jiraService = jiraService;
@@ -1022,17 +1024,73 @@ public class PokerHub : Hub
     {
         var room = GetSetupRoom();
         code = string.IsNullOrWhiteSpace(code) ? null : code.Trim().ToUpperInvariant();
-        if (code != null && !System.Text.RegularExpressions.Regex.IsMatch(code, "^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$"))
+        if (code != null && !ReflectionBoardClient.BoardCode().IsMatch(code))
             throw new HubException("Enter the eight-character Reflection Station board code.");
 
         lock (room)
         {
             EnsureSetupHost(room);
-            room.ReflectionBoardCode = code;
+            if (room.ReflectionBoardCreation.CurrentCount == 0)
+                throw new HubException("Wait for board creation to finish before changing the link.");
+            if (code == null || room.ReflectionBoardCode != code)
+            {
+                room.ReflectionBoardRequestId = null;
+                room.ReflectionBoardOwnerHash = null;
+                room.ReflectionBoardCode = code;
+            }
             _roomService.SaveRoom(room);
         }
 
         await Clients.Group(room.Name).SendAsync("ReflectionBoardUpdated", code);
+    }
+
+    public async Task<string> CreateReflectionBoard()
+    {
+        var room = GetSetupRoom();
+        if (!_reflectionBoards.Enabled) throw new HubException("Reflection Station board creation is unavailable.");
+        if (!room.ReflectionBoardCreation.Wait(0))
+            throw new HubException("Reflection Station is already opening a board for this room.");
+        try
+        {
+            Guid requestId;
+            string name;
+            lock (room)
+            {
+                EnsureSetupHost(room);
+                var host = room.Participants.First(p => p.ConnectionId == Context.ConnectionId);
+                if (string.IsNullOrEmpty(host.Key)) throw new HubException("Rejoin the room before creating a retro board.");
+                var owner = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(host.Key)));
+                if (room.ReflectionBoardRequestId.HasValue && room.ReflectionBoardOwnerHash != owner
+                    || room.ReflectionBoardRequestId == null && room.ReflectionBoardCode != null)
+                    throw new HubException("Clear the current board link before creating a different board.");
+                if (RateLimited("reflectionBoard", TimeSpan.FromSeconds(3)))
+                    throw new HubException("Wait a few seconds before trying again.");
+                requestId = room.ReflectionBoardRequestId ??= Guid.NewGuid();
+                room.ReflectionBoardOwnerHash = owner;
+                name = host.Name;
+                _roomService.SaveImmediately(room);
+            }
+
+            (string Code, string FacilitatorUrl) board;
+            try
+            {
+                board = await _reflectionBoards.CreateAsync(requestId, room.Name + " retro", name, Context.ConnectionAborted);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or OperationCanceledException
+                or System.Text.Json.JsonException)
+            {
+                throw new HubException("Could not open a Reflection Station board. Try again in a moment.");
+            }
+            lock (room)
+            {
+                EnsureSetupHost(room);
+                room.ReflectionBoardCode = board.Code;
+                _roomService.SaveImmediately(room);
+            }
+            await Clients.Group(room.Name).SendAsync("ReflectionBoardUpdated", board.Code);
+            return board.FacilitatorUrl;
+        }
+        finally { room.ReflectionBoardCreation.Release(); }
     }
 
     public async Task<int> PostRoomResults(string provider, string webhook)
@@ -1906,10 +1964,28 @@ public class PokerHub : Hub
             return;
         }
 
+        if (!room.JiraImportGate.Wait(0))
+            throw new HubException("A Jira import is already running in this room.");
+        try
+        {
+            var now = Environment.TickCount64;
+            if (now < room.NextJiraImportAt)
+                throw new HubException("Wait a few seconds before trying another Jira import.");
+            room.NextJiraImportAt = now + 5_000;
+            await ImportJiraIssues(room, validatedDomain, email, token, jql);
+        }
+        finally
+        {
+            room.JiraImportGate.Release();
+        }
+    }
+
+    private async Task ImportJiraIssues(Room room, string domain, string email, string token, string jql)
+    {
         List<JiraIssue> issues;
         try
         {
-            issues = await _jiraService.FetchIssuesAsync(validatedDomain, email, token, jql);
+            issues = await _jiraService.FetchIssuesAsync(domain, email, token, jql, cancellationToken: Context.ConnectionAborted);
         }
         catch (Exception ex)
         {
@@ -1920,8 +1996,12 @@ public class PokerHub : Hub
         var stories = new List<Story>();
         lock (room)
         {
+            if (room.Participants.All(p => p.ConnectionId != Context.ConnectionId)) return;
+            var imported = room.Stories.Where(s => s.JiraKey != null).Select(s => s.JiraUrl ?? s.JiraKey!)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var issue in issues)
             {
+                if (string.IsNullOrWhiteSpace(issue.Key) || !imported.Add(issue.Url)) continue;
                 var story = new Story
                 {
                     Title = $"[{issue.Key}] {issue.Summary}",
@@ -1937,7 +2017,7 @@ public class PokerHub : Hub
         }
 
         _roomService.SaveRoom(room);
-        await Clients.Group(roomName).SendAsync("StoriesImported", stories.Select(s => new
+        await Clients.Group(room.Name).SendAsync("StoriesImported", stories.Select(s => new
         {
             id = s.Id,
             title = s.Title,

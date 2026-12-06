@@ -34,7 +34,7 @@ public class FileRoomRepository : IRoomRepository
         catch { return null; }
     }
 
-    public void SaveRoom(Room room)
+    public void SaveRoom(Room room, bool requireSuccess = false)
     {
         try
         {
@@ -61,7 +61,7 @@ public class FileRoomRepository : IRoomRepository
                 throw;
             }
         }
-        catch { /* log in production */ }
+        catch when (!requireSuccess) { /* the periodic persistence path is best effort */ }
     }
 
     public void DeleteRoom(string name)

@@ -121,6 +121,13 @@ public class RoomService
         }
     }
 
+    // Save the request identity before calling a remote service that can create durable state.
+    internal void SaveImmediately(Room room)
+    {
+        SaveRoom(room);
+        _repo.SaveRoom(room, requireSuccess: true);
+    }
+
     public Room? GetRoom(string roomName)
     {
         _rooms.TryGetValue(NormalizeName(roomName), out var room);

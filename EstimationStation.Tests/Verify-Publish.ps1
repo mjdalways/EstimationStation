@@ -16,7 +16,7 @@ try {
         }
     }
 
-    $required = 'EstimationStation.exe', 'web.config', 'QRCoder.dll', 'WebPush.dll'
+    $required = 'EstimationStation.exe', 'web.config', 'QRCoder.dll', 'WebPush.dll', 'Magick.Native-Q8-x86.dll', 'wwwroot/js/room-contact-shading.js'
     foreach ($relativePath in $required) {
         if (-not (Test-Path -LiteralPath (Join-Path $output $relativePath) -PathType Leaf)) {
             throw "Missing publish content: $relativePath"

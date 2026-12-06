@@ -60,6 +60,15 @@ The local .NET and headless Edge run passed all 66 cases with no failures or ski
 
 Restore from the public feed with `dotnet restore EstimationStation.Tests/EstimationStation.Tests.csproj --source https://api.nuget.org/v3/index.json`. Run the suite with `dotnet test EstimationStation.Tests/EstimationStation.Tests.csproj --no-restore`. The browser tests use installed Edge on Windows, or Playwright Chromium when Edge is unavailable. Set `ESTIMATION_TEST_BROWSER_CHANNEL` to select a different installed Playwright channel. The AlwaysPuzzled browser test reads the sibling checkout. Run the Windows publish check with `./EstimationStation.Tests/Verify-Publish.ps1`.
 
+## Later code-only follow-ups
+
+- Jira story imports run one at a time per room with a five-second cooldown. Issues already linked from the same Jira site are skipped.
+- The Room Scene re-encodes new PNG, JPEG, GIF and WebP uploads, rejects invalid or oversized decoded images, and measures storage against the resulting file. Existing uploads and the video path remain available.
+- To enable creation from an estimation room, deploy the matching ReflectionStation update and configure the same secret of at least 32 characters on both apps as `ReflectionIntegration__SharedKey`. EstimationStation uses its configured `CompanionSites__ReflectionStation` HTTPS address. Keep the shared key in deployment settings. A room shares the public board code, and the host opens a private, one-time facilitator link.
+- Contact shading is optional under **High** quality in the 3D Room Scene. Astronaut and Fox are available in the Room Designer character selector and use the existing joint animations.
+
+Local verification passed 72 EstimationStation tests, 93 ReflectionStation tests, and both Windows x86 folder publishes.
+
 ## Review findings and follow-ups
 
 ### 1. Verify the live backup and the publish package
@@ -88,8 +97,8 @@ Restore from the public feed with `dotnet restore EstimationStation.Tests/Estima
 
 | Item | Scope and status |
 | --- | --- |
-| **Room Scene follow-ups** | Optional post-processing, texture compression, and additional character styles remain future ideas. The December work implements a jointed humanoid glTF, the remaining chair models, soft window lighting, and personal rendering controls. [Feature 6 follow-up and appendices](Feature6_Fable5.md) |
-| **Integration follow-ups** | ReflectionStation now supports a shared link to a retro board. Consolidating the apps remains a separate idea. The v6 plan shelves Azure DevOps and Linear. [Feature ideas](../Docs/Reviewed/Docs/site-estimationstation.html#feat), [Shared opportunities](../Docs/Reviewed/Docs/site-shared.html), [v6 decisions](FEATURE-PLAN-6.0.md) |
+| **Room Scene follow-ups** | Further effects such as selective bloom and more character styles remain future ideas. The December work includes reduced textures, optional contact shading, and four characters. [Feature 6 follow-up and appendices](Feature6_Fable5.md) |
+| **Integration follow-ups** | A room host can create and share a ReflectionStation board when both deployments are configured. Consolidating the apps remains a separate idea. The v6 plan shelves Azure DevOps and Linear. [Feature ideas](../Docs/Reviewed/Docs/site-estimationstation.html#feat), [Shared opportunities](../Docs/Reviewed/Docs/site-shared.html), [v6 decisions](FEATURE-PLAN-6.0.md) |
 
 ## Source reconciliation and patch conventions
 

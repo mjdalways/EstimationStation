@@ -19,6 +19,8 @@ namespace EstimationStation.Tests;
 public sealed class IntegrationFixture : HubFixture
 {
     public ConcurrentQueue<OutboundRequest> Requests { get; } = new();
+    public TaskCompletionSource JiraStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    public TaskCompletionSource ReleaseJira { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly VapidDetails _keys = VapidHelper.GenerateVapidKeys();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -27,23 +29,34 @@ public sealed class IntegrationFixture : HubFixture
         builder.UseSetting("WebPush:Subject", "mailto:integration@example.test");
         builder.UseSetting("WebPush:PublicKey", _keys.PublicKey);
         builder.UseSetting("WebPush:PrivateKey", _keys.PrivateKey);
+        builder.UseSetting("ReflectionIntegration:SharedKey", new string('k', 48));
         builder.ConfigureTestServices(services =>
         {
-            foreach (var name in new[] { "github-issues", "results-webhooks", "room-push" })
-                services.AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(() => new InterceptedTransport(Requests));
+            foreach (var name in new[] { "github-issues", "results-webhooks", "room-push", "jira", "reflection-boards" })
+                services.AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(() => new InterceptedTransport(this));
         });
     }
 
     public sealed record OutboundRequest(Uri Uri, string? Authorization, string? Payload, string? ContentType);
 
-    private sealed class InterceptedTransport(ConcurrentQueue<OutboundRequest> requests) : HttpMessageHandler
+    private sealed class InterceptedTransport(IntegrationFixture fixture) : HttpMessageHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var uri = request.RequestUri!;
-            requests.Enqueue(new(uri, request.Headers.Authorization?.ToString(),
+            fixture.Requests.Enqueue(new(uri, request.Headers.Authorization?.ToString(),
                 request.Content == null ? null : await request.Content.ReadAsStringAsync(cancellationToken),
                 request.Content?.Headers.ContentType?.MediaType));
+            if (uri.Host == "fixture.atlassian.net")
+            {
+                fixture.JiraStarted.TrySetResult();
+                await fixture.ReleaseJira.Task.WaitAsync(cancellationToken);
+                return new(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("""{"issues":[{"key":"TEST-1","fields":{"summary":"An issue"}}]}""",
+                        Encoding.UTF8, "application/json")
+                };
+            }
             return uri.Host switch
             {
                 "api.github.com" => new(HttpStatusCode.OK)
@@ -54,6 +67,11 @@ public sealed class IntegrationFixture : HubFixture
                         """, Encoding.UTF8, "application/json")
                 },
                 "hooks.slack.com" or "example.webhook.office.com" => new(HttpStatusCode.OK),
+                "reflectionstation.mjdalways.com" => new(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("""{"code":"ABCD2345","ticket":"0123456789012345678901234567890123456789012"}""",
+                        Encoding.UTF8, "application/json")
+                },
                 "fcm.googleapis.com" => new(uri.AbsolutePath.EndsWith("expired") ? HttpStatusCode.Gone : HttpStatusCode.Created)
                 { Content = new StringContent("") },
                 _ => throw new InvalidOperationException("The test transport received an unrecognized destination.")
@@ -64,6 +82,50 @@ public sealed class IntegrationFixture : HubFixture
 
 public class IntegrationRegressionTests(IntegrationFixture app) : IClassFixture<IntegrationFixture>
 {
+    [Fact]
+    public async Task Jira_import_limits_parallel_work_and_skips_already_linked_issues()
+    {
+        const string name = "jira-import-limit";
+        await using var host = await app.Join(name, "Host", "host");
+        await using var guest = await app.Join(name, "Guest", "guest");
+        async Task Import(TestClient client) =>
+            await client.Conn.InvokeAsync("ImportFromJira", "fixture.atlassian.net", "jira@example.test", "test", "project = TEST");
+        var first = Import(host);
+        try
+        {
+            await app.JiraStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await Assert.ThrowsAsync<HubException>(() => Import(guest));
+        }
+        finally { app.ReleaseJira.TrySetResult(); }
+        await first;
+        await Assert.ThrowsAsync<HubException>(() => Import(guest));
+        Assert.Single(app.Requests, r => r.Uri.Host == "fixture.atlassian.net");
+
+        var room = app.Services.GetRequiredService<RoomService>().GetRoom(name)!;
+        room.NextJiraImportAt = 0;
+        await Import(guest);
+        Assert.Equal("TEST-1", Assert.Single(room.Stories).JiraKey);
+    }
+
+    [Fact]
+    public async Task Reflection_creation_is_host_only_and_the_private_link_stays_out_of_room_state()
+    {
+        const string name = "linked-retro";
+        await using var host = await app.Join(name, "Host", "host");
+        await using var guest = await app.Join(name, "Guest", "guest");
+        await Assert.ThrowsAsync<HubException>(() => guest.Conn.InvokeAsync<string>("CreateReflectionBoard"));
+        var privateUrl = await host.Conn.InvokeAsync<string>("CreateReflectionBoard");
+        Assert.StartsWith("https://reflectionstation.mjdalways.com/integration/estimation/open#", privateUrl);
+        var request = Assert.Single(app.Requests, r => r.Uri.Host == "reflectionstation.mjdalways.com");
+        Assert.Equal("/integration/estimation/boards", request.Uri.AbsolutePath);
+        using var json = JsonDocument.Parse(request.Payload!);
+        Assert.Equal("Host", json.RootElement.GetProperty("facilitatorName").GetString());
+        await using var late = await app.Join(name, "Late", "late");
+        Assert.Equal("ABCD2345", late.State.GetProperty("reflectionBoardCode").GetString());
+        Assert.DoesNotContain(privateUrl, late.State.GetRawText());
+        Assert.DoesNotContain(privateUrl, File.ReadAllText(Path.Combine(app.RoomsPath, name + ".json")));
+    }
+
     [Fact]
     public async Task GitHub_import_accepts_issues_deduplicates_and_does_not_save_the_token()
     {

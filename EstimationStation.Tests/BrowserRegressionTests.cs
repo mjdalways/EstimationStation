@@ -438,6 +438,59 @@ public class BrowserRegressionTests(BrowserFixture app) : IClassFixture<BrowserF
     }
 
     [Fact]
+    public async Task Contact_shading_draws_only_when_enabled_in_high_perspective_mode()
+    {
+        app.PrepareRoom("contact-shading");
+        await using var context = await app.NewBrowser();
+        var page = await context.NewPageAsync();
+        var errors = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        page.Console += (_, message) =>
+        {
+            if (message.Type == "error" && message.Text.Contains("WebGL", StringComparison.OrdinalIgnoreCase))
+                errors.Enqueue(message.Text);
+        };
+        await OpenRoom(page, "contact-shading", "Host");
+        await page.EvaluateAsync("() => { RoomScene.setMode('3d-gl'); _widgetShow('roomScenePanel'); }");
+        await page.WaitForFunctionAsync("() => Boolean(window.RS3D?.__debug.chairScreenXY(0))");
+        await page.EvaluateAsync("() => RoomScene.updateConfig({ renderQuality: 'high', contactShading: true })");
+        await page.WaitForFunctionAsync("() => RS3D.__debug.contactShading()");
+        await page.EvaluateAsync("() => RoomScene.setMode('2d')");
+        await page.WaitForFunctionAsync("() => !RS3D.__debug.contactShading()");
+        await page.EvaluateAsync("() => { RoomScene.setMode('3d-gl'); RoomScene.updateConfig({ renderQuality: 'reduced' }); }");
+        await page.WaitForFunctionAsync("() => !RS3D.__debug.contactShading()");
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task New_avatar_styles_render_for_other_participants_and_keep_their_seat()
+    {
+        app.PrepareRoom("avatar-styles");
+        await using var first = await app.NewBrowser();
+        await using var second = await app.NewBrowser();
+        var host = await first.NewPageAsync();
+        var guest = await second.NewPageAsync();
+        await OpenRoom(host, "avatar-styles", "Host");
+        await OpenRoom(guest, "avatar-styles", "Guest");
+        await guest.EvaluateAsync("() => { RoomScene.setMode('3d-gl'); _widgetShow('roomScenePanel'); }");
+        await guest.WaitForFunctionAsync("() => Boolean(window.RS3D?.__debug.chairScreenXY(1))");
+        var hostId = await host.EvaluateAsync<string>("() => connection.connectionId");
+        await host.EvaluateAsync("() => connection.invoke('ClaimChair', 1, null)");
+        await guest.WaitForFunctionAsync("id => RS3D.__debug.robotMap().some(a => a.key === id && a.seated)", hostId);
+        foreach (var character in new[] { "astronaut", "fox", "robot" })
+        {
+            await host.EvaluateAsync("""
+                character => {
+                    const field = document.getElementById('rs-avatar-character');
+                    field.value = character;
+                    field.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                """, character);
+            await guest.WaitForFunctionAsync("([id, character]) => RS3D.__debug.robotMap().some(a => a.key === id && a.character === character && a.seated && a.inScene)",
+                new[] { hostId, character });
+        }
+    }
+
+    [Fact]
     public async Task Stationary_walk_limits_network_updates_and_escape_restores_orbit()
     {
         app.PrepareRoom("walk-regression");

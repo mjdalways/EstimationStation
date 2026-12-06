@@ -4188,7 +4188,27 @@ function _applyReflectionBoard(code) {
     const home = link.dataset.home.replace(/\/?$/, '/');
     link.href = code ? new URL('b/' + encodeURIComponent(code), home).href : home;
     link.textContent = code ? 'Open linked retro board' : 'Reflection Station';
+    const create = document.getElementById('reflectionBoardCreate');
+    if (create) create.textContent = code ? 'Open as facilitator' : 'Create retro board';
 }
+
+document.getElementById('reflectionBoardCreate')?.addEventListener('click', () => {
+    if (!roomState.isHost) return;
+    const button = document.getElementById('reflectionBoardCreate');
+    const dialog = _f11Modal('Reflection Station',
+        '<p data-reflection-status>Opening the board…</p><a hidden class="btn btn-primary" data-reflection-open target="_blank" rel="noopener noreferrer">Open as facilitator</a>',
+        []);
+    const status = dialog.querySelector('[data-reflection-status]');
+    const link = dialog.querySelector('[data-reflection-open]');
+    button.disabled = true;
+    connection.invoke('CreateReflectionBoard').then(url => {
+        link.href = url;
+        link.hidden = false;
+        status.textContent = 'The board is linked in the room. This facilitator link is private and expires in a few minutes.';
+    }).catch(error => {
+        status.textContent = error.message || 'Could not open a Reflection Station board.';
+    }).finally(() => { button.disabled = false; });
+});
 
 document.getElementById('reflectionBoardSettings')?.addEventListener('click', () => {
     if (!roomState.isHost) return;

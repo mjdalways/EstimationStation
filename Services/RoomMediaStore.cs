@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using EstimationStation.Models;
+using ImageMagick;
 
 namespace EstimationStation.Services;
 
@@ -11,6 +12,20 @@ public class RoomMediaStore
 {
     private const int MaxFiles = 8;
     private const long MaxTotalBytes = 60L * 1024 * 1024;
+    private const int MaxImageFrames = 32;
+    private const long MaxDecodedPixels = 16_000_000;
+    private const long MaxEncodedImageBytes = 15_000_000;
+    private readonly SemaphoreSlim _imageProcessing = new(1, 1);
+    static RoomMediaStore()
+    {
+        // The only Magick.NET consumer is the room image upload path.
+        ResourceLimits.Thread = 1;
+        ResourceLimits.Width = 8192;
+        ResourceLimits.Height = 8192;
+        ResourceLimits.ListLength = MaxImageFrames + 1;
+        ResourceLimits.Memory = 128 * 1024 * 1024;
+        ResourceLimits.Disk = 0;
+    }
 
     private static readonly Dictionary<string, string> _extByMime = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -44,24 +59,28 @@ public class RoomMediaStore
 
     private string MetaPath(string room) => Path.Combine(RoomDir(room), "assets.json");
 
-    public async Task<MediaEntry?> SaveAsync(string room, IFormFile file)
+    public async Task<MediaEntry?> SaveAsync(string room, IFormFile file, CancellationToken cancellationToken = default)
     {
-        if (file.Length <= 0) return null;
+        if (file.Length is <= 0 or > MaxTotalBytes) return null;
 
         var header = new byte[16];
         int read;
         using (var s = file.OpenReadStream())
         {
-            read = await s.ReadAsync(header.AsMemory(0, header.Length));
+            read = await s.ReadAtLeastAsync(header, header.Length, false, cancellationToken);
         }
 
         var mime = ValidatedMime(file.ContentType, header, read);
         if (mime == null) return null;
 
-        if (!TryReserve(file.Length)) throw new MediaBudgetExceededException();
+        using var original = file.OpenReadStream();
+        using var encoded = mime.StartsWith("image/", StringComparison.Ordinal)
+            ? await ReencodeImageAsync(original, mime, cancellationToken) : null;
+        if (mime.StartsWith("image/", StringComparison.Ordinal) && encoded == null) return null;
+        var source = (Stream?)encoded ?? original;
+        var storedSize = encoded?.Length ?? file.Length;
 
         var dir = RoomDir(room);
-        Directory.CreateDirectory(dir);
         var id = Guid.NewGuid().ToString("N");
         var ext = _extByMime[mime];
         var path = Path.Combine(dir, id + ext);
@@ -71,50 +90,126 @@ public class RoomMediaStore
             Id = id,
             Name = string.IsNullOrWhiteSpace(file.FileName) ? (id + ext) : Path.GetFileName(file.FileName),
             Mime = mime,
-            Size = file.Length,
+            Size = storedSize,
             AddedAt = DateTime.UtcNow,
         };
 
         lock (LockFor(room))
         {
             var entries = LoadMeta(room).OrderBy(e => e.AddedAt).ToList();
-
-            // Evict oldest entries until the new file fits within the per-room quota.
-            while (entries.Count > 0 &&
-                   (entries.Count >= MaxFiles || entries.Sum(e => e.Size) + entry.Size > MaxTotalBytes))
+            if (!TryReserve(storedSize)) throw new MediaBudgetExceededException();
+            try
             {
-                var oldest = entries[0];
-                entries.RemoveAt(0);
-                DeleteFile(dir, oldest);
-            }
+                Directory.CreateDirectory(dir);
+                using (var destination = File.Create(path))
+                    source.CopyTo(destination);
 
-            using (var dst = File.Create(path))
-            using (var src = file.OpenReadStream())
+                // Commit the new metadata before deleting any displaced files.
+                var retired = new List<MediaEntry>();
+                var bytes = entries.Sum(e => e.Size) + storedSize;
+                while (entries.Count >= MaxFiles || bytes > MaxTotalBytes)
+                {
+                    var oldest = entries[0];
+                    entries.RemoveAt(0);
+                    retired.Add(oldest);
+                    bytes -= oldest.Size;
+                }
+                entries.Add(entry);
+                SaveMeta(room, entries);
+                foreach (var old in retired) DeleteFile(dir, old);
+            }
+            catch
             {
-                src.CopyTo(dst);
+                try { File.Delete(path); } catch (IOException) { }
+                lock (_budgetLock) _measuredAt = 0;
+                throw;
             }
-
-            entries.Add(entry);
-            SaveMeta(room, entries);
         }
 
         return entry;
     }
 
+    private async Task<MemoryStream?> ReencodeImageAsync(Stream input, string mime, CancellationToken cancellationToken)
+    {
+        var format = mime switch
+        {
+            "image/png" => MagickFormat.Png,
+            "image/jpeg" => MagickFormat.Jpeg,
+            "image/gif" => MagickFormat.Gif,
+            "image/webp" => MagickFormat.WebP,
+            _ => throw new ArgumentOutOfRangeException(nameof(mime))
+        };
+        var settings = new MagickReadSettings { Format = format, FrameCount = MaxImageFrames + 1 };
+        await _imageProcessing.WaitAsync(cancellationToken);
+        try
+        {
+            using var frames = new MagickImageCollection();
+            frames.Ping(input, settings);
+            if (!FitsImageBudget(frames)) return null;
+
+            input.Position = 0;
+            frames.Read(input, settings);
+            if (!FitsImageBudget(frames)) return null;
+            foreach (var frame in frames)
+            {
+                frame.AutoOrient();
+                frame.Strip();
+            }
+
+            var output = new MemoryStream();
+            try
+            {
+                await frames.WriteAsync(output, format, cancellationToken);
+                if (output.Length <= MaxEncodedImageBytes)
+                {
+                    output.Position = 0;
+                    return output;
+                }
+            }
+            catch
+            {
+                output.Dispose();
+                throw;
+            }
+            output.Dispose();
+            return null;
+        }
+        catch (MagickException)
+        {
+            return null;
+        }
+        finally
+        {
+            _imageProcessing.Release();
+        }
+    }
+
+    private static bool FitsImageBudget(MagickImageCollection frames)
+    {
+        if (frames.Count is 0 or > MaxImageFrames) return false;
+        var width = frames.Max(frame => Math.Max(frame.Width, frame.Page.Width));
+        var height = frames.Max(frame => Math.Max(frame.Height, frame.Page.Height));
+        return (long)width * height * frames.Count <= MaxDecodedPixels;
+    }
+
     // Caps the total size of all rooms' media so many rooms cannot fill the hosting plan.
     // shortcut: folder size is re-measured every 2 minutes and tracked in memory in between.
+    private readonly object _budgetLock = new();
+
     private bool TryReserve(long incoming)
     {
-        var now = Environment.TickCount64;
-        var measured = Interlocked.Read(ref _measuredAt);
-        if (measured == 0 || now - measured > 120_000)
+        lock (_budgetLock)
         {
-            Interlocked.Exchange(ref _allBytes, new DirectoryInfo(_basePath).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length));
-            Interlocked.Exchange(ref _measuredAt, now);
+            var now = Environment.TickCount64;
+            if (_measuredAt == 0 || now - _measuredAt > 120_000)
+            {
+                _allBytes = new DirectoryInfo(_basePath).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length);
+                _measuredAt = now;
+            }
+            if (_allBytes + incoming > _maxAllRoomsBytes) return false;
+            _allBytes += incoming;
+            return true;
         }
-        if (Interlocked.Read(ref _allBytes) + incoming > _maxAllRoomsBytes) return false;
-        Interlocked.Add(ref _allBytes, incoming);
-        return true;
     }
 
     public IReadOnlyList<MediaEntry> List(string room)

@@ -29,6 +29,7 @@
         lighting: 'normal',   // normal | warm | cool | neon
         roomSize: 'wide',     // small | medium | wide | large — overall room footprint
         renderQuality: 'standard', // personal renderer settings, excluded from the shared field list
+        contactShading: false,
         walkCameraMode: 'first', // first = first-person | third = third-person follow camera
         // Walk feel (personal — not shared with the room)
         walkSpeed: 2.7,       // m/s, 1.5–4.5
@@ -160,6 +161,11 @@
         if (lookSens)   lookSens.value         = state.config.lookSensitivity != null ? state.config.lookSensitivity : 0.005;
         if (invertY)    invertY.checked        = !!state.config.invertY;
         if (quality) quality.value = ['reduced', 'high'].includes(state.config.renderQuality) ? state.config.renderQuality : 'standard';
+        var contact = document.getElementById('rs-contact-shading');
+        if (contact) {
+            contact.checked = state.config.contactShading === true;
+            contact.disabled = state.config.renderQuality !== 'high';
+        }
     }
 
     // Public re-render hook (also called by RS3D after claim changes). When WebGL owns the
@@ -270,9 +276,10 @@
 
     // silent=true: received from another participant — apply locally but don't echo back.
     function updateConfig(patch, silent) {
-        if (silent && patch && Object.hasOwn(patch, 'renderQuality')) {
+        if (silent && patch && (Object.hasOwn(patch, 'renderQuality') || Object.hasOwn(patch, 'contactShading'))) {
             patch = { ...patch };
             delete patch.renderQuality;
+            delete patch.contactShading;
         }
         state.config = Object.assign({}, state.config, patch || {});
         RoomSceneStore.set({ config: state.config }, {

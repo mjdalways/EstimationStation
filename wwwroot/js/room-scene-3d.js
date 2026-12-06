@@ -10,6 +10,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createContactShading } from './room-contact-shading.js';
 
 // Back-compat: room-scene.js's _applyMode() guards 3D init on `window.THREE` (a holdover
 // from the UMD-global era). Keep that check working without touching its caller.
@@ -381,7 +382,7 @@ window.THREE = THREE;
         if (existing) return existing;
 
         const repaint = () => {
-            if (materialTextures.get(key) === tex && _renderer && _scene && _camera) _renderer.render(_scene, _camera);
+            if (materialTextures.get(key) === tex && _renderer && _scene && _camera) _drawRoom();
         };
         const onError = reduced ? () => {
             if (materialTextures.get(key) !== tex) return;
@@ -620,7 +621,7 @@ window.THREE = THREE;
     // back to it when the browser can't play the configured media.
     function _buildStaticWindowImage(src, OW, OH, cy, zb) {
         var tex = new THREE.TextureLoader().load(src, function () {
-            if (_renderer) _renderer.render(_scene, _camera);   // repaint once decoded
+            if (_renderer) _drawRoom();   // repaint once decoded
         });
         tex.colorSpace = THREE.SRGBColorSpace;
         var img = new THREE.Mesh(new THREE.PlaneGeometry(OW, OH),
@@ -3536,6 +3537,9 @@ window.THREE = THREE;
     function _makeRobot(color, voteState, seated, scene3d) {
         scene3d = scene3d || { hat: 'none', eyes: 'round' };
         var root  = new THREE.Group();
+        root.userData.character = scene3d.character || 'robot';
+        const astronaut = scene3d.character === 'astronaut';
+        const fox = scene3d.character === 'fox';
         var base  = _colorHex(color);
         var dark  = _darken(base, 0.58);
         var eyeC  = voteState==='revealed' ? 0x22ff88 : voteState==='voted' ? 0xffcc00 : 0x00ddff;
@@ -3576,12 +3580,13 @@ window.THREE = THREE;
 
         // ── Neck + head ──
         var neck = new THREE.Group(); neck.position.y = 0.38; hips.add(neck);
-        var headMesh = box(0.23, 0.22, 0.19, bm);
+        var headMesh = astronaut ? sphHi(0.139, bm) : fox ? sphHi(0.119, bm) : box(0.23, 0.22, 0.19, bm);
+        if (fox) headMesh.scale.set(1, 0.85, 0.91);
         headMesh.position.y = 0.11; headMesh.castShadow = true; neck.add(headMesh);
         // Eyes — 'visor' (P13) replaces the two round eyes with a single face-spanning visor
-        if (scene3d.eyes === 'visor') {
+        if (astronaut || scene3d.eyes === 'visor') {
             var visor = box(0.20, 0.05, 0.03, em);
-            visor.position.set(0, 0.12, 0.095); neck.add(visor);
+            visor.position.set(0, 0.12, astronaut ? 0.132 : 0.095); neck.add(visor);
         } else {
             [-0.058, 0.058].forEach(function(ex) {
                 var eye = sphHi(0.034, em); eye.position.set(ex, 0.12, 0.092); neck.add(eye);
@@ -3590,6 +3595,34 @@ window.THREE = THREE;
         // Antenna
         var ant = cyl(0.008, 0.008, 0.12, 5, lm); ant.position.y = 0.29; neck.add(ant);
         var antTip = sphHi(0.022, em); antTip.position.y = 0.35; neck.add(antTip);
+        if (astronaut || fox) {
+            ant.visible = antTip.visible = false;
+            const accent = new THREE.MeshStandardMaterial({ color: astronaut ? 0xe6f1fa : 0xf6dcba, roughness: 0.7 });
+            const resources = [accent, headMesh.geometry];
+            function attach(mesh, joint, x, y, z) {
+                mesh.position.set(x, y, z);
+                mesh.castShadow = true;
+                joint.add(mesh);
+                resources.push(mesh.geometry);
+                return mesh;
+            }
+            if (astronaut) {
+                attach(cyl(0.12, 0.12, 0.04, 14, accent), neck, 0, 0, 0);
+                attach(box(0.18, 0.23, 0.09, accent), hips, 0, 0.17, -0.14);
+                for (const side of [-1, 1])
+                    attach(cyl(0.03, 0.03, 0.18, 8, lm), hips, side * 0.105, 0.17, -0.14);
+            } else {
+                for (const side of [-1, 1])
+                    attach(new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.11, 4), bm), neck, side * 0.073, 0.23, 0).rotation.z = side * -0.19;
+                const muzzle = attach(sphHi(0.062, accent), neck, 0, 0.071, 0.104);
+                muzzle.scale.set(1.05, 0.69, 1.18);
+                attach(sph(0.022, jm), neck, 0, 0.087, 0.176);
+                const tail = attach(cap(0.055, 0.27, bm), hips, 0, 0.05, -0.225);
+                tail.rotation.x = -1.05;
+                attach(sph(0.055, accent), hips, 0, 0.10, -0.326);
+            }
+            root.userData.characterResources = resources;
+        }
 
         // ── Hat / head accessory (P13) ──
         (function buildHat(type) {
@@ -3712,8 +3745,9 @@ window.THREE = THREE;
         }).catch(() => { /* Keep the robot when the avatar asset is unavailable. */ });
     }
 
-    function _disposeHumanoid(root) {
+    function _disposeAvatarStyle(root) {
         root?.userData.humanoidFabric?.dispose();
+        root?.userData.characterResources?.forEach(resource => resource.dispose());
     }
 
     // ── Robot pose helpers ────────────────────────────────────
@@ -3932,7 +3966,7 @@ window.THREE = THREE;
         // Remove robots, rings, labels and their DOM nodes.
         Object.keys(_robotMap).forEach(function(k){
             var r=_robotMap[k];
-            _disposeHumanoid(r.robot);
+            _disposeAvatarStyle(r.robot);
             ['robot','chair','ring','labelObj'].forEach(function(f){
                 if(r[f]&&_scene) _scene.remove(r[f]);
             });
@@ -4010,7 +4044,7 @@ window.THREE = THREE;
     }
     function clearRoamer(cid) {
         var r = _roamers[cid]; if (!r) return;
-        _disposeHumanoid(r.robot);
+        _disposeAvatarStyle(r.robot);
         if (_scene) { if (r.robot) _scene.remove(r.robot); if (r.ring) _scene.remove(r.ring); if (r.labelObj) _scene.remove(r.labelObj); }
         if (r.label && r.label.parentNode) r.label.parentNode.removeChild(r.label);
         delete _roamers[cid];
@@ -4235,7 +4269,7 @@ window.THREE = THREE;
             // Now that the participant is available, rebuild the robot body and label with the
             // correct colour so it stops being gray.
             if (p && _scene && (r.wasGray || r.avatarData !== p.avatarData)) {
-                if (r.robot) { _disposeHumanoid(r.robot); _scene.remove(r.robot); }
+                if (r.robot) { _disposeAvatarStyle(r.robot); _scene.remove(r.robot); }
                 var vs2 = _voteState(p, rs);
                 r.robot = _makeRobot(_parseColor(p), vs2, false, _parseScene3d(p));
                 r.robot.position.set(r.x || 0, 0, r.z || 0);
@@ -4541,7 +4575,7 @@ window.THREE = THREE;
             var _sc = _myCid();
             if (_sc && _roamers[_sc]) {
                 var _sr = _roamers[_sc];
-                _disposeHumanoid(_sr.robot);
+                _disposeAvatarStyle(_sr.robot);
                 if (_sr.robot)    _scene.remove(_sr.robot);
                 if (_sr.ring)     _scene.remove(_sr.ring);
                 if (_sr.labelObj) _scene.remove(_sr.labelObj);
@@ -5153,7 +5187,7 @@ window.THREE = THREE;
             var eq = kv.indexOf('=');
             if (eq < 0) return;
             var k = kv.substring(0, eq), v = kv.substring(eq + 1);
-            if (k === 'character' && v === 'humanoid') out.character = v;
+            if (k === 'character') out.character = normalizeAvatarCharacter(v);
             else if (k === 'hat') out.hat = v;
             else if (k === 'eyes') out.eyes = v;
             else if (k === 'tint' && /^[0-9a-fA-F]{6}$/.test(v)) out.tint = v;
@@ -5315,8 +5349,23 @@ window.THREE = THREE;
         _updateEmotes(dt);
         _miniAccum += dt;
         if (_miniAccum >= 0.12) { _miniAccum = 0; _drawMinimap(); }
-        _renderer.render(_scene, _camera);
+        _drawRoom();
         if (_labelRenderer) _labelRenderer.render(_scene, _camera);
+    }
+
+    let contactShading;
+    function _drawRoom() {
+        if (_cfg.renderQuality === 'high' && _cfg.contactShading === true && _view !== 'top') {
+            if (contactShading === undefined) contactShading = createContactShading(_renderer);
+            if (contactShading) {
+                contactShading.render(_scene, _camera);
+                return;
+            }
+        } else if (contactShading) {
+            contactShading.dispose();
+            contactShading = undefined;
+        }
+        _renderer.render(_scene, _camera);
     }
 
     // ── Resize / dispose ──────────────────────────────────────
@@ -5331,6 +5380,8 @@ window.THREE = THREE;
     function dispose() {
         if (_ro)     { _ro.disconnect(); _ro = null; }
         if (_animId) { cancelAnimationFrame(_animId); _animId = null; }
+        contactShading?.dispose();
+        contactShading = undefined;
         _disposeRoomShadows();
         _disposeMaterialTextures();
         _clearRobots();
@@ -5400,7 +5451,7 @@ window.THREE = THREE;
         _wbBoard = null; _wbVer = -1;
         Object.keys(_roamers).forEach(function (cid) {
             var r = _roamers[cid];
-            _disposeHumanoid(r.robot);
+            _disposeAvatarStyle(r.robot);
             if (r.label && r.label.parentNode) r.label.parentNode.removeChild(r.label);
         });
         _roamers = {}; _iAmRoaming = false; _walkToActive = false; _walkToSitIdx = null; _topSteerActive = false;
@@ -5596,6 +5647,7 @@ window.THREE = THREE;
         // automated UI checks to find scene objects on screen and inspect input state.
         __debug: {
             input: function () { return { mode: Input.mode, suppress: Input.suppressClick, walk: !!_walk, walkTo: _walkToActive }; },
+            contactShading: function () { return Boolean(contactShading); },
             orbitFrame: function () {
                 if (!_camera || !_controls) return null;
                 return _camera.position.toArray().concat(_controls.target.toArray());
@@ -5642,6 +5694,7 @@ window.THREE = THREE;
                     var r = _robotMap[k];
                     return {
                         key: k, hasRobot: !!r.robot,
+                        character: r.robot?.userData.character || null,
                         visible: r.robot ? r.robot.visible : null,
                         inScene: r.robot ? (r.robot.parent === _scene) : null,
                         pos: r.robot ? r.robot.position.toArray() : null,

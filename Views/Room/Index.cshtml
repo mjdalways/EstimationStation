@@ -316,6 +316,10 @@
                     <a class="rs-setup-btn" id="reflectionBoardLink" data-home="@reflectionUrl.AbsoluteUri"
                        href="@reflectionUrl.AbsoluteUri" target="_blank" rel="noopener">Reflection Station</a>
                     <button type="button" class="rs-setup-btn" id="reflectionBoardSettings" data-host-only style="display:none;">Link retro board</button>
+                    @if (EstimationStation.Services.ReflectionBoardClient.IsConfigured(SiteConfig))
+                    {
+                        <button type="button" class="rs-setup-btn" id="reflectionBoardCreate" data-host-only style="display:none;">Create retro board</button>
+                    }
                 }
             </div>
         </div>

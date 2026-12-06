@@ -55,6 +55,16 @@ Microsoft SignalR
   License : MIT
   Authors : Microsoft Corporation
 
+Room Media
+──────────
+Magick.NET
+  URL     : https://github.com/dlemstra/Magick.NET
+  License : Apache-2.0
+
+ImageMagick
+  URL     : https://imagemagick.org/
+  License : https://imagemagick.org/script/license.php
+
 ═════════════════════════════════════════════
 CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 CC0       — https://creativecommons.org/publicdomain/zero/1.0/

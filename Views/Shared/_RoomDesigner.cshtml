@@ -380,6 +380,8 @@
                     <select id="rs-avatar-character" class="form-select form-select-sm" data-action-change="save-avatar3d-from-form">
                         <option value="robot">Robot</option>
                         <option value="humanoid">Humanoid</option>
+                        <option value="astronaut">Astronaut</option>
+                        <option value="fox">Fox</option>
                     </select>
                 </div>
                 <div class="col-6">
@@ -409,7 +411,7 @@
                         style="width:2.4rem;" data-action-change="save-avatar3d-from-form" title="Robot body colour" />
                 </div>
             </div>
-            <div class="rs-hint mt-2">Everyone in the Room Scene sees this character. Hat and eye options apply to the robot.</div>
+            <div class="rs-hint mt-2">Everyone in the Room Scene sees this character. The robot has the full set of hat and eye options.</div>
         </div>
 
         <!-- Walk controls (first / third person) -->
@@ -423,6 +425,10 @@
                 <option value="standard">Standard</option>
                 <option value="high">High</option>
             </select>
+            <label class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="rs-contact-shading" data-action-change="set-contact-shading" />
+                <span class="form-check-label">Contact shading in High 3D</span>
+            </label>
             <div class="rs-hint mt-2 mb-2">In <strong>3D</strong>, click <strong>🚶 Walk</strong> (or press its key) to walk around. Move with the arrow keys, <strong>Alt</strong> to jump, <strong>Ctrl</strong> to crouch, <strong>E</strong> facing a chair to sit / furniture to grab, <strong>V</strong> to swap first/third person. Drag to look around. Esc to exit. To rebind, click an action then press the new key.</div>
             <div class="mb-2 d-flex align-items-center gap-2 flex-wrap">
                 <label class="form-label mb-0" style="font-size:.76rem;min-width:80px;">Camera mode</label>

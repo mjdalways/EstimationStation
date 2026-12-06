@@ -14,7 +14,7 @@ namespace EstimationStation.Tests;
 
 public class HttpRegressionTests(HubFixture app) : IClassFixture<HubFixture>
 {
-    private const string Png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+p1ioAAAAASUVORK5CYII=";
+    private const string Png = "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJUlEQVR4nGOQTJlGU8QwasGoBaMWjFowasGoBaMWjFogOSQsAACZ0jkuBK3RtgAAAABJRU5ErkJggg==";
     private HttpClient Client(bool cookies = true) => app.CreateClient(new WebApplicationFactoryClientOptions
     {
         BaseAddress = new Uri("https://localhost"),
@@ -59,6 +59,48 @@ public class HttpRegressionTests(HubFixture app) : IClassFixture<HubFixture>
         using var liveRoom = await client.PostAsync("/pokerhub/negotiate?negotiateVersion=1", null);
         Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
         Assert.Equal(HttpStatusCode.OK, liveRoom.StatusCode);
+    }
+
+    [Fact]
+    public async Task Uploaded_image_is_reencoded_and_invalid_image_bytes_are_rejected()
+    {
+        const string path = "/api/rooms/reencoded/window-media";
+        using var http = Client();
+        await using var host = await app.Join("reencoded", "Host", "image-browser");
+        using var session = await OpenMedia(http, path, host.ConnectionId, "image-browser");
+        session.EnsureSuccessStatusCode();
+        var source = Convert.FromBase64String(Png);
+        using var corrupt = await Upload(http, path, host.ConnectionId, source[..16]);
+        Assert.Equal(HttpStatusCode.BadRequest, corrupt.StatusCode);
+
+        var marker = System.Text.Encoding.ASCII.GetBytes("remove-trailing-upload-data");
+        var padded = source.Concat(marker).ToArray();
+        using var uploaded = await Upload(http, path, host.ConnectionId, padded);
+        uploaded.EnsureSuccessStatusCode();
+        var media = (await uploaded.Content.ReadFromJsonAsync<EstimationStation.Models.MediaEntry>())!;
+        var stored = await http.GetByteArrayAsync(path + "/" + media.Id);
+        Assert.Equal(stored.Length, media.Size);
+        Assert.Equal(source[..8], stored[..8]);
+        Assert.False(stored.AsSpan().IndexOf(marker) >= 0);
+    }
+
+    [Fact]
+    public async Task Reencoded_gif_preserves_animation()
+    {
+        using var frames = new ImageMagick.MagickImageCollection();
+        frames.Add(new ImageMagick.MagickImage(ImageMagick.MagickColors.Red, 16, 16) { AnimationDelay = 12 });
+        frames.Add(new ImageMagick.MagickImage(ImageMagick.MagickColors.Blue, 16, 16) { AnimationDelay = 24 });
+        using var input = new MemoryStream();
+        await frames.WriteAsync(input, ImageMagick.MagickFormat.Gif);
+        input.Position = 0;
+        var upload = new Microsoft.AspNetCore.Http.FormFile(input, 0, input.Length, "file", "animation.gif")
+            { Headers = new Microsoft.AspNetCore.Http.HeaderDictionary(), ContentType = "image/gif" };
+        var store = app.Services.GetRequiredService<RoomMediaStore>();
+        var media = await store.SaveAsync("animated-image", upload);
+        Assert.NotNull(media);
+        using var saved = store.Open("animated-image", media.Id)!.Value.stream;
+        using var decoded = new ImageMagick.MagickImageCollection(saved);
+        Assert.Equal(new uint[] { 12, 24 }, decoded.Select(frame => frame.AnimationDelay));
     }
 
     [Fact]

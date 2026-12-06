@@ -93,7 +93,7 @@ public class MediaController : ControllerBase
         if (file == null || file.Length == 0) return BadRequest();
 
         EstimationStation.Models.MediaEntry? entry;
-        try { entry = await _store.SaveAsync(normalized, file); }
+        try { entry = await _store.SaveAsync(normalized, file, HttpContext.RequestAborted); }
         catch (MediaBudgetExceededException) { return StatusCode(StatusCodes.Status507InsufficientStorage, "Media storage is full right now."); }
         if (entry == null) return BadRequest("Unsupported or invalid file.");
         return Ok(entry);

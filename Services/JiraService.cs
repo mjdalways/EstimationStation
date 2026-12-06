@@ -6,9 +6,10 @@ namespace EstimationStation.Services;
 
 public class JiraService(IHttpClientFactory httpClientFactory)
 {
-    public async Task<List<JiraIssue>> FetchIssuesAsync(string domain, string email, string token, string jql, int maxResults = 50)
+    public async Task<List<JiraIssue>> FetchIssuesAsync(string domain, string email, string token, string jql, int maxResults = 50,
+        CancellationToken cancellationToken = default)
     {
-        var client = httpClientFactory.CreateClient("jira");
+        using var client = httpClientFactory.CreateClient("jira");
         var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{email}:{token}"));
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", credentials);
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
@@ -22,15 +23,15 @@ public class JiraService(IHttpClientFactory httpClientFactory)
                 + $"&maxResults={maxResults}"
                 + "&fields=summary,description,issuetype";
 
-        var response = await client.GetAsync(url);
+        using var response = await client.GetAsync(url, cancellationToken);
         if (!response.IsSuccessStatusCode)
         {
-            var body = await response.Content.ReadAsStringAsync();
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
             throw new InvalidOperationException(
                 $"Jira API {(int)response.StatusCode}: {body[..Math.Min(body.Length, 300)]}");
         }
 
-        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
         var issues = new List<JiraIssue>();
 
         foreach (var item in doc.RootElement.GetProperty("issues").EnumerateArray())

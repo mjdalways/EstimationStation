@@ -5,6 +5,11 @@
 var SCENE3D_MARKER = '||s3d:';
 var AVATAR3D_SETTINGS_KEY = 'es_avatar3dSettings';
 var DEFAULT_AVATAR3D_SETTINGS = { character: 'robot', hat: 'none', eyes: 'round', useTeamColor: true, tint: '#5b8dee' };
+const AVATAR_3D_CHARACTERS = new Set(['robot', 'humanoid', 'astronaut', 'fox']);
+
+function normalizeAvatarCharacter(character) {
+    return AVATAR_3D_CHARACTERS.has(character) ? character : 'robot';
+}
 
 function getAvatar3dSettings() {
     try {
@@ -24,7 +29,8 @@ function _stripScene3dSuffix(avatarData) {
 function buildScene3dSuffix(s) {
     if (!s) return '';
     var parts = [];
-    if (s.character === 'humanoid') parts.push('character=humanoid');
+    var character = normalizeAvatarCharacter(s.character);
+    if (character !== 'robot') parts.push('character=' + character);
     if (s.hat && s.hat !== 'none') parts.push('hat=' + s.hat);
     if (s.eyes && s.eyes !== 'round') parts.push('eyes=' + s.eyes);
     if (!s.useTeamColor && s.tint) parts.push('tint=' + s.tint.replace('#', ''));
@@ -403,7 +409,7 @@ function populateAvatar3dForm() {
     var eyesEl = document.getElementById('rs-avatar-eyes');
     var tintEl = document.getElementById('rs-avatar-tint');
     var teamEl = document.getElementById('rs-avatar-team-color');
-    if (characterEl) characterEl.value = s.character === 'humanoid' ? 'humanoid' : 'robot';
+    if (characterEl) characterEl.value = normalizeAvatarCharacter(s.character);
     if (hatEl)  hatEl.value  = s.hat;
     if (eyesEl) eyesEl.value = s.eyes;
     if (teamEl) teamEl.checked = !!s.useTeamColor;
@@ -417,7 +423,7 @@ function saveAvatar3dFromForm() {
     var tintEl = document.getElementById('rs-avatar-tint');
     var teamEl = document.getElementById('rs-avatar-team-color');
     var s3d = {
-        character: characterEl?.value === 'humanoid' ? 'humanoid' : 'robot',
+        character: normalizeAvatarCharacter(characterEl?.value),
         hat: hatEl ? hatEl.value : 'none',
         eyes: eyesEl ? eyesEl.value : 'round',
         useTeamColor: teamEl ? teamEl.checked : true,
