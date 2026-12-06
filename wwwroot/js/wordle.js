@@ -42,7 +42,7 @@
         bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;' +
             'border-bottom:1px solid #e5e7eb;font-size:0.82rem;';
         bar.innerHTML =
-            '<strong style="margin-right:4px;">🔤 Wordle</strong>' +
+            '<strong style="margin-right:4px;">🔤 Five Letters</strong>' +
             '<span style="flex:1 1 auto;"></span>' +
             '<button id="wordle-new" class="btn btn-sm btn-outline-primary" style="display:none;" title="Reshuffle the puzzle for everyone in the room">🎲 New puzzle</button>' +
             '<button id="wordle-copy" class="btn btn-sm btn-outline-secondary">📋 Copy result</button>' +
@@ -244,7 +244,7 @@
         var lines = _guesses.map(function (g) {
             return g.feedback.map(function (s) { return s === 'green' ? '🟩' : (s === 'yellow' ? '🟨' : '⬛'); }).join('');
         });
-        var header = 'Wordle ' + (_puzzleId || '') + ' ' + (_solved ? _guesses.length : 'X') + '/' + _maxGuesses;
+        var header = 'Five Letters ' + (_puzzleId || '') + ' ' + (_solved ? _guesses.length : 'X') + '/' + _maxGuesses;
         var text = header + '\n' + lines.join('\n');
         var done = function () { _flash('Copied!'); };
         if (navigator.clipboard && navigator.clipboard.writeText) {

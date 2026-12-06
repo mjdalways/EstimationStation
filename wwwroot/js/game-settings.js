@@ -23,7 +23,7 @@
     // pairs: [minKey, maxKey] entries whose values are kept ordered before submitting.
     var SPECS = {
         wordle: {
-            title: 'Wordle',
+            title: 'Five Letters',
             fields: [
                 {
                     key: 'lengthMode', label: 'Length mode', type: 'options', options: [
@@ -65,7 +65,7 @@
             pairs: [['minLength', 'maxLength']]
         },
         spellingbee: {
-            title: 'Spelling Bee',
+            title: 'Letter Hive',
             fields: [
                 { key: 'letterCount', label: 'Letters in the hive', type: 'number', range: 'letterCount', help: 'One is always the required centre letter.' },
                 { key: 'minWordLength', label: 'Shortest accepted word', type: 'number', range: 'minWordLength', suffix: ' letters' },
@@ -88,7 +88,7 @@
             ]
         },
         connections: {
-            title: 'Connections',
+            title: 'Four Groups',
             fields: [
                 { key: 'categoryCount', label: 'Groups to find', type: 'number', range: 'categoryCount' },
                 { key: 'wordsPerCategory', label: 'Words per group', type: 'number', range: 'wordsPerCategory', help: 'Groups × words is the size of the grid — 4 × 4 is the familiar shape.' },

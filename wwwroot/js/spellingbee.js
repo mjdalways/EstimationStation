@@ -40,7 +40,7 @@
         bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;' +
             'border-bottom:1px solid #e5e7eb;font-size:0.82rem;';
         bar.innerHTML =
-            '<strong style="margin-right:4px;">🐝 Spelling Bee</strong>' +
+            '<strong style="margin-right:4px;">🐝 Letter Hive</strong>' +
             '<select id="sb-mode" class="form-select form-select-sm" style="display:none;width:auto;font-size:0.78rem;" title="Coop: everyone shares one found-word list. Competitive: everyone races privately, feeds the leaderboard.">' +
             '<option value="coop">🤝 Coop</option><option value="competitive">🏁 Competitive</option></select>' +
             '<span style="flex:1 1 auto;"></span>' +
