@@ -62,6 +62,8 @@ public class TestClient : IAsyncDisposable
     public string ConnectionId = "";
     public JsonElement State { get; private set; }
     public string? Icon { get; private set; }
+    public string? TimerMode { get; private set; }
+    public JsonElement ManualTimer { get; private set; }
 
     public TestClient(HubFixture f)
     {
@@ -75,6 +77,8 @@ public class TestClient : IAsyncDisposable
         Conn.On<JsonElement>("RoomState", s => { State = s; _events.Enqueue("RoomState"); });
         Conn.On<string?>("RoomIconChanged", i => { Icon = i; _events.Enqueue("RoomIconChanged"); });
         Conn.On("WhiteboardCleared", () => _events.Enqueue("WhiteboardCleared"));
+        Conn.On<string, JsonElement>("TimerModeChanged", (m, t) => { TimerMode = m; ManualTimer = t; _events.Enqueue("TimerModeChanged"); });
+        Conn.On<JsonElement>("ManualTimerChanged", t => { ManualTimer = t; _events.Enqueue("ManualTimerChanged"); });
         Conn.On<string>("RemovedFromRoom", _ => _events.Enqueue("RemovedFromRoom"));
     }
 
@@ -141,6 +145,36 @@ public class HubSecurityTests : IClassFixture<HubFixture>
         await host.Conn.InvokeAsync("SetRoomIcon", "🎯");
         await host.WaitFor("RoomIconChanged");
         Assert.Equal("🎯", host.Icon);
+    }
+
+    [Fact]
+    public async Task Manual_timer_mode_is_locked_but_the_buttons_work_for_everyone()
+    {
+        await using var host = await _f.Join("timer", "Host", "k1");
+        await using var guest = await _f.Join("timer", "Guest", "k2");
+
+        // Buttons do nothing while the room is in automatic mode.
+        await guest.Conn.InvokeAsync("ManualTimerAction", "start");
+        Assert.False(await host.SeesWithin("ManualTimerChanged", 500));
+
+        await host.Conn.InvokeAsync("SetSettingsLock", "hostonly");
+        await guest.Conn.InvokeAsync("SetTimerMode", "manual");           // guest may not change the mode
+        Assert.False(await host.SeesWithin("TimerModeChanged", 500));
+
+        await host.Conn.InvokeAsync("SetTimerMode", "manual");
+        await guest.WaitFor("TimerModeChanged");
+        Assert.Equal("manual", guest.TimerMode);
+
+        await guest.Conn.InvokeAsync("ManualTimerAction", "start");        // ...but may work the timer
+        await host.WaitFor("ManualTimerChanged");
+        Assert.True(host.ManualTimer.GetProperty("running").GetBoolean());
+
+        await guest.Conn.InvokeAsync("ManualTimerAction", "bogus");        // unknown actions are ignored
+        await Task.Delay(300);
+        await host.Conn.InvokeAsync("ManualTimerAction", "reset");
+        await Task.Delay(300);
+        Assert.False(host.ManualTimer.GetProperty("running").GetBoolean());
+        Assert.Equal(0, host.ManualTimer.GetProperty("elapsedMs").GetInt64());
     }
 
     [Fact]

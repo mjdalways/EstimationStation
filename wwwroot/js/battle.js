@@ -513,12 +513,12 @@ async function _baRunSequence(leftData, rightData, leftPalIdx, rightPalIdx) {
     var rightWins;
     if (outcome === 'random') {
         rightWins = Math.random() < 0.5;
-    } else if (outcome === 'higher') {
-        rightWins = _baParseVote(rightData.vote) >= _baParseVote(leftData.vote);
-    } else if (outcome === 'lower') {
-        rightWins = _baParseVote(rightData.vote) <= _baParseVote(leftData.vote);
+    } else if (outcome === 'higher' || outcome === 'lower') {
+        // Compare the votes; a tie is a coin flip so the winner never depends on the side.
+        var rv = _baParseVote(rightData.vote), lv = _baParseVote(leftData.vote);
+        rightWins = rv === lv ? Math.random() < 0.5 : (outcome === 'higher' ? rv > lv : rv < lv);
     } else if (outcome === 'chaos') {
-        rightWins = false; // left (outlier / lower vote) always wins
+        rightWins = !rightData.isMajority; // the underdog (outlier / farther from average) always wins
     } else {
         rightWins = !!rightData.isMajority; // majority (default)
     }
@@ -539,33 +539,26 @@ async function _baRunSequence(leftData, rightData, leftPalIdx, rightPalIdx) {
             if (_baSkipped) { _baFinish(); return; }
         }
 
-        // Left attacks right
-        _baSetState('left', 'attack');
-        await _baDelay(280);
-        var dmgToRight = rightWins ? winDmg : loseDmg;
-        _baShowHit('right', dmgToRight);
-        _baSetState('right', 'hurt');
-        rightHP -= dmgToRight;
-        _baSetHP('right', rightHP);
-        await _baDelay(620);
-        if (_baSkipped) { _baFinish(); return; }
-        _baSetState('left',  'idle');
-        _baSetState('right', 'idle');
-        await _baDelay(480);
+        // Each fighter attacks once per round; who swings first is random every round
+        var attackers = Math.random() < 0.5 ? ['left', 'right'] : ['right', 'left'];
+        for (var a = 0; a < attackers.length; a++) {
+            var atkSide = attackers[a];
+            var defSide = atkSide === 'left' ? 'right' : 'left';
+            var atkWins = (atkSide === 'right') === rightWins;  // winner's hits land hard (loseDmg), loser's hits are light
+            var dmg = atkWins ? loseDmg : winDmg;
 
-        // Right attacks left
-        _baSetState('right', 'attack');
-        await _baDelay(280);
-        var dmgToLeft = rightWins ? loseDmg : winDmg;
-        _baShowHit('left', dmgToLeft);
-        _baSetState('left', 'hurt');
-        leftHP -= dmgToLeft;
-        _baSetHP('left', leftHP);
-        await _baDelay(620);
-        if (_baSkipped) { _baFinish(); return; }
-        _baSetState('right', 'idle');
-        _baSetState('left',  'idle');
-        await _baDelay(480);
+            _baSetState(atkSide, 'attack');
+            await _baDelay(280);
+            _baShowHit(defSide, dmg);
+            _baSetState(defSide, 'hurt');
+            if (defSide === 'right') { rightHP -= dmg; _baSetHP('right', rightHP); }
+            else                     { leftHP  -= dmg; _baSetHP('left',  leftHP); }
+            await _baDelay(620);
+            if (_baSkipped) { _baFinish(); return; }
+            _baSetState('left',  'idle');
+            _baSetState('right', 'idle');
+            await _baDelay(480);
+        }
     }
 
     // Phase 3 — Final blow
@@ -644,10 +637,14 @@ function triggerBattle(votes, stats) {
 
         // Closer to average wins
         var avg = stats.average || 0;
-        var minCloser = Math.abs(_baParseVote(minP.vote) - avg) <= Math.abs(_baParseVote(maxP.vote) - avg);
+        var minDist = Math.abs(_baParseVote(minP.vote) - avg), maxDist = Math.abs(_baParseVote(maxP.vote) - avg);
+        var minCloser = minDist === maxDist ? Math.random() < 0.5 : minDist < maxDist;  // equidistant = coin flip
         leftData  = { name: minP.name, vote: minP.vote, avatarData: minP.avatarData, isMajority: minCloser  };
         rightData = { name: maxP.name, vote: maxP.vote, avatarData: maxP.avatarData, isMajority: !minCloser };
     }
+
+    // Random sides, so the outlier isn't always on the left (the outcome logic is side-agnostic)
+    if (Math.random() < 0.5) { var swap = leftData; leftData = rightData; rightData = swap; }
 
     // Assign palette indices based on participant order (avoid same color)
     var leftIdx  = voters.findIndex(function(p) { return p.name === leftData.name; });
@@ -671,5 +668,6 @@ function testBattle() {
     if (!s.enabled) return;
     var leftData  = { name: '🧪 Outlier',  vote: '13', avatarData: null, isMajority: false };
     var rightData = { name: '🏆 Majority', vote: '5',  avatarData: null, isMajority: true  };
-    _baRunSequence(leftData, rightData, 0, 2);
+    if (Math.random() < 0.5) _baRunSequence(rightData, leftData, 2, 0);
+    else _baRunSequence(leftData, rightData, 0, 2);
 }

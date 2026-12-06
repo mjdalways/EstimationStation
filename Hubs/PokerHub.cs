@@ -1089,6 +1089,85 @@ public class PokerHub : Hub
         await Clients.Group(roomName).SendAsync("RevealOrderingToggled", enabled);
     }
 
+    // Count-up timer mode: "auto" or "manual". A room setting, so it honors the settings lock.
+    // Switching modes resets the shared manual timer.
+    public async Task SetTimerMode(string mode)
+    {
+        var roomName = _roomService.GetRoomForConnection(Context.ConnectionId);
+        if (roomName == null) return;
+
+        var room = _roomService.GetRoom(roomName);
+        if (room == null) return;
+        if (!CanChangeRoomSetting(room, Context.ConnectionId)) return;
+
+        await ApplyTimerMode(room, mode);
+    }
+
+    private async Task ApplyTimerMode(Room room, string mode)
+    {
+        if (mode != "auto" && mode != "manual") return;
+        object timer;
+        lock (room)
+        {
+            room.TimerMode = mode;
+            room.ManualTimerElapsedMs = 0;
+            room.ManualTimerRunningSince = null;
+            timer = ManualTimerState(room);
+        }
+        _roomService.SaveRoom(room);
+        await Clients.Group(room.Name).SendAsync("TimerModeChanged", mode, timer);
+    }
+
+    // Shared manual timer. Open to every participant (observers included) by design; only works
+    // while the room is in "manual" mode. action: start | pause | reset.
+    public async Task ManualTimerAction(string action)
+    {
+        var roomName = _roomService.GetRoomForConnection(Context.ConnectionId);
+        if (roomName == null) return;
+
+        var room = _roomService.GetRoom(roomName);
+        if (room == null) return;
+        if (RateLimited("manualTimer", TimeSpan.FromMilliseconds(250))) return;
+
+        object timer;
+        lock (room)
+        {
+            if (room.TimerMode != "manual") return;
+            var now = DateTime.UtcNow;
+            switch (action)
+            {
+                case "start":
+                    room.ManualTimerRunningSince ??= now;
+                    break;
+                case "pause":
+                    if (room.ManualTimerRunningSince is { } since)
+                    {
+                        room.ManualTimerElapsedMs += (long)(now - since).TotalMilliseconds;
+                        room.ManualTimerRunningSince = null;
+                    }
+                    break;
+                case "reset":
+                    room.ManualTimerElapsedMs = 0;
+                    room.ManualTimerRunningSince = null;
+                    break;
+                default:
+                    return;
+            }
+            timer = ManualTimerState(room);
+        }
+        _roomService.SaveRoom(room);
+        await Clients.Group(roomName).SendAsync("ManualTimerChanged", timer);
+    }
+
+    // Call under lock(room). elapsedMs is sent (not timestamps) so client clock skew doesn't matter.
+    private static object ManualTimerState(Room room)
+    {
+        var elapsed = room.ManualTimerElapsedMs;
+        if (room.ManualTimerRunningSince is { } since)
+            elapsed += (long)(DateTime.UtcNow - since).TotalMilliseconds;
+        return new { running = room.ManualTimerRunningSince != null, elapsedMs = Math.Max(0, elapsed) };
+    }
+
     // AD1 — Transfer host to another participant (host-only)
     public async Task TransferHost(string targetConnectionId)
     {
@@ -1278,6 +1357,9 @@ public class PokerHub : Hub
                     _roomService.SaveRoom(room);
                     await Clients.Group(room.Name).SendAsync("RevealOrderingToggled", rmf);
                 }
+                break;
+            case "timerMode":
+                await ApplyTimerMode(room, valueJson);
                 break;
             case "estimateSet":
                 var setDict = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(valueJson);
@@ -5471,6 +5553,8 @@ public class PokerHub : Hub
                 votesRevealed = room.VotesRevealed,
                 ghostModeEnabled = room.GhostModeEnabled,
                 revealMajorityFirst = room.RevealMajorityFirst,
+                timerMode = room.TimerMode,
+                manualTimer = ManualTimerState(room),
                 hasPin = room.Pin != null,
                 currentStoryId = room.CurrentStoryId,
                 estimateSet = room.EstimateSet,

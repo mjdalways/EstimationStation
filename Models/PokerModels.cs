@@ -18,6 +18,13 @@ public class Room
     public string? ShameParticipantId { get; set; }
     public string? Pin { get; set; }
     public bool RevealMajorityFirst { get; set; } = true;
+    // Count-up timer mode (room-level): "auto" = starts with the room / current story;
+    // "manual" = shared start / pause / reset buttons that every participant can press.
+    public string TimerMode { get; set; } = "auto";
+    // Manual timer: milliseconds banked while paused, plus the UTC moment it was last started
+    // (null = paused). Elapsed = banked + (now - RunningSince), so late joiners see the same value.
+    public long ManualTimerElapsedMs { get; set; }
+    public DateTime? ManualTimerRunningSince { get; set; }
     // AD1 — Host tracking
     public string? HostConnectionId { get; set; }
     // AD2 — Settings lock: none | ask | hostonly | hidden

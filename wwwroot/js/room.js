@@ -10,6 +10,7 @@ let skipVoteEnabled = false;
 let currentEstimateValues = ['0','1','2','3','5','8','13','21','34','55','89','?','☕'];
 let timerInterval = null;
 let timerSeconds = 0;
+var _acManual = { running: false, baseMs: 0, localStart: 0 };  // shared manual count-up timer (see acApplyManualTimer)
 let _esConsensusStreak = 0;
 let _myVibe = null;
 let _counterSpellOutlierId = null;
@@ -46,6 +47,7 @@ let roomState = {
     autoReveal: false,
     ghostModeEnabled: false,
     revealMajorityFirst: true,  // N3: room-level; overridden by RoomState on join
+    timerMode: 'auto',          // count-up timer: auto | manual; overridden by RoomState on join
     currentStoryId: null,
     estimateSet: 'fibonacci',
     history: [],   // full session: { story, votes, stats, voteOrder, flipCounts }
@@ -665,6 +667,7 @@ function registerHandlers() {
         roomState.revealMajorityFirst = state.revealMajorityFirst !== false; // N3: default true
         roomState.currentStoryId = state.currentStoryId;
         roomState.estimateSet = state.estimateSet;
+        acApplyTimerMode(state.timerMode, state.manualTimer);  // count-up timer mode + shared state
         roomState.hasPin = state.hasPin === true;
         currentEstimateValues = state.estimateValues || currentEstimateValues;
         // AD1 — host fields
@@ -939,6 +942,8 @@ function registerHandlers() {
         _roundVoteOrder  = [];
         _roundFlipCounts = {};
         _roundStartMs    = Date.now();
+        // No story selected: the count-up timer measures the round, so a reset restarts it.
+        if (!roomState.currentStoryId) acRestartRoundTimer();
         _hideCounterSpellButton();
         if (typeof stopFloorIsLava === 'function') stopFloorIsLava();
         if (typeof stopDiscussionTimer === 'function') stopDiscussionTimer();
@@ -1069,6 +1074,10 @@ function registerHandlers() {
         var rmfChk = document.getElementById('revealMajorityCheck');
         if (rmfChk) rmfChk.checked = enabled;
     });
+
+    // Count-up timer: room-level mode + shared manual timer
+    connection.on('TimerModeChanged', (mode, timer) => acApplyTimerMode(mode, timer));
+    connection.on('ManualTimerChanged', (timer) => acApplyManualTimer(timer));
 
     connection.on('EstimateSetChanged', (setName, values) => {
         roomState.estimateSet = setName;
@@ -1441,7 +1450,7 @@ function registerHandlers() {
 
     // AD3 — Host receives a setting-change request from a non-host
     connection.on('SettingChangeRequested', (requestId, requesterName, settingKey, valueJson) => {
-        var labelMap = { autoReveal:'Auto Reveal', ghostMode:'Ghost Mode', revealMajorityFirst:'Reveal Ordering', estimateSet:'Estimate Set' };
+        var labelMap = { autoReveal:'Auto Reveal', ghostMode:'Ghost Mode', revealMajorityFirst:'Reveal Ordering', timerMode:'Count-up Timer Mode', estimateSet:'Estimate Set' };
         var label = labelMap[settingKey] || settingKey;
         _showHostApprovalToast(requestId, requesterName, label);
     });
@@ -2803,7 +2812,7 @@ var _acLastStoryId = null;
 
 // AG3: Hook called by saveTimerClockSettings (site.js) to access room-internal timer vars
 function _acOnTimerEnabled(showTimerEl) {
-    if (showTimerEl && showTimerEl.checked && _acLastStoryId && !_acTimerStart) {
+    if (showTimerEl && showTimerEl.checked && _acLastStoryId !== null && !_acTimerStart) {
         _acTimerStart = Date.now();
     }
 }
@@ -2862,11 +2871,145 @@ function _addPanelCloseButtons() {
     }
 }
 
+// The count-up timer always runs once the room state has loaded. With a story it times that
+// story (restarts when the story changes); with no story ('' key) it times the round
+// (restarts on a vote reset, see acRestartRoundTimer).
 function acStartStoryTimer(storyId) {
-    if (storyId && storyId === _acLastStoryId) return;
-    _acLastStoryId = storyId || null;
-    _acTimerStart = storyId ? Date.now() : null;
+    var key = storyId || '';
+    if (_acTimerStart && key === _acLastStoryId) return;  // same story, already running
+    _acLastStoryId = key;
+    _acTimerStart = Date.now();
     _acTick();  // immediate refresh; persistent interval handles subsequent ticks
+}
+
+function acRestartRoundTimer() {
+    if (_acLastStoryId === null) return;  // room state not loaded yet
+    _acTimerStart = Date.now();
+    _acTick();
+}
+
+// ── Manual timer mode (room setting "timerMode"): one shared start/pause/reset timer ──
+// The server owns the state and sends elapsed milliseconds (not timestamps), so each client
+// only needs its own clock for the time since the message arrived.
+// (_acManual itself is declared near the top of this file: loadTimerClockSettings() runs
+// _acTick() synchronously while the script loads, before this point is reached.)
+
+function acApplyManualTimer(t) {
+    t = t || {};
+    _acManual = { running: t.running === true, baseMs: t.elapsedMs || 0, localStart: Date.now() };
+    _acTick();
+}
+
+function _acManualElapsedMs() {
+    return _acManual.baseMs + (_acManual.running ? Date.now() - _acManual.localStart : 0);
+}
+
+function acApplyTimerMode(mode, timer) {
+    roomState.timerMode = mode === 'manual' ? 'manual' : 'auto';
+    _acSyncTimerModeSelects();
+    acApplyManualTimer(timer);
+}
+
+async function setTimerMode(mode) {
+    await _invokeRoomSetting('timerMode', mode,
+        () => connection.invoke('SetTimerMode', mode));
+    // Denied / waiting for host approval: snap the dropdown back to the real value.
+    _acSyncTimerModeSelects();
+}
+
+// The sidebar dropdown is the one real control; the Settings page copy follows it (see _roomMirrorSync).
+function _acSyncTimerModeSelects() {
+    var sel = document.getElementById('timerModeSelect');
+    if (sel) sel.value = roomState.timerMode || 'auto';
+    _roomMirrorSync();
+}
+
+// ── Settings page ⇄ room sidebar mirror ─────────────────────────────────────
+// Every room-sidebar setting (⚙️ Settings, Estimate Set, Ghost, count-up timer mode) also shows
+// up in Settings → Other. The sidebar controls stay the single source of truth: each copy is a
+// dumb proxy that forwards edits to its original (so the original's handler, settings-lock
+// check and server call run exactly once), and _roomMirrorSync copies the original's state back
+// (value, checked, disabled, hidden, display, class) after any change, and while the modal is open.
+var _roomMirror = { built: false, pairs: [] };
+var _ROOM_MIRROR_JOBS = [
+    { src: '#roomControlsPanel #room-settings-section > :not(h6):not([data-room-setting="timerMode"])', mount: 'room-settings-mount' },
+    { src: '#roomControlsPanel [data-room-setting="estimateSet"]', mount: 'room-settings-mount' },
+    { src: '#roomControlsPanel #ghostToggleBtn', mount: 'room-settings-mount' },
+    { src: '#roomControlsPanel [data-room-setting="timerMode"]', mount: 'tc-timer-mode-mount' }
+];
+
+function _roomMirrorBuild() {
+    if (_roomMirror.built) return;
+    var anyMount = false;
+    _ROOM_MIRROR_JOBS.forEach(function(job) {
+        var mount = document.getElementById(job.mount);
+        if (!mount) return;
+        // Collect first: the copies are inserted into the document and must not be matched again.
+        Array.prototype.slice.call(document.querySelectorAll(job.src)).forEach(function(srcRoot) {
+            var dstRoot = srcRoot.cloneNode(true);
+            var srcEls = [srcRoot].concat(Array.prototype.slice.call(srcRoot.querySelectorAll('*')));
+            var dstEls = [dstRoot].concat(Array.prototype.slice.call(dstRoot.querySelectorAll('*')));
+            dstEls.forEach(function(el, i) {
+                ['onchange', 'onclick', 'oninput', 'onkeypress'].forEach(function(a) { el.removeAttribute(a); });
+                if (el.id) el.id = el.id + '-m';
+                if (el.tagName === 'LABEL' && el.htmlFor) el.htmlFor = el.htmlFor + '-m';
+                _roomMirrorWire(srcEls[i], el);
+                _roomMirror.pairs.push({ src: srcEls[i], dst: el });
+            });
+            mount.appendChild(dstRoot);
+            anyMount = true;
+        });
+    });
+    _roomMirror.built = true;
+    var block = document.getElementById('room-settings-block');
+    if (block && anyMount) block.hidden = false;
+    // Server events change originals with plain `.checked = …` (no event), so poll while the modal is open.
+    setInterval(function() {
+        var m = document.getElementById('settingsModal');
+        if (m && m.classList.contains('show')) _roomMirrorSync();
+    }, 500);
+}
+
+function _roomMirrorWire(src, dst) {
+    var tag = dst.tagName, type = (dst.type || '').toLowerCase();
+    var later = function() { setTimeout(_roomMirrorSync, 250); };  // let the server round trip land
+    if (tag === 'BUTTON') {
+        dst.addEventListener('click', function() { src.click(); later(); });
+    } else if (tag === 'SELECT' || (tag === 'INPUT' && (type === 'checkbox' || type === 'radio'))) {
+        dst.addEventListener('change', function() {
+            if (type === 'checkbox' || type === 'radio') src.checked = dst.checked; else src.value = dst.value;
+            src.dispatchEvent(new Event('change', { bubbles: true }));  // fires the original's inline handler
+            later();
+        });
+    } else if (tag === 'INPUT' || tag === 'TEXTAREA') {
+        dst.addEventListener('input', function() { src.value = dst.value; });  // applied by the copied button
+    }
+}
+
+function _roomMirrorSync() {
+    if (!_roomMirror.built) return;
+    _roomMirror.pairs.forEach(function(p) {
+        var s = p.src, d = p.dst, tag = s.tagName, type = (s.type || '').toLowerCase();
+        if (tag === 'INPUT' && (type === 'checkbox' || type === 'radio')) {
+            if (d.checked !== s.checked) d.checked = s.checked;
+        } else if ((tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') && document.activeElement !== d) {
+            if (d.value !== s.value) d.value = s.value;
+        } else if (tag === 'BUTTON' && d.innerHTML !== s.innerHTML) {
+            d.innerHTML = s.innerHTML;
+        }
+        if (d.disabled !== s.disabled && 'disabled' in s) d.disabled = s.disabled;
+        if (d.hidden !== s.hidden) d.hidden = s.hidden;
+        if (d.style.display !== s.style.display) d.style.display = s.style.display;
+        if (d.className !== s.className) d.className = s.className;
+    });
+}
+
+async function manualTimerAction(action) {
+    try { await connection.invoke('ManualTimerAction', action); } catch (e) { console.error(e); }
+}
+
+function manualTimerToggle() {
+    manualTimerAction(_acManual.running ? 'pause' : 'start');
 }
 
 // AG1+AG2: saveTimerClockSettings and _tcToggleMode moved to site.js so they are
@@ -2885,12 +3028,13 @@ function _acTick() {
 
     var showTimer = localStorage.getItem('es_showTimer') !== '0';
     var showClock = localStorage.getItem('es_showClock') !== '0';
-    var hasStory  = !!_acLastStoryId;
+    var hasStory  = _acLastStoryId !== null;  // true once room state has loaded (story or not)
 
     // AH9: per-segment session-hide (separate × for timer and clock)
     var sessionHideTimer = sessionStorage.getItem('es_hideTimer') === '1';
     var sessionHideClock = sessionStorage.getItem('es_hideClock') === '1';
 
+    var manualMode   = roomState.timerMode === 'manual';
     var timerActive  = showTimer && hasStory && !!_acTimerStart && !sessionHideTimer;
     var clockActive  = showClock && !sessionHideClock;
     // AE11b: timer enabled but no story yet → keep the bar up to show the "ready" hint,
@@ -2907,15 +3051,19 @@ function _acTick() {
     var timerWrap = document.getElementById('stc-timer-wrap');
     if (timerEl) {
         if (timerActive) {
-            var elapsed = Math.floor((Date.now() - _acTimerStart) / 1000);
+            var elapsed = Math.floor((manualMode ? _acManualElapsedMs() : Date.now() - _acTimerStart) / 1000);
             var m = Math.floor(elapsed / 60), s = elapsed % 60;
             timerEl.textContent = '⏱ ' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+            timerEl.style.opacity = '';
+            timerEl.title = manualMode
+                ? 'Shared timer — anyone in the room can start, pause or reset it'
+                : (_acLastStoryId ? 'Time on current story' : 'Time on this round');
             if (typeof _applyTimerStyle === 'function') _applyTimerStyle(timerEl);  // AK6
             if (timerWrap) timerWrap.style.display = '';
         } else if (showTimer && !sessionHideTimer && !hasStory) {
             // AE11b: timer enabled but no story active — show a waiting hint
             timerEl.textContent = '⏱ —:——';
-            timerEl.title = 'Timer ready — select a story to start';
+            timerEl.title = 'Timer ready — starts when the room loads';
             timerEl.style.opacity = '0.45';
             if (timerWrap) timerWrap.style.display = '';
         } else {
@@ -2923,6 +3071,14 @@ function _acTick() {
             timerEl.title = '';
             if (timerWrap) timerWrap.style.display = 'none';
         }
+    }
+
+    // Manual-mode controls: visible only while the timer segment is, and only in manual mode
+    var ctlWrap = document.getElementById('stc-timer-controls');
+    if (ctlWrap) {
+        ctlWrap.hidden = !(manualMode && timerActive);
+        var tgl = document.getElementById('stc-timer-toggle');
+        if (tgl) tgl.innerHTML = _acManual.running ? '&#10074;&#10074;' : '&#9654;';
     }
 
     // Separator — only show when a timer segment (active or waiting hint) AND the clock show
@@ -3182,6 +3338,9 @@ function _updateKeyboardLegend() {
 }
 
 function _populateRoomOtherSettings() {
+    // Room-sidebar settings mirrored into this tab (built on first open, re-synced every open)
+    try { _roomMirrorBuild(); _roomMirrorSync(); }
+    catch (e) { console.error('Room settings mirror failed:', e); }  // never stop the rest of the tab populating
     // AE10: render the panel manager state
     if (typeof _wgtRenderSettingsPanel === 'function') _wgtRenderSettingsPanel();
     var icEl = document.getElementById('wgt-infinite-canvas-toggle');

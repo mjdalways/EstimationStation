@@ -2630,6 +2630,9 @@ body.wgt-dragging #wgt-zone-Bot.wgt-zone-hover {
     transition: opacity 0.15s, background 0.15s; flex-shrink: 0;
 }
 .stc-close-btn:hover { opacity: 1; background: rgba(0,0,0,0.07); }
+/* Manual-timer start/pause/reset buttons: a little bigger and more visible than the × */
+.stc-ctl-btn { font-size: 0.95rem; padding: 0 4px; opacity: 0.75; }
+#stc-timer-controls[hidden] { display: none; }
 .ac-analog {
     display: inline-block;
     vertical-align: middle;

@@ -1656,6 +1656,12 @@
 
                         <!-- Recent changes -->
                         <h6 class="fw-bold mb-2">📋 What's New</h6>
+                        <p class="mb-2"><strong>12/5/2026 (221)</strong></p>
+                        <ul class="mb-2">
+                            <li>🏠 <strong>Room settings now also live in Settings &rarr; Other</strong>: everything in the room sidebar&#39;s Settings box (auto-reveal, reveal order, observer, skip card, pre-votes, team pet, settings lock), the Estimate Set, Ghost mode and the new count-up timer mode are mirrored there, and both places always show the same values. The timer mode is also under Timer &amp; Clock.</li>
+                            <li>⏱️ <strong>The count-up timer no longer needs a story</strong>: in <em>Automatic</em> mode it starts when you join the room and, with no story selected, restarts each time votes are reset (so it times the round); with a story selected it still times that story. New room setting <strong>Count-up timer &rarr; Manual</strong> gives everyone in the room shared <em>start / pause / reset</em> buttons next to the timer, and everyone sees the same time.</li>
+                            <li>⚔️ <strong>Fight sides are random</strong>: the outlier is no longer always on the left. The &ldquo;chaos&rdquo; outcome now means the underdog always wins, whichever side they&#39;re on. Ties (same vote in Higher/Lower, or two votes equally far from the average) are decided by a coin flip, and who swings first each round is random too.</li>
+                        </ul>
                         <p class="mb-2"><strong>11/4/2026 (220)</strong></p>
                         <ul class="mb-2">
                             <li>🔒 <strong>Safer rooms</strong>: the room icon now only accepts a short emoji or a PNG, JPEG, GIF or WebP picture, so a crafted icon can no longer run code in everyone&#39;s browser. Typing someone else&#39;s name no longer takes over their seat or the host role: only the same browser can pick its old seat back up after a reconnect, and anyone else with the same name joins as <em>Name (2)</em>. When the room settings are locked, only the host can clear the whiteboard or change the shared 3D room.</li>
@@ -2751,6 +2757,15 @@
                          ══════════════════════════════════════════ -->
                     <div class="tab-pane fade h-100 overflow-auto p-3" id="tab-other" role="tabpanel">
 
+                        <!-- Room settings: synced copies of the room sidebar's ⚙️ Settings + Estimate Set,
+                             built by room.js (_roomMirrorBuild). Stays hidden outside a room. -->
+                        <div id="room-settings-block" hidden>
+                            <div class="d-flex align-items-center border-bottom pb-1 mb-2">
+                                <h6 class="text-muted mb-0 me-auto">🏠 Room settings</h6>
+                            </div>
+                            <div id="room-settings-mount" class="mb-3"></div>
+                        </div>
+
                         <!-- P1: Keyboard Shortcuts -->
                         <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#kb-shortcuts-section">
                             ⌨️ Keyboard Shortcuts <span class="settings-section-chevron">▾</span>
@@ -2799,6 +2814,9 @@
                             <input class="form-check-input" type="checkbox" id="tc-show-timer" onchange="saveTimerClockSettings()">
                             <label class="form-check-label small" for="tc-show-timer">Show count-up timer</label>
                         </div>
+                        <!-- Room-level count-up timer mode: filled in by room.js with a synced copy of the
+                             sidebar control (empty outside a room) -->
+                        <div class="ms-4 small" id="tc-timer-mode-mount"></div>
                         <!-- AK6: count-up timer style -->
                         <div class="mb-2 ms-4 d-flex flex-wrap gap-3 align-items-center small">
                             <label>Color <input type="color" id="tc-timer-color" value="#6c757d" oninput="saveTimerStyleSettings()" onchange="saveTimerStyleSettings()" style="width:36px;height:22px;padding:1px;border:none;cursor:pointer;vertical-align:middle;"></label>

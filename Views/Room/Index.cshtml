@@ -86,6 +86,11 @@
                 <div id="session-tc-bar" class="ms-auto align-items-center gap-2" style="display:none;">
                     <span class="stc-pair" id="stc-timer-wrap" style="display:none;">
                         <span id="stc-timer" class="stc-segment" title="Time on current story"></span>
+                        <!-- Manual timer mode: shared controls, usable by every participant -->
+                        <span id="stc-timer-controls" class="stc-pair" hidden>
+                            <button type="button" class="stc-close-btn stc-ctl-btn" id="stc-timer-toggle" onclick="manualTimerToggle()" title="Start / pause the shared timer" aria-label="Start or pause timer">&#9654;</button>
+                            <button type="button" class="stc-close-btn stc-ctl-btn" id="stc-timer-reset" onclick="manualTimerAction('reset')" title="Reset the shared timer to 00:00" aria-label="Reset timer">&#8634;</button>
+                        </span>
                         <button class="stc-close-btn" id="stc-timer-close" title="Hide timer until reload" onclick="sessionStorage.setItem('es_hideTimer','1');_acTick();" aria-label="Close timer">&times;</button>
                     </span>
                     <span class="stc-sep" id="stc-sep" style="display:none;">·</span>
@@ -296,6 +301,13 @@
             <div class="form-check mb-2" data-room-setting="revealMajorityFirst">
                 <input class="form-check-input" type="checkbox" id="revealMajorityCheck" checked onchange="toggleRevealOrdering(this.checked)" title="Outlier voter revealed last with a dramatic pause" />
                 <label class="form-check-label" for="revealMajorityCheck" title="Outlier voter revealed last with a dramatic pause">Reveal majority first <span class="badge-room-setting" title="Shared with all room participants">👥</span></label>
+            </div>
+            <div class="mb-2" data-room-setting="timerMode">
+                <label class="form-label small mb-1" for="timerModeSelect">Count-up timer <span class="badge-room-setting" title="Shared with all room participants">👥</span></label>
+                <select id="timerModeSelect" class="form-select form-select-sm" onchange="setTimerMode(this.value)" title="Auto: starts with the room (restarts per story or vote reset). Manual: shared start / pause / reset buttons anyone can press.">
+                    <option value="auto">Automatic (story / round)</option>
+                    <option value="manual">Manual (start / pause / reset)</option>
+                </select>
             </div>
             <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" id="observerCheck" onchange="toggleObserver(this.checked)" />
