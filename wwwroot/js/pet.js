@@ -141,9 +141,9 @@
     // this asks the DOM what is actually visible above it — new overlays are covered for free.
     function _obscured() {
         if (document.querySelector('.modal.show')) return true;
-        var ids = ['#retro-overlay', '#standup-overlay', '#recap-overlay', '#connections-overlay',
-                   '#jumble-overlay', '#wordle-overlay', '#crossword-overlay', '#hangman-overlay',
-                   '#wordsearch-overlay', '#spellingbee-overlay', '#acrostic-overlay', '#leaderboard-overlay'];
+        var ids = ['#retro-overlay', '#standup-overlay', '#recap-overlay', '#fourgroups-overlay',
+                   '#jumble-overlay', '#fiveletters-overlay', '#crossword-overlay', '#hangman-overlay',
+                   '#wordsearch-overlay', '#letterhive-overlay', '#acrostic-overlay', '#leaderboard-overlay'];
         for (var i = 0; i < ids.length; i++) {
             var el = document.querySelector(ids[i]);
             if (el && el.style.display && el.style.display !== 'none') return true;

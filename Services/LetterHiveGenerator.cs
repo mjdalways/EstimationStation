@@ -1,6 +1,6 @@
 namespace EstimationStation.Services;
 
-public class SpellingBeePuzzle
+public class LetterHivePuzzle
 {
     // Uppercase letters, index 0 = center. Length is the room's configured letter count.
     public string Letters { get; set; } = string.Empty;
@@ -8,10 +8,10 @@ public class SpellingBeePuzzle
     public HashSet<string> Pangrams { get; set; } = new();
 }
 
-// Per-room Spelling Bee tunables, locked in by the first participant to configure the game for
-// the day (see Room.SpellingBee* / PokerHub.GameConfigure). Defaults reproduce the original
+// Per-room Letter Hive tunables, locked in by the first participant to configure the game for
+// the day (see Room.Letter Hive* / PokerHub.GameConfigure). Defaults reproduce the original
 // hardcoded 7-letter / 4-letter-minimum / +7-pangram-bonus puzzle exactly.
-public class SpellingBeeOptions
+public class LetterHiveOptions
 {
     public const int MinLetterCount = 5;
     public const int MaxLetterCount = 9;
@@ -23,7 +23,7 @@ public class SpellingBeeOptions
     public int MinWordLength { get; set; } = 4;
     public int PangramBonus { get; set; } = 7;
 
-    public SpellingBeeOptions Normalized() => new()
+    public LetterHiveOptions Normalized() => new()
     {
         LetterCount = Math.Clamp(LetterCount, MinLetterCount, MaxLetterCount),
         MinWordLength = Math.Clamp(MinWordLength, MinMinWordLength, MaxMinWordLength),
@@ -31,28 +31,28 @@ public class SpellingBeeOptions
     };
 }
 
-// Builds a daily Spelling Bee: picks a random word with exactly LetterCount distinct letters as
+// Builds a daily Letter Hive: picks a random word with exactly LetterCount distinct letters as
 // the seed, makes one of its letters the center, then scans the full word list for every word
 // (length >= MinWordLength) buildable from only those letters (repeats allowed) that contains
 // the center letter. Retries with a different seed word if the resulting valid-word count is
 // too small, mirroring CrosswordGenerator's retry-then-fallback shape - and if no attempt clears
 // the bar (likely at 5 letters with a 6-letter minimum), returns the richest puzzle it saw
 // rather than failing the room's day.
-public class SpellingBeeGenerator
+public class LetterHiveGenerator
 {
     private const int MinValidWords = 20;
     private const int MaxAttempts = 40;
 
     private readonly WordListService _words;
 
-    public SpellingBeeGenerator(WordListService words)
+    public LetterHiveGenerator(WordListService words)
     {
         _words = words;
     }
 
-    public SpellingBeePuzzle Generate(int seed, SpellingBeeOptions? options = null)
+    public LetterHivePuzzle Generate(int seed, LetterHiveOptions? options = null)
     {
-        var opts = (options ?? new SpellingBeeOptions()).Normalized();
+        var opts = (options ?? new LetterHiveOptions()).Normalized();
         var rng = new Random(seed);
         var seedPool = SeedWordPool(opts.LetterCount);
         if (seedPool.Length == 0)
@@ -62,7 +62,7 @@ public class SpellingBeeGenerator
             return BuildFromLetters("RTAENILS", opts);
         }
 
-        SpellingBeePuzzle? best = null;
+        LetterHivePuzzle? best = null;
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
         {
             var seedWord = seedPool[rng.Next(seedPool.Length)];
@@ -71,7 +71,7 @@ public class SpellingBeeGenerator
             var center = distinctLetters[rng.Next(distinctLetters.Length)];
             var letters = new string(distinctLetters);
             var (valid, pangrams) = ComputeValidWords(letters, center, opts.MinWordLength);
-            var puzzle = new SpellingBeePuzzle
+            var puzzle = new LetterHivePuzzle
             {
                 Letters = center + string.Join("", distinctLetters.Where(l => l != center)),
                 ValidWords = valid,
@@ -84,13 +84,13 @@ public class SpellingBeeGenerator
         return best ?? BuildFromLetters(seedPool[0], opts);
     }
 
-    private SpellingBeePuzzle BuildFromLetters(string wordOrLetters, SpellingBeeOptions opts)
+    private LetterHivePuzzle BuildFromLetters(string wordOrLetters, LetterHiveOptions opts)
     {
         var distinctLetters = wordOrLetters.Distinct().Take(opts.LetterCount).ToArray();
         var center = distinctLetters[0];
         var letters = new string(distinctLetters);
         var (valid, pangrams) = ComputeValidWords(letters, center, opts.MinWordLength);
-        return new SpellingBeePuzzle
+        return new LetterHivePuzzle
         {
             Letters = center + string.Join("", distinctLetters.Where(l => l != center)),
             ValidWords = valid,

@@ -1,8 +1,7 @@
 // ============================================================
 // Shared "first participant of the day sets it up" settings form for every in-room game.
 //
-// All seven games (Wordle, Crossword, Hangman, Word Search, Spelling Bee, Jumble, Acrostic)
-// use the same mechanic Wordle has always used: until somebody configures the game for the
+// All eight games use the same setup: until somebody configures the game for the
 // current UTC day, the room has no puzzle for it, and whoever opens it first picks the
 // settings — which are then locked in for everyone in the room until the next UTC day.
 //
@@ -15,14 +14,14 @@
 // send through each generator's Options.Normalized().
 //
 // Settings travel as a flat { key: int } map in both directions (booleans as 0/1) so one hub
-// method, one form and one payload shape serve all seven games.
+// method, one form and one payload shape serve all eight games.
 // ============================================================
 (function () {
     // range: names a { min, max } object under roomState.gameLimits[game].
     // choices: names an int array under the same, rendered as a dropdown.
     // pairs: [minKey, maxKey] entries whose values are kept ordered before submitting.
     var SPECS = {
-        wordle: {
+        fiveletters: {
             title: 'Five Letters',
             fields: [
                 {
@@ -64,7 +63,7 @@
             ],
             pairs: [['minLength', 'maxLength']]
         },
-        spellingbee: {
+        letterhive: {
             title: 'Letter Hive',
             fields: [
                 { key: 'letterCount', label: 'Letters in the hive', type: 'number', range: 'letterCount', help: 'One is always the required centre letter.' },
@@ -87,7 +86,7 @@
                 { key: 'maxQuoteLength', label: 'Longest quote', type: 'number', range: 'maxQuoteLength', suffix: ' characters', zeroLabel: 'no limit', help: 'Set to 0 for no limit. Shorter quotes make for a quicker puzzle.' }
             ]
         },
-        connections: {
+        fourgroups: {
             title: 'Four Groups',
             fields: [
                 { key: 'categoryCount', label: 'Groups to find', type: 'number', range: 'categoryCount' },

@@ -29,7 +29,7 @@ public class FileRoomRepository : IRoomRepository
         try
         {
             var json = File.ReadAllText(path);
-            return JsonSerializer.Deserialize<Room>(json);
+            return PuzzleNamingCompatibility.ReadRoom(json);
         }
         catch { return null; }
     }
@@ -75,7 +75,7 @@ public class FileRoomRepository : IRoomRepository
         if (!Directory.Exists(_basePath)) return [];
         return Directory.EnumerateFiles(_basePath, "*.json")
             .Select(f => {
-                try { return JsonSerializer.Deserialize<Room>(File.ReadAllText(f)); }
+                try { return PuzzleNamingCompatibility.ReadRoom(File.ReadAllText(f)); }
                 catch { return null; }
             })
             .Where(r => r != null)!;

@@ -61,28 +61,28 @@ public class Room
     // One-shot host onboarding: true once the first joiner has been sent the "you're the
     // host — choose a settings lock" prompt, so it never re-appears on later host logins.
     public bool SetupPromptShown { get; set; } = false;
-    // Wordle: shared per-room daily puzzle. "yyyy-MM-dd" (UTC) that drives the daily reset.
+    // Five Letters: shared per-room daily puzzle. "yyyy-MM-dd" (UTC) that drives the daily reset.
     // Also doubles as the "today's game is configured" flag: null, or a stale (non-today)
-    // date, means no one has set up today's game yet (see WordleConfigure in PokerHub.cs).
-    public string? WordlePuzzleId { get; set; }
-    // Wordle: today's answer, uppercase. Server-only — never sent to clients as-is.
-    public string? WordleWord { get; set; }
-    // Wordle: per-day setup, locked in by whoever configures the game first that day (see
-    // WordleConfigure). "Fixed" = every guess/answer is exactly WordleLength letters.
-    // "UpTo" = the daily answer's length is randomly chosen from 5..WordleLength each day
+    // date, means no one has set up today's game yet (see FiveLettersConfigure in PokerHub.cs).
+    public string? FiveLettersPuzzleId { get; set; }
+    // Five Letters: today's answer, uppercase. Server-only — never sent to clients as-is.
+    public string? FiveLettersWord { get; set; }
+    // Five Letters: per-day setup, locked in by whoever configures the game first that day (see
+    // FiveLettersConfigure). "Fixed" = every guess/answer is exactly FiveLettersLength letters.
+    // "UpTo" = the daily answer's length is randomly chosen from 5..FiveLettersLength each day
     // (so UpTo(5) is identical to Fixed(5) — 5 is always the floor). Same values apply to
     // everyone in the room for the day; the next UTC day resets and lets the next first
     // opener choose again.
-    public string WordleLengthMode { get; set; } = "Fixed";
-    public int WordleLength { get; set; } = 5;
-    public int WordleMaxGuesses { get; set; } = 6;
-    // Wordle: per-player progress, keyed by participant Name (not ConnectionId — every
+    public string FiveLettersLengthMode { get; set; } = "Fixed";
+    public int FiveLettersLength { get; set; } = 5;
+    public int FiveLettersMaxGuesses { get; set; } = 6;
+    // Five Letters: per-player progress, keyed by participant Name (not ConnectionId — every
     // reconnect gets a brand-new ConnectionId, and by the time a rejoin could re-key a
     // per-connection dictionary the old connection has usually already disconnected and
     // been cleaned up, same as ChairClaims). Name is already this app's de facto stable
     // per-room identity (see the stale-session reconciliation in JoinRoom).
-    public Dictionary<string, WordlePlayerState> WordleStates { get; set; } = new();
-    // Crossword: shared per-room daily puzzle (like Wordle). "yyyy-MM-dd" (UTC) drives the daily
+    public Dictionary<string, FiveLettersPlayerState> FiveLettersStates { get; set; } = new();
+    // Crossword: shared per-room daily puzzle (like Five Letters). "yyyy-MM-dd" (UTC) drives the daily
     // reset. A stale (non-today) id is the "nobody has set up today's game yet" signal that
     // BuildRoomState reports as crosswordNeedsSetup — see GameConfigure in PokerHub.cs.
     public string? CrosswordPuzzleId { get; set; }
@@ -91,7 +91,7 @@ public class Room
     public int CrosswordSize { get; set; } = 5;
     // Crossword: today's generated puzzle solution + clues (server-only; never sent to
     // clients as-is — see Services/CrosswordGenerator.cs). Persisted the same way
-    // WordleWord is: the whole Room round-trips through FileRoomRepository as plain JSON,
+    // FiveLettersWord is: the whole Room round-trips through FileRoomRepository as plain JSON,
     // so "spoiler-safe" here means "never sent over the wire," not "never on disk."
     public string[]? CrosswordRows { get; set; }
     public string[]? CrosswordAcrossClues { get; set; }
@@ -107,10 +107,10 @@ public class Room
     // race, feeds the leaderboard). See HangmanMode.
     public string CrosswordMode { get; set; } = "coop";
     // Competitive mode only: each player's own private cell fills on the same day's grid,
-    // keyed by participant Name like WordleStates.
+    // keyed by participant Name like FiveLettersStates.
     public Dictionary<string, GridFillPlayerState> CrosswordCompetitiveStates { get; set; } = new();
 
-    // Hangman: shared per-room daily puzzle (like Wordle/Crossword). "yyyy-MM-dd" (UTC).
+    // Hangman: shared per-room daily puzzle (like Five Letters/Crossword). "yyyy-MM-dd" (UTC).
     public string? HangmanPuzzleId { get; set; }
     // "coop" (shared word, whole room guesses together, no leaderboard) or "competitive"
     // (private race against the same word, timed, feeds the leaderboard). Host-chosen at
@@ -133,7 +133,7 @@ public class Room
     // Letter -> first guesser's participant Name, for social credit / leaderboard standings.
     public Dictionary<string, string> HangmanGuessedBy { get; set; } = new();
     // Competitive mode only: each player's own private guessed-letters progress against the
-    // same day's word, keyed by participant Name like WordleStates.
+    // same day's word, keyed by participant Name like FiveLettersStates.
     public Dictionary<string, HangmanPlayerState> HangmanCompetitiveStates { get; set; } = new();
 
     // Word Search: shared per-room daily puzzle.
@@ -157,30 +157,30 @@ public class Room
     // list on the same grid, timed race, feeds the leaderboard). See HangmanMode.
     public string WordSearchMode { get; set; } = "coop";
     // Competitive mode only: each player's own private found-word list on the same day's
-    // grid, keyed by participant Name like WordleStates.
+    // grid, keyed by participant Name like FiveLettersStates.
     public Dictionary<string, WordSearchPlayerState> WordSearchCompetitiveStates { get; set; } = new();
 
-    // Spelling Bee: shared per-room daily puzzle.
-    public string? SpellingBeePuzzleId { get; set; }
-    // Spelling Bee per-day tunables, locked in by whoever configures the game first
+    // Letter Hive: shared per-room daily puzzle.
+    public string? LetterHivePuzzleId { get; set; }
+    // Letter Hive per-day tunables, locked in by whoever configures the game first
     // (GameConfigure). The defaults are the original hardcoded 7 letters / 4-letter minimum /
-    // +7 pangram bonus. See Services/SpellingBeeGenerator.cs SpellingBeeOptions.
-    public int SpellingBeeLetterCount { get; set; } = 7;
-    public int SpellingBeeMinWordLength { get; set; } = 4;
-    public int SpellingBeePangramBonus { get; set; } = 7;
-    // Uppercase letters, index 0 = center, SpellingBeeLetterCount long. Safe to send.
-    public string SpellingBeeLetters { get; set; } = string.Empty;
+    // +7 pangram bonus. See Services/LetterHiveGenerator.cs LetterHiveOptions.
+    public int LetterHiveLetterCount { get; set; } = 7;
+    public int LetterHiveMinWordLength { get; set; } = 4;
+    public int LetterHivePangramBonus { get; set; } = 7;
+    // Uppercase letters, index 0 = center, LetterHiveLetterCount long. Safe to send.
+    public string LetterHiveLetters { get; set; } = string.Empty;
     // Server-only — the full valid-word / pangram sets for today, never sent as-is.
-    public HashSet<string> SpellingBeeValidWords { get; set; } = new();
-    public HashSet<string> SpellingBeePangrams { get; set; } = new();
-    // Keyed by participant Name, like WordleStates — each player's found words stay private.
-    public Dictionary<string, SpellingBeePlayerState> SpellingBeeStates { get; set; } = new();
+    public HashSet<string> LetterHiveValidWords { get; set; } = new();
+    public HashSet<string> LetterHivePangrams { get; set; } = new();
+    // Keyed by participant Name, like FiveLettersStates — each player's found words stay private.
+    public Dictionary<string, LetterHivePlayerState> LetterHiveStates { get; set; } = new();
     // "competitive" (private found-word lists + score, feeds the leaderboard) or "coop"
     // (one shared found-word list for the whole room, no leaderboard). See HangmanMode.
-    public string SpellingBeeMode { get; set; } = "competitive";
+    public string LetterHiveMode { get; set; } = "competitive";
     // Coop mode only: one shared found-word list + total score for the whole room.
-    public List<string> SpellingBeeSharedFound { get; set; } = new();
-    public int SpellingBeeSharedScore { get; set; } = 0;
+    public List<string> LetterHiveSharedFound { get; set; } = new();
+    public int LetterHiveSharedScore { get; set; } = 0;
 
     // Jumble: shared per-room daily puzzle.
     public string? JumblePuzzleId { get; set; }
@@ -204,7 +204,7 @@ public class Room
     public JumblePlayerState? JumbleSharedState { get; set; }
 
     // Acrostic: shared per-room daily puzzle, picked from the hand-authored Data.AcrosticPuzzles
-    // bank by day-seed (same PickWordleWord-style selection, not generated).
+    // bank by day-seed (same PickFiveLettersWord-style selection, not generated).
     public string? AcrosticPuzzleId { get; set; }
     // Which Data.AcrosticPuzzles.Puzzles entry is active today. Server-only until solved — the
     // quote/author/clue text is derived from it server-side for the client payload instead.
@@ -221,7 +221,7 @@ public class Room
     // race, feeds the leaderboard). See HangmanMode.
     public string AcrosticMode { get; set; } = "coop";
     // Competitive mode only: each player's own private cell fills on the same day's quote,
-    // keyed by participant Name like WordleStates.
+    // keyed by participant Name like FiveLettersStates.
     public Dictionary<string, GridFillPlayerState> AcrosticCompetitiveStates { get; set; } = new();
 
     // Leaderboard: single append/upsert-only log across all games. See
@@ -253,7 +253,7 @@ public class Room
 
     // F11/P3: votes left in advance by someone who cannot attend. storyId -> name -> vote.
     // Keyed by participant Name because Name (not ConnectionId) is this app's stable
-    // per-room identity — see the WordleStates comment above.
+    // per-room identity — see the FiveLettersStates comment above.
     public Dictionary<string, Dictionary<string, string>> ProxyVotes { get; set; } = new();
     // Whether proxy votes count toward the auto-reveal quorum. Host opt-in, off by default
     // so a stale pre-vote can never reveal a round on its own.
@@ -270,24 +270,24 @@ public class Room
     // this room; Standup.Active says whether one is running right now.
     public StandupState? Standup { get; set; }
 
-    // F11/P6 — Connections: shared per-room daily puzzle, same first-to-arrive setup
+    // F11/P6 — Four Groups: shared per-room daily puzzle, same first-to-arrive setup
     // mechanic as every other game (see GameConfigure).
-    public string? ConnectionsPuzzleId { get; set; }
-    public int ConnectionsMistakesAllowed { get; set; } = 4;
-    public int ConnectionsCategoryCount { get; set; } = 4;
-    public int ConnectionsWordsPerCategory { get; set; } = 4;
+    public string? FourGroupsPuzzleId { get; set; }
+    public int FourGroupsMistakesAllowed { get; set; } = 4;
+    public int FourGroupsCategoryCount { get; set; } = 4;
+    public int FourGroupsWordsPerCategory { get; set; } = 4;
     // 0 = clearly distinct categories, 1 = normal, 2 = deliberately overlapping decoys.
-    public int ConnectionsDifficulty { get; set; } = 1;
+    public int FourGroupsDifficulty { get; set; } = 1;
     // The shuffled grid, safe to send to clients.
-    public List<string> ConnectionsWords { get; set; } = new();
+    public List<string> FourGroupsWords { get; set; } = new();
     // Server-only — which words belong to which category, and the category names.
-    public List<ConnectionsCategory> ConnectionsCategories { get; set; } = new();
-    // Keyed by participant Name, like WordleStates.
-    public Dictionary<string, ConnectionsPlayerState> ConnectionsStates { get; set; } = new();
+    public List<FourGroupsCategory> FourGroupsCategories { get; set; } = new();
+    // Keyed by participant Name, like FiveLettersStates.
+    public Dictionary<string, FourGroupsPlayerState> FourGroupsStates { get; set; } = new();
     // "coop" (one shared grid for the whole room, no leaderboard — the good one here) or
     // "competitive" (private per-player grid, feeds the leaderboard). See HangmanMode.
-    public string ConnectionsMode { get; set; } = "coop";
-    public ConnectionsPlayerState? ConnectionsSharedState { get; set; }
+    public string FourGroupsMode { get; set; } = "coop";
+    public FourGroupsPlayerState? FourGroupsSharedState { get; set; }
 
     // F11/P7: pre-reveal wagers on what the final estimate will be. storyId -> name -> value.
     public Dictionary<string, Dictionary<string, string>> Predictions { get; set; } = new();
@@ -321,7 +321,7 @@ public class WordSearchFoundEntry
     public int[] Coords { get; set; } = Array.Empty<int>();
 }
 
-public class SpellingBeePlayerState
+public class LetterHivePlayerState
 {
     public List<string> FoundWords { get; set; } = new();
     public int Score { get; set; } = 0;
@@ -370,7 +370,7 @@ public class LeaderboardResultEntry
     public double Points { get; set; } = 0;
 }
 
-public class WordlePlayerState
+public class FiveLettersPlayerState
 {
     public List<string> Guesses { get; set; } = new();
     public bool Solved { get; set; } = false;

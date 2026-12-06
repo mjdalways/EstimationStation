@@ -266,6 +266,29 @@ public class BrowserRegressionTests(BrowserFixture app) : IClassFixture<BrowserF
         await Expect(page.Locator("#timer-audio-theme")).ToContainTextAsync("Shark Approach");
     }
 
+    [Theory]
+    [InlineData("Five Letters", "fiveletters", "#fiveletters-new")]
+    [InlineData("Letter Hive", "letterhive", "#letterhive-new")]
+    [InlineData("Four Groups", "fourgroups", ".fourgroups-word")]
+    public async Task Renamed_puzzles_configure_and_open_through_the_games_menu(string name, string id, string playingSelector)
+    {
+        app.PrepareRoom("puzzle-" + id);
+        await using var context = await app.NewBrowser();
+        var page = await context.NewPageAsync();
+        await OpenRoom(page, "puzzle-" + id, "Host");
+        var menu = page.Locator("#games-menu-section");
+        var game = menu.GetByRole(AriaRole.Button, new() { Name = name });
+        if (!await game.IsVisibleAsync()) await menu.Locator(".games-menu-header").ClickAsync();
+        await game.ClickAsync();
+        var overlay = page.Locator($"#{id}-overlay");
+        var start = overlay.GetByRole(AriaRole.Button, new() { Name = "Start today’s game" });
+        await Expect(start).ToBeVisibleAsync();
+        await start.ClickAsync();
+        await Expect(start).ToBeHiddenAsync();
+        await Expect(overlay.Locator(playingSelector).First).ToBeVisibleAsync();
+        await page.WaitForFunctionAsync("id => window.roomState.gameNeedsSetup[id] === false", id);
+    }
+
     [Fact]
     public async Task Saved_room_preset_survives_reload_and_can_be_applied_and_deleted()
     {

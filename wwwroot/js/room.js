@@ -335,14 +335,14 @@ window.GameSettingsNet = {
     }
 };
 
-// Wordle → SignalR facade. wordle.js calls these to submit guesses / reshuffle.
+// Five Letters → SignalR facade. fiveletters.js calls these to submit guesses / reshuffle.
 // (Setup goes through GameSettingsNet.configure like every other game.)
-window.WordleNet = {
+window.FiveLettersNet = {
     guess: function (word) {
-        if (connection) connection.invoke('WordleGuess', word).catch(function(e){ console.error('WordleGuess failed', e); });
+        if (connection) connection.invoke('FiveLettersGuess', word).catch(function(e){ console.error('FiveLettersGuess failed', e); });
     },
     newGame: function () {
-        if (connection) connection.invoke('WordleNewGame').catch(function(e){ console.error('WordleNewGame failed', e); });
+        if (connection) connection.invoke('FiveLettersNewGame').catch(function(e){ console.error('FiveLettersNewGame failed', e); });
     }
 };
 
@@ -385,16 +385,16 @@ window.WordSearchNet = {
     }
 };
 
-// Spelling Bee → SignalR facade. spellingbee.js calls these to submit words / reshuffle.
-window.SpellingBeeNet = {
+// Letter Hive → SignalR facade. letterhive.js calls these to submit words / reshuffle.
+window.LetterHiveNet = {
     submit: function (word) {
-        if (connection) connection.invoke('SpellingBeeSubmit', word).catch(function(e){ console.error('SpellingBeeSubmit failed', e); });
+        if (connection) connection.invoke('LetterHiveSubmit', word).catch(function(e){ console.error('LetterHiveSubmit failed', e); });
     },
     newGame: function () {
-        if (connection) connection.invoke('SpellingBeeNewGame').catch(function(e){ console.error('SpellingBeeNewGame failed', e); });
+        if (connection) connection.invoke('LetterHiveNewGame').catch(function(e){ console.error('LetterHiveNewGame failed', e); });
     },
     setMode: function (mode) {
-        if (connection) connection.invoke('SpellingBeeSetMode', mode).catch(function(e){ console.error('SpellingBeeSetMode failed', e); });
+        if (connection) connection.invoke('LetterHiveSetMode', mode).catch(function(e){ console.error('LetterHiveSetMode failed', e); });
     }
 };
 
@@ -434,16 +434,16 @@ window.LeaderboardNet = {
     }
 };
 
-// Connections → SignalR facade. connections.js calls these to submit a group / reshuffle.
-window.ConnectionsNet = {
+// Four Groups → SignalR facade. fourgroups.js calls these to submit a group / reshuffle.
+window.FourGroupsNet = {
     submit: function (words) {
-        if (connection) connection.invoke('ConnectionsSubmit', words || []).catch(function(e){ console.error('ConnectionsSubmit failed', e); });
+        if (connection) connection.invoke('FourGroupsSubmit', words || []).catch(function(e){ console.error('FourGroupsSubmit failed', e); });
     },
     newGame: function () {
-        if (connection) connection.invoke('ConnectionsNewGame').catch(function(e){ console.error('ConnectionsNewGame failed', e); });
+        if (connection) connection.invoke('FourGroupsNewGame').catch(function(e){ console.error('FourGroupsNewGame failed', e); });
     },
     setMode: function (mode) {
-        if (connection) connection.invoke('ConnectionsSetMode', mode).catch(function(e){ console.error('ConnectionsSetMode failed', e); });
+        if (connection) connection.invoke('FourGroupsSetMode', mode).catch(function(e){ console.error('FourGroupsSetMode failed', e); });
     }
 };
 
@@ -792,14 +792,14 @@ function registerHandlers() {
         roomState.gameNeedsSetup = state.gameNeedsSetup || {};
         roomState.gameSettings = state.gameSettings || {};
         roomState.gameLimits = state.gameLimits || {};
-        if (window.Wordle && Wordle.loadState) Wordle.loadState(state);
+        if (window.FiveLetters && FiveLetters.loadState) FiveLetters.loadState(state);
         if (window.Crossword && Crossword.loadState) Crossword.loadState(state);
         if (window.Hangman && Hangman.loadState) Hangman.loadState(state);
         if (window.WordSearch && WordSearch.loadState) WordSearch.loadState(state);
-        if (window.SpellingBee && SpellingBee.loadState) SpellingBee.loadState(state);
+        if (window.LetterHive && LetterHive.loadState) LetterHive.loadState(state);
         if (window.Jumble && Jumble.loadState) Jumble.loadState(state);
         if (window.Acrostic && Acrostic.loadState) Acrostic.loadState(state);
-        if (window.Connections && Connections.loadState) Connections.loadState(state);
+        if (window.FourGroups && FourGroups.loadState) FourGroups.loadState(state);
         if (window.Leaderboard && Leaderboard.loadState) Leaderboard.loadState(state);
         _applyDailyBadges(state.dailyBadges || {});
         _applyRoomIcon(state.roomIcon || null);
@@ -1223,15 +1223,15 @@ function registerHandlers() {
     connection.on('WhiteboardCleared', () => {
         if (window.Whiteboard && Whiteboard.onClear) Whiteboard.onClear();
     });
-    // Wordle sync
-    connection.on('WordleGuessResult', (word, feedback, solved, failed, attempts, maxGuesses) => {
-        if (window.Wordle && Wordle.onGuessResult) Wordle.onGuessResult(word, feedback, solved, failed, attempts, maxGuesses);
+    // Five Letters sync
+    connection.on('FiveLettersGuessResult', (word, feedback, solved, failed, attempts, maxGuesses) => {
+        if (window.FiveLetters && FiveLetters.onGuessResult) FiveLetters.onGuessResult(word, feedback, solved, failed, attempts, maxGuesses);
     });
-    connection.on('WordleGuessRejected', (guess) => {
-        if (window.Wordle && Wordle.onGuessRejected) Wordle.onGuessRejected(guess);
+    connection.on('FiveLettersGuessRejected', (guess) => {
+        if (window.FiveLetters && FiveLetters.onGuessRejected) FiveLetters.onGuessRejected(guess);
     });
-    connection.on('WordleStatusUpdate', (update) => {
-        if (window.Wordle && Wordle.onStatusUpdate) Wordle.onStatusUpdate(update);
+    connection.on('FiveLettersStatusUpdate', (update) => {
+        if (window.FiveLetters && FiveLetters.onStatusUpdate) FiveLetters.onStatusUpdate(update);
     });
     // Somebody in the room just locked in today's settings for one of the games. Cache them on
     // roomState (so any setup form still on screen stops offering to configure it) and let the
@@ -1240,14 +1240,14 @@ function registerHandlers() {
     connection.on('GameConfigured', (game, settings) => {
         if (window.GameSettings && GameSettings.applyConfigured) GameSettings.applyConfigured(game, settings);
         var mod = {
-            wordle: window.Wordle, crossword: window.Crossword, hangman: window.Hangman,
-            wordsearch: window.WordSearch, spellingbee: window.SpellingBee,
-            jumble: window.Jumble, acrostic: window.Acrostic, connections: window.Connections
+            fiveletters: window.FiveLetters, crossword: window.Crossword, hangman: window.Hangman,
+            wordsearch: window.WordSearch, letterhive: window.LetterHive,
+            jumble: window.Jumble, acrostic: window.Acrostic, fourgroups: window.FourGroups
         }[game];
         if (mod && mod.onConfigured) mod.onConfigured(settings);
     });
-    connection.on('WordleReset', (wordLength) => {
-        if (window.Wordle && Wordle.onReset) Wordle.onReset(wordLength);
+    connection.on('FiveLettersReset', (wordLength) => {
+        if (window.FiveLetters && FiveLetters.onReset) FiveLetters.onReset(wordLength);
     });
     // Crossword sync
     connection.on('CrosswordCellFilled', (row, col, letter, correct) => {
@@ -1282,21 +1282,21 @@ function registerHandlers() {
     connection.on('WordSearchModeChanged', (mode) => {
         if (window.WordSearch && WordSearch.onModeChanged) WordSearch.onModeChanged(mode);
     });
-    // Spelling Bee sync
-    connection.on('SpellingBeeSubmitResult', (valid, word, scoreGain, isPangram, alreadyFound) => {
-        if (window.SpellingBee && SpellingBee.onSubmitResult) SpellingBee.onSubmitResult(valid, word, scoreGain, isPangram, alreadyFound);
+    // Letter Hive sync
+    connection.on('LetterHiveSubmitResult', (valid, word, scoreGain, isPangram, alreadyFound) => {
+        if (window.LetterHive && LetterHive.onSubmitResult) LetterHive.onSubmitResult(valid, word, scoreGain, isPangram, alreadyFound);
     });
-    connection.on('SpellingBeeStatusUpdate', (update) => {
-        if (window.SpellingBee && SpellingBee.onStatusUpdate) SpellingBee.onStatusUpdate(update);
+    connection.on('LetterHiveStatusUpdate', (update) => {
+        if (window.LetterHive && LetterHive.onStatusUpdate) LetterHive.onStatusUpdate(update);
     });
-    connection.on('SpellingBeeReset', (puzzleId, letters) => {
-        if (window.SpellingBee && SpellingBee.onReset) SpellingBee.onReset(puzzleId, letters);
+    connection.on('LetterHiveReset', (puzzleId, letters) => {
+        if (window.LetterHive && LetterHive.onReset) LetterHive.onReset(puzzleId, letters);
     });
-    connection.on('SpellingBeeModeChanged', (mode) => {
-        if (window.SpellingBee && SpellingBee.onModeChanged) SpellingBee.onModeChanged(mode);
+    connection.on('LetterHiveModeChanged', (mode) => {
+        if (window.LetterHive && LetterHive.onModeChanged) LetterHive.onModeChanged(mode);
     });
-    connection.on('SpellingBeeSharedFound', (word, scoreGain, isPangram, foundByName, totalScore, wordCount) => {
-        if (window.SpellingBee && SpellingBee.onSharedFound) SpellingBee.onSharedFound(word, scoreGain, isPangram, foundByName, totalScore, wordCount);
+    connection.on('LetterHiveSharedFound', (word, scoreGain, isPangram, foundByName, totalScore, wordCount) => {
+        if (window.LetterHive && LetterHive.onSharedFound) LetterHive.onSharedFound(word, scoreGain, isPangram, foundByName, totalScore, wordCount);
     });
     // Jumble sync
     connection.on('JumbleWordGuessResult', (index, correct, word, markedIndex) => {
@@ -1338,18 +1338,18 @@ function registerHandlers() {
     // AP1: room icon
     connection.on('RoomIconChanged', (icon) => { _applyRoomIcon(icon); });
 
-    // Connections (the eighth game)
-    connection.on('ConnectionsResult', (name, payload) => {
-        if (window.Connections && Connections.onResult) Connections.onResult(name, payload);
+    // Four Groups (the eighth game)
+    connection.on('FourGroupsResult', (name, payload) => {
+        if (window.FourGroups && FourGroups.onResult) FourGroups.onResult(name, payload);
     });
-    connection.on('ConnectionsStatusUpdate', (status) => {
-        if (window.Connections && Connections.onStatusUpdate) Connections.onStatusUpdate(status);
+    connection.on('FourGroupsStatusUpdate', (status) => {
+        if (window.FourGroups && FourGroups.onStatusUpdate) FourGroups.onStatusUpdate(status);
     });
-    connection.on('ConnectionsReset', (puzzleId, words, mistakesAllowed) => {
-        if (window.Connections && Connections.onReset) Connections.onReset(puzzleId, words, mistakesAllowed);
+    connection.on('FourGroupsReset', (puzzleId, words, mistakesAllowed) => {
+        if (window.FourGroups && FourGroups.onReset) FourGroups.onReset(puzzleId, words, mistakesAllowed);
     });
-    connection.on('ConnectionsModeChanged', (mode) => {
-        if (window.Connections && Connections.onModeChanged) Connections.onModeChanged(mode);
+    connection.on('FourGroupsModeChanged', (mode) => {
+        if (window.FourGroups && FourGroups.onModeChanged) FourGroups.onModeChanged(mode);
     });
 
     // ============================================================

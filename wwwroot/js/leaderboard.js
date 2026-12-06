@@ -12,11 +12,11 @@
 (function () {
     var GAMES = [
         { id: 'overall', label: '🏆 Overall', emoji: '🏆' },
-        { id: 'wordle', label: 'Five Letters', emoji: '🟩' },
+        { id: 'fiveletters', label: 'Five Letters', emoji: '🟩' },
         { id: 'crossword', label: 'Crossword', emoji: '🧩' },
         { id: 'hangman', label: 'Hangman', emoji: '👤' },
         { id: 'wordsearch', label: 'Word Search', emoji: '🔍' },
-        { id: 'spellingbee', label: 'Letter Hive', emoji: '🐝' },
+        { id: 'letterhive', label: 'Letter Hive', emoji: '🐝' },
         { id: 'jumble', label: 'Jumble', emoji: '🎲' },
         { id: 'acrostic', label: 'Acrostic', emoji: '📋' }
     ];

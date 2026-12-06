@@ -15,9 +15,9 @@ public class PokerHub : Hub
     private readonly WordListService _wordList;
     private readonly CrosswordGenerator _crosswordGen;
     private readonly WordSearchGenerator _wordSearchGen;
-    private readonly SpellingBeeGenerator _spellingBeeGen;
+    private readonly LetterHiveGenerator _letterHiveGen;
     private readonly JumbleGenerator _jumbleGen;
-    private readonly ConnectionsGenerator _connectionsGen;
+    private readonly FourGroupsGenerator _fourGroupsGen;
     private readonly RoomCreationGuard _roomGuard;
     private readonly GitHubIssueService _gitHubIssues;
     private readonly ResultsWebhookService _resultsWebhook;
@@ -45,8 +45,8 @@ public class PokerHub : Hub
     }
 
     public PokerHub(RoomService roomService, JiraService jiraService, LeaveRequestStore leaveStore, WordListService wordList, CrosswordGenerator crosswordGen,
-        WordSearchGenerator wordSearchGen, SpellingBeeGenerator spellingBeeGen, JumbleGenerator jumbleGen,
-        ConnectionsGenerator connectionsGen, RoomCreationGuard roomGuard, GitHubIssueService gitHubIssues,
+        WordSearchGenerator wordSearchGen, LetterHiveGenerator letterHiveGen, JumbleGenerator jumbleGen,
+        FourGroupsGenerator fourGroupsGen, RoomCreationGuard roomGuard, GitHubIssueService gitHubIssues,
         ResultsWebhookService resultsWebhook, RoomPushService roomPush, ReflectionBoardClient reflectionBoards)
     {
         _roomGuard = roomGuard;
@@ -54,14 +54,14 @@ public class PokerHub : Hub
         _resultsWebhook = resultsWebhook;
         _roomPush = roomPush;
         _reflectionBoards = reflectionBoards;
-        _connectionsGen = connectionsGen;
+        _fourGroupsGen = fourGroupsGen;
         _roomService = roomService;
         _jiraService = jiraService;
         _leaveStore = leaveStore;
         _wordList = wordList;
         _crosswordGen = crosswordGen;
         _wordSearchGen = wordSearchGen;
-        _spellingBeeGen = spellingBeeGen;
+        _letterHiveGen = letterHiveGen;
         _jumbleGen = jumbleGen;
     }
 
@@ -2134,7 +2134,7 @@ public class PokerHub : Hub
     // generator or client (grid size, word lengths, word counts, guess
     // allowance, scoring bonuses) is now per-room and locked in for the UTC day
     // by whoever configures the game first — the same "first to arrive" mechanic
-    // Wordle has always used. Anyone in the room can be that first configurer;
+    // Five Letters has always used. Anyone in the room can be that first configurer;
     // it is deliberately not a host privilege. Host-only reshuffles
     // (*NewGame/*SetMode) reuse whatever settings the day was configured with.
     //
@@ -2145,7 +2145,7 @@ public class PokerHub : Hub
     // only ever produce a puzzle that actually generates.
     // =====================================================================
     private static readonly string[] ConfigurableGames =
-        { "wordle", "crossword", "hangman", "wordsearch", "spellingbee", "jumble", "acrostic", "connections" };
+        { "fiveletters", "crossword", "hangman", "wordsearch", "letterhive", "jumble", "acrostic", "fourgroups" };
 
     // Hangman's word length bounds aren't a generator concern (it just picks from the pool),
     // so they're clamped here against what the common-word pool can plausibly serve.
@@ -2164,14 +2164,14 @@ public class PokerHub : Hub
     // the client's setup form (see the *NeedsSetup flags on BuildRoomState).
     private static bool GameNeedsSetup(Room room, string game) => game switch
     {
-        "wordle" => room.WordlePuzzleId != TodayUtc(),
+        "fiveletters" => room.FiveLettersPuzzleId != TodayUtc(),
         "crossword" => room.CrosswordPuzzleId != TodayUtc(),
         "hangman" => room.HangmanPuzzleId != TodayUtc(),
         "wordsearch" => room.WordSearchPuzzleId != TodayUtc(),
-        "spellingbee" => room.SpellingBeePuzzleId != TodayUtc(),
+        "letterhive" => room.LetterHivePuzzleId != TodayUtc(),
         "jumble" => room.JumblePuzzleId != TodayUtc(),
         "acrostic" => room.AcrosticPuzzleId != TodayUtc(),
-        "connections" => room.ConnectionsPuzzleId != TodayUtc(),
+        "fourgroups" => room.FourGroupsPuzzleId != TodayUtc(),
         _ => false,
     };
 
@@ -2180,11 +2180,11 @@ public class PokerHub : Hub
     // values, and so an already-configured game can show what it was set to.
     private static Dictionary<string, int> GameSettingsPayload(Room room, string game) => game switch
     {
-        "wordle" => new Dictionary<string, int>
+        "fiveletters" => new Dictionary<string, int>
         {
-            ["lengthMode"] = room.WordleLengthMode == "UpTo" ? 1 : 0,
-            ["length"] = room.WordleLength,
-            ["maxGuesses"] = room.WordleMaxGuesses,
+            ["lengthMode"] = room.FiveLettersLengthMode == "UpTo" ? 1 : 0,
+            ["length"] = room.FiveLettersLength,
+            ["maxGuesses"] = room.FiveLettersMaxGuesses,
         },
         "crossword" => new Dictionary<string, int>
         {
@@ -2206,11 +2206,11 @@ public class PokerHub : Hub
             ["allowDiagonal"] = room.WordSearchAllowDiagonal ? 1 : 0,
             ["allowReverse"] = room.WordSearchAllowReverse ? 1 : 0,
         },
-        "spellingbee" => new Dictionary<string, int>
+        "letterhive" => new Dictionary<string, int>
         {
-            ["letterCount"] = room.SpellingBeeLetterCount,
-            ["minWordLength"] = room.SpellingBeeMinWordLength,
-            ["pangramBonus"] = room.SpellingBeePangramBonus,
+            ["letterCount"] = room.LetterHiveLetterCount,
+            ["minWordLength"] = room.LetterHiveMinWordLength,
+            ["pangramBonus"] = room.LetterHivePangramBonus,
         },
         "jumble" => new Dictionary<string, int>
         {
@@ -2222,12 +2222,12 @@ public class PokerHub : Hub
         {
             ["maxQuoteLength"] = room.AcrosticMaxQuoteLength,
         },
-        "connections" => new Dictionary<string, int>
+        "fourgroups" => new Dictionary<string, int>
         {
-            ["categoryCount"] = room.ConnectionsCategoryCount,
-            ["wordsPerCategory"] = room.ConnectionsWordsPerCategory,
-            ["mistakesAllowed"] = room.ConnectionsMistakesAllowed,
-            ["difficulty"] = room.ConnectionsDifficulty,
+            ["categoryCount"] = room.FourGroupsCategoryCount,
+            ["wordsPerCategory"] = room.FourGroupsWordsPerCategory,
+            ["mistakesAllowed"] = room.FourGroupsMistakesAllowed,
+            ["difficulty"] = room.FourGroupsDifficulty,
         },
         _ => new Dictionary<string, int>(),
     };
@@ -2237,9 +2237,9 @@ public class PokerHub : Hub
     // advisory — the server re-clamps everything regardless of what the client sends.
     private static object GameLimitsPayload(WordListService wordList) => new
     {
-        wordle = new
+        fiveletters = new
         {
-            allowedLengths = wordList.AllowedWordleLengths,
+            allowedLengths = wordList.AllowedFiveLettersLengths,
             maxGuesses = new { min = 3, max = 10 },
         },
         crossword = new
@@ -2257,11 +2257,11 @@ public class PokerHub : Hub
             wordCount = new { min = WordSearchOptions.MinWordCount, max = WordSearchOptions.MaxWordCount },
             wordLength = new { min = WordSearchOptions.MinWordLength, max = WordSearchOptions.MaxWordLength },
         },
-        spellingbee = new
+        letterhive = new
         {
-            letterCount = new { min = SpellingBeeOptions.MinLetterCount, max = SpellingBeeOptions.MaxLetterCount },
-            minWordLength = new { min = SpellingBeeOptions.MinMinWordLength, max = SpellingBeeOptions.MaxMinWordLength },
-            pangramBonus = new { min = 0, max = SpellingBeeOptions.MaxPangramBonus },
+            letterCount = new { min = LetterHiveOptions.MinLetterCount, max = LetterHiveOptions.MaxLetterCount },
+            minWordLength = new { min = LetterHiveOptions.MinMinWordLength, max = LetterHiveOptions.MaxMinWordLength },
+            pangramBonus = new { min = 0, max = LetterHiveOptions.MaxPangramBonus },
         },
         jumble = new
         {
@@ -2274,12 +2274,12 @@ public class PokerHub : Hub
             // setting stops making any difference.
             maxQuoteLength = new { min = 0, max = AcrosticPuzzles.Puzzles.Max(p => p.Quote.Length) },
         },
-        connections = new
+        fourgroups = new
         {
-            categoryCount = new { min = ConnectionsOptions.MinCategoryCount, max = ConnectionsOptions.MaxCategoryCount },
-            wordsPerCategory = new { min = ConnectionsOptions.MinWordsPerCategory, max = ConnectionsOptions.MaxWordsPerCategory },
-            mistakesAllowed = new { min = ConnectionsOptions.MinMistakesAllowed, max = ConnectionsOptions.MaxMistakesAllowed },
-            difficulty = new { min = ConnectionsOptions.MinDifficulty, max = ConnectionsOptions.MaxDifficulty },
+            categoryCount = new { min = FourGroupsOptions.MinCategoryCount, max = FourGroupsOptions.MaxCategoryCount },
+            wordsPerCategory = new { min = FourGroupsOptions.MinWordsPerCategory, max = FourGroupsOptions.MaxWordsPerCategory },
+            mistakesAllowed = new { min = FourGroupsOptions.MinMistakesAllowed, max = FourGroupsOptions.MaxMistakesAllowed },
+            difficulty = new { min = FourGroupsOptions.MinDifficulty, max = FourGroupsOptions.MaxDifficulty },
         },
     };
 
@@ -2290,13 +2290,13 @@ public class PokerHub : Hub
     {
         switch (game)
         {
-            case "wordle":
+            case "fiveletters":
             {
-                var allowed = _wordList.AllowedWordleLengths.Length > 0 ? _wordList.AllowedWordleLengths : new[] { 5 };
-                var length = Setting(s, "length", room.WordleLength);
-                room.WordleLengthMode = Setting(s, "lengthMode", room.WordleLengthMode == "UpTo" ? 1 : 0) == 1 ? "UpTo" : "Fixed";
-                room.WordleLength = allowed.Contains(length) ? length : allowed[0];
-                room.WordleMaxGuesses = Math.Clamp(Setting(s, "maxGuesses", room.WordleMaxGuesses), 3, 10);
+                var allowed = _wordList.AllowedFiveLettersLengths.Length > 0 ? _wordList.AllowedFiveLettersLengths : new[] { 5 };
+                var length = Setting(s, "length", room.FiveLettersLength);
+                room.FiveLettersLengthMode = Setting(s, "lengthMode", room.FiveLettersLengthMode == "UpTo" ? 1 : 0) == 1 ? "UpTo" : "Fixed";
+                room.FiveLettersLength = allowed.Contains(length) ? length : allowed[0];
+                room.FiveLettersMaxGuesses = Math.Clamp(Setting(s, "maxGuesses", room.FiveLettersMaxGuesses), 3, 10);
                 break;
             }
             case "crossword":
@@ -2331,17 +2331,17 @@ public class PokerHub : Hub
                 room.WordSearchAllowReverse = opts.AllowReverse;
                 break;
             }
-            case "spellingbee":
+            case "letterhive":
             {
-                var opts = new SpellingBeeOptions
+                var opts = new LetterHiveOptions
                 {
-                    LetterCount = Setting(s, "letterCount", room.SpellingBeeLetterCount),
-                    MinWordLength = Setting(s, "minWordLength", room.SpellingBeeMinWordLength),
-                    PangramBonus = Setting(s, "pangramBonus", room.SpellingBeePangramBonus),
+                    LetterCount = Setting(s, "letterCount", room.LetterHiveLetterCount),
+                    MinWordLength = Setting(s, "minWordLength", room.LetterHiveMinWordLength),
+                    PangramBonus = Setting(s, "pangramBonus", room.LetterHivePangramBonus),
                 }.Normalized();
-                room.SpellingBeeLetterCount = opts.LetterCount;
-                room.SpellingBeeMinWordLength = opts.MinWordLength;
-                room.SpellingBeePangramBonus = opts.PangramBonus;
+                room.LetterHiveLetterCount = opts.LetterCount;
+                room.LetterHiveMinWordLength = opts.MinWordLength;
+                room.LetterHivePangramBonus = opts.PangramBonus;
                 break;
             }
             case "jumble":
@@ -2363,19 +2363,19 @@ public class PokerHub : Hub
                 // leaves AcrosticCandidates something to pick.
                 room.AcrosticMaxQuoteLength = Math.Max(0, Setting(s, "maxQuoteLength", room.AcrosticMaxQuoteLength));
                 break;
-            case "connections":
+            case "fourgroups":
             {
-                var opts = new ConnectionsOptions
+                var opts = new FourGroupsOptions
                 {
-                    CategoryCount = Setting(s, "categoryCount", room.ConnectionsCategoryCount),
-                    WordsPerCategory = Setting(s, "wordsPerCategory", room.ConnectionsWordsPerCategory),
-                    MistakesAllowed = Setting(s, "mistakesAllowed", room.ConnectionsMistakesAllowed),
-                    Difficulty = Setting(s, "difficulty", room.ConnectionsDifficulty),
+                    CategoryCount = Setting(s, "categoryCount", room.FourGroupsCategoryCount),
+                    WordsPerCategory = Setting(s, "wordsPerCategory", room.FourGroupsWordsPerCategory),
+                    MistakesAllowed = Setting(s, "mistakesAllowed", room.FourGroupsMistakesAllowed),
+                    Difficulty = Setting(s, "difficulty", room.FourGroupsDifficulty),
                 }.Normalized();
-                room.ConnectionsCategoryCount = opts.CategoryCount;
-                room.ConnectionsWordsPerCategory = opts.WordsPerCategory;
-                room.ConnectionsMistakesAllowed = opts.MistakesAllowed;
-                room.ConnectionsDifficulty = opts.Difficulty;
+                room.FourGroupsCategoryCount = opts.CategoryCount;
+                room.FourGroupsWordsPerCategory = opts.WordsPerCategory;
+                room.FourGroupsMistakesAllowed = opts.MistakesAllowed;
+                room.FourGroupsDifficulty = opts.Difficulty;
                 break;
             }
         }
@@ -2390,10 +2390,10 @@ public class PokerHub : Hub
         var today = TodayUtc();
         switch (game)
         {
-            case "wordle":
-                room.WordlePuzzleId = today;
-                PickWordleWord(room, seedSuffix);
-                room.WordleStates.Clear();
+            case "fiveletters":
+                room.FiveLettersPuzzleId = today;
+                PickFiveLettersWord(room, seedSuffix);
+                room.FiveLettersStates.Clear();
                 break;
 
             case "crossword":
@@ -2415,7 +2415,7 @@ public class PokerHub : Hub
                 var lengths = _wordList.CommonByLength.Keys
                     .Where(l => l >= room.HangmanMinLength && l <= room.HangmanMaxLength).ToArray();
                 var length = lengths.Length > 0 ? lengths[rng.Next(lengths.Length)] : room.HangmanMinLength;
-                var pool = _wordList.CommonByLength.TryGetValue(length, out var words) && words.Length > 0 ? words : WordleWords.Answers;
+                var pool = _wordList.CommonByLength.TryGetValue(length, out var words) && words.Length > 0 ? words : FiveLettersWords.Answers;
                 var word = pool[rng.Next(pool.Length)].ToUpperInvariant();
 
                 room.HangmanPuzzleId = today;
@@ -2448,21 +2448,21 @@ public class PokerHub : Hub
                 break;
             }
 
-            case "spellingbee":
+            case "letterhive":
             {
-                var puzzle = _spellingBeeGen.Generate(StableHash(room.Id + "-spellingbee-" + today + seedSuffix), new SpellingBeeOptions
+                var puzzle = _letterHiveGen.Generate(StableHash($"{room.Id}-{PuzzleNamingCompatibility.LetterHiveSeedKey}-{today}{seedSuffix}"), new LetterHiveOptions
                 {
-                    LetterCount = room.SpellingBeeLetterCount,
-                    MinWordLength = room.SpellingBeeMinWordLength,
-                    PangramBonus = room.SpellingBeePangramBonus,
+                    LetterCount = room.LetterHiveLetterCount,
+                    MinWordLength = room.LetterHiveMinWordLength,
+                    PangramBonus = room.LetterHivePangramBonus,
                 });
-                room.SpellingBeeLetters = puzzle.Letters;
-                room.SpellingBeeValidWords = puzzle.ValidWords;
-                room.SpellingBeePangrams = puzzle.Pangrams;
-                room.SpellingBeePuzzleId = today;
-                room.SpellingBeeStates.Clear();
-                room.SpellingBeeSharedFound.Clear();
-                room.SpellingBeeSharedScore = 0;
+                room.LetterHiveLetters = puzzle.Letters;
+                room.LetterHiveValidWords = puzzle.ValidWords;
+                room.LetterHivePangrams = puzzle.Pangrams;
+                room.LetterHivePuzzleId = today;
+                room.LetterHiveStates.Clear();
+                room.LetterHiveSharedFound.Clear();
+                room.LetterHiveSharedScore = 0;
                 break;
             }
 
@@ -2496,20 +2496,20 @@ public class PokerHub : Hub
                 break;
             }
 
-            case "connections":
+            case "fourgroups":
             {
-                var puzzle = _connectionsGen.Generate(StableHash(room.Id + "-connections-" + today + seedSuffix), new ConnectionsOptions
+                var puzzle = _fourGroupsGen.Generate(StableHash($"{room.Id}-{PuzzleNamingCompatibility.FourGroupsSeedKey}-{today}{seedSuffix}"), new FourGroupsOptions
                 {
-                    CategoryCount = room.ConnectionsCategoryCount,
-                    WordsPerCategory = room.ConnectionsWordsPerCategory,
-                    MistakesAllowed = room.ConnectionsMistakesAllowed,
-                    Difficulty = room.ConnectionsDifficulty,
+                    CategoryCount = room.FourGroupsCategoryCount,
+                    WordsPerCategory = room.FourGroupsWordsPerCategory,
+                    MistakesAllowed = room.FourGroupsMistakesAllowed,
+                    Difficulty = room.FourGroupsDifficulty,
                 });
-                room.ConnectionsWords = puzzle.Words;
-                room.ConnectionsCategories = puzzle.Categories;
-                room.ConnectionsPuzzleId = today;
-                room.ConnectionsStates.Clear();
-                room.ConnectionsSharedState = null;
+                room.FourGroupsWords = puzzle.Words;
+                room.FourGroupsCategories = puzzle.Categories;
+                room.FourGroupsPuzzleId = today;
+                room.FourGroupsStates.Clear();
+                room.FourGroupsSharedState = null;
                 break;
             }
         }
@@ -2538,12 +2538,12 @@ public class PokerHub : Hub
         var today = TodayUtc();
         switch (game)
         {
-            case "wordle":
-                if (room.WordlePuzzleId != null && room.WordlePuzzleId != today)
+            case "fiveletters":
+                if (room.FiveLettersPuzzleId != null && room.FiveLettersPuzzleId != today)
                 {
-                    room.WordlePuzzleId = null;
-                    room.WordleWord = null;
-                    room.WordleStates.Clear();
+                    room.FiveLettersPuzzleId = null;
+                    room.FiveLettersWord = null;
+                    room.FiveLettersStates.Clear();
                 }
                 break;
             case "crossword":
@@ -2581,16 +2581,16 @@ public class PokerHub : Hub
                     room.WordSearchCompetitiveStates.Clear();
                 }
                 break;
-            case "spellingbee":
-                if (room.SpellingBeePuzzleId != null && room.SpellingBeePuzzleId != today)
+            case "letterhive":
+                if (room.LetterHivePuzzleId != null && room.LetterHivePuzzleId != today)
                 {
-                    room.SpellingBeePuzzleId = null;
-                    room.SpellingBeeLetters = string.Empty;
-                    room.SpellingBeeValidWords.Clear();
-                    room.SpellingBeePangrams.Clear();
-                    room.SpellingBeeStates.Clear();
-                    room.SpellingBeeSharedFound.Clear();
-                    room.SpellingBeeSharedScore = 0;
+                    room.LetterHivePuzzleId = null;
+                    room.LetterHiveLetters = string.Empty;
+                    room.LetterHiveValidWords.Clear();
+                    room.LetterHivePangrams.Clear();
+                    room.LetterHiveStates.Clear();
+                    room.LetterHiveSharedFound.Clear();
+                    room.LetterHiveSharedScore = 0;
                 }
                 break;
             case "jumble":
@@ -2615,14 +2615,14 @@ public class PokerHub : Hub
                     room.AcrosticCompetitiveStates.Clear();
                 }
                 break;
-            case "connections":
-                if (room.ConnectionsPuzzleId != null && room.ConnectionsPuzzleId != today)
+            case "fourgroups":
+                if (room.FourGroupsPuzzleId != null && room.FourGroupsPuzzleId != today)
                 {
-                    room.ConnectionsPuzzleId = null;
-                    room.ConnectionsWords.Clear();
-                    room.ConnectionsCategories.Clear();
-                    room.ConnectionsStates.Clear();
-                    room.ConnectionsSharedState = null;
+                    room.FourGroupsPuzzleId = null;
+                    room.FourGroupsWords.Clear();
+                    room.FourGroupsCategories.Clear();
+                    room.FourGroupsStates.Clear();
+                    room.FourGroupsSharedState = null;
                 }
                 break;
         }
@@ -2635,8 +2635,8 @@ public class PokerHub : Hub
     {
         switch (game)
         {
-            case "wordle":
-                await Clients.Group(roomName).SendAsync("WordleReset", room.WordleWord?.Length ?? 0);
+            case "fiveletters":
+                await Clients.Group(roomName).SendAsync("FiveLettersReset", room.FiveLettersWord?.Length ?? 0);
                 break;
             case "crossword":
                 await Clients.Group(roomName).SendAsync("CrosswordReset", room.CrosswordPuzzleId, BuildCrosswordLayoutPayload(CurrentCrosswordPuzzle(room)));
@@ -2647,8 +2647,8 @@ public class PokerHub : Hub
             case "wordsearch":
                 await Clients.Group(roomName).SendAsync("WordSearchReset", room.WordSearchPuzzleId, room.WordSearchGridRows, room.WordSearchWords);
                 break;
-            case "spellingbee":
-                await Clients.Group(roomName).SendAsync("SpellingBeeReset", room.SpellingBeePuzzleId, room.SpellingBeeLetters);
+            case "letterhive":
+                await Clients.Group(roomName).SendAsync("LetterHiveReset", room.LetterHivePuzzleId, room.LetterHiveLetters);
                 break;
             case "jumble":
                 await Clients.Group(roomName).SendAsync("JumbleReset", room.JumbleScrambled, room.JumbleMarkedIndex);
@@ -2656,8 +2656,8 @@ public class PokerHub : Hub
             case "acrostic":
                 await Clients.Group(roomName).SendAsync("AcrosticReset", room.AcrosticPuzzleId, BuildAcrosticLayoutPayload(CurrentAcrosticPuzzle(room)));
                 break;
-            case "connections":
-                await Clients.Group(roomName).SendAsync("ConnectionsReset", room.ConnectionsPuzzleId, room.ConnectionsWords, room.ConnectionsMistakesAllowed);
+            case "fourgroups":
+                await Clients.Group(roomName).SendAsync("FourGroupsReset", room.FourGroupsPuzzleId, room.FourGroupsWords, room.FourGroupsMistakesAllowed);
                 break;
         }
     }
@@ -2723,39 +2723,39 @@ public class PokerHub : Hub
         }
     }
 
-    // Wordle: date-rollover cleanup only — does NOT auto-pick a puzzle. A stale (non-today)
-    // WordlePuzzleId is the "no one has configured today's game yet" signal that BuildRoomState
-    // reports to clients as wordleNeedsSetup; the first participant to call WordleConfigure
-    // for the day locks in the settings and picks the word (see WordleConfigure below). Must
+    // Five Letters: date-rollover cleanup only — does NOT auto-pick a puzzle. A stale (non-today)
+    // FiveLettersPuzzleId is the "no one has configured today's game yet" signal that BuildRoomState
+    // reports to clients as fiveLettersNeedsSetup; the first participant to call FiveLettersConfigure
+    // for the day locks in the settings and picks the word (see FiveLettersConfigure below). Must
     // be called while holding `lock (room)`.
-    private static void EnsureWordlePuzzle(Room room) => EnsureGamePuzzle(room, "wordle");
+    private static void EnsureFiveLettersPuzzle(Room room) => EnsureGamePuzzle(room, "fiveletters");
 
-    // Wordle: picks today's word from the configured length mode/length. "Fixed" always uses
-    // WordleLength; "UpTo" (when WordleLength > 5) randomly picks one of the allowed lengths
-    // from 5..WordleLength, so the actual daily word length can vary within that range —
+    // Five Letters: picks today's word from the configured length mode/length. "Fixed" always uses
+    // FiveLettersLength; "UpTo" (when FiveLettersLength > 5) randomly picks one of the allowed lengths
+    // from 5..FiveLettersLength, so the actual daily word length can vary within that range —
     // UpTo(5) has nowhere to vary and behaves exactly like Fixed(5). Must be called while
-    // holding `lock (room)`, with WordlePuzzleId/WordleLengthMode/WordleLength already set.
-    private void PickWordleWord(Room room, string seedSuffix = "")
+    // holding `lock (room)`, with FiveLettersPuzzleId/FiveLettersLengthMode/FiveLettersLength already set.
+    private void PickFiveLettersWord(Room room, string seedSuffix = "")
     {
-        var rng = new Random(StableHash(room.Id + room.WordlePuzzleId + room.WordleLengthMode + room.WordleLength + seedSuffix));
-        var length = room.WordleLength;
-        if (room.WordleLengthMode == "UpTo" && length > 5)
+        var rng = new Random(StableHash(room.Id + room.FiveLettersPuzzleId + room.FiveLettersLengthMode + room.FiveLettersLength + seedSuffix));
+        var length = room.FiveLettersLength;
+        if (room.FiveLettersLengthMode == "UpTo" && length > 5)
         {
-            var options = _wordList.AllowedWordleLengths.Where(l => l <= length).ToArray();
+            var options = _wordList.AllowedFiveLettersLengths.Where(l => l <= length).ToArray();
             if (options.Length > 0) length = options[rng.Next(options.Length)];
         }
 
         var pool = _wordList.CommonByLength.TryGetValue(length, out var words) && words.Length > 0
             ? words
-            : WordleWords.Answers;
-        room.WordleWord = pool[rng.Next(pool.Length)];
+            : FiveLettersWords.Answers;
+        room.FiveLettersWord = pool[rng.Next(pool.Length)];
     }
 
-    // Wordle: standard green/yellow/gray scoring against the answer, handling duplicate
+    // Five Letters: standard green/yellow/gray scoring against the answer, handling duplicate
     // letters the same way the real game does (two-pass: exact matches first, then
     // leftover-letter matches consume leftover answer positions). Length-agnostic — driven by
     // the answer's actual length, not a hardcoded 5.
-    private static string[] ScoreWordleGuess(string guess, string answer)
+    private static string[] ScoreFiveLettersGuess(string guess, string answer)
     {
         var len = answer.Length;
         var result = new string[len];
@@ -2777,18 +2777,18 @@ public class PokerHub : Hub
         return result;
     }
 
-    // Wordle's first-to-arrive setup now runs through the shared GameConfigure entry point
-    // above (game "wordle", settings lengthMode/length/maxGuesses) alongside the other six
-    // games, rather than through a bespoke WordleConfigure of its own.
+    // Five Letters's first-to-arrive setup now runs through the shared GameConfigure entry point
+    // above (game "fiveletters", settings lengthMode/length/maxGuesses) alongside the other six
+    // games, rather than through a bespoke FiveLettersConfigure of its own.
 
-    // Wordle: shared per-room daily puzzle. Guesses stay private to the guesser (sent only
+    // Five Letters: shared per-room daily puzzle. Guesses stay private to the guesser (sent only
     // to Clients.Caller); once someone finishes, a status-only summary (no word, no guesses)
     // is broadcast so the room can see who's playing/done without anyone getting spoiled.
     // Rejects guesses that aren't real words (dictionary check) without consuming an attempt.
-    public async Task WordleGuess(string guess)
+    public async Task FiveLettersGuess(string guess)
     {
         if (string.IsNullOrEmpty(guess) || !guess.All(char.IsLetter)) return;
-        if (RateLimited("wordleGuess", TimeSpan.FromMilliseconds(300))) return;
+        if (RateLimited("fiveLettersGuess", TimeSpan.FromMilliseconds(300))) return;
         var roomName = _roomService.GetRoomForConnection(Context.ConnectionId);
         if (roomName == null) return;
         var room = _roomService.GetRoom(roomName);
@@ -2799,7 +2799,7 @@ public class PokerHub : Hub
         bool justFinished = false;
         bool rejected = false;
         int maxGuesses = 0;
-        WordlePlayerState? state = null;
+        FiveLettersPlayerState? state = null;
         Dictionary<string, List<string>>? badges = null;
 
         lock (room)
@@ -2807,28 +2807,28 @@ public class PokerHub : Hub
             var participantName = room.Participants.FirstOrDefault(p => p.ConnectionId == Context.ConnectionId)?.Name;
             if (participantName == null) return;
 
-            EnsureWordlePuzzle(room);
+            EnsureFiveLettersPuzzle(room);
             var today = TodayUtc();
-            if (room.WordlePuzzleId != today || room.WordleWord == null) return; // not configured yet today
-            if (guess.Length != room.WordleWord.Length) return;
+            if (room.FiveLettersPuzzleId != today || room.FiveLettersWord == null) return; // not configured yet today
+            if (guess.Length != room.FiveLettersWord.Length) return;
 
-            maxGuesses = room.WordleMaxGuesses;
+            maxGuesses = room.FiveLettersMaxGuesses;
             if (!_wordList.IsValidWord(guess))
             {
                 rejected = true;
             }
             else
             {
-                if (!room.WordleStates.TryGetValue(participantName, out state!))
+                if (!room.FiveLettersStates.TryGetValue(participantName, out state!))
                 {
-                    state = new WordlePlayerState();
-                    room.WordleStates[participantName] = state;
+                    state = new FiveLettersPlayerState();
+                    room.FiveLettersStates[participantName] = state;
                 }
                 if (state.Solved || state.Failed || state.Guesses.Count >= maxGuesses) return;
 
-                feedback = ScoreWordleGuess(guess, room.WordleWord);
+                feedback = ScoreFiveLettersGuess(guess, room.FiveLettersWord);
                 state.Guesses.Add(guess);
-                if (guess == room.WordleWord)
+                if (guess == room.FiveLettersWord)
                 {
                     state.Solved = true;
                     state.FinishedAt = DateTime.UtcNow;
@@ -2843,7 +2843,7 @@ public class PokerHub : Hub
 
                 if (justFinished)
                 {
-                    UpsertDailyStandings(room, "wordle", WordleStandings(room));
+                    UpsertDailyStandings(room, "fiveletters", FiveLettersStandings(room));
                     badges = ComputeDailyBadges(room);
                 }
             }
@@ -2851,18 +2851,18 @@ public class PokerHub : Hub
 
         if (rejected)
         {
-            await Clients.Caller.SendAsync("WordleGuessRejected", guess);
+            await Clients.Caller.SendAsync("FiveLettersGuessRejected", guess);
             return;
         }
         if (state == null || feedback == null) return;
 
         _roomService.SaveRoom(room);
-        await Clients.Caller.SendAsync("WordleGuessResult", guess, feedback, state.Solved, state.Failed, state.Guesses.Count, maxGuesses);
+        await Clients.Caller.SendAsync("FiveLettersGuessResult", guess, feedback, state.Solved, state.Failed, state.Guesses.Count, maxGuesses);
 
         if (justFinished)
         {
             var participantName = room.Participants.FirstOrDefault(p => p.ConnectionId == Context.ConnectionId)?.Name;
-            await Clients.Group(roomName).SendAsync("WordleStatusUpdate", new
+            await Clients.Group(roomName).SendAsync("FiveLettersStatusUpdate", new
             {
                 name = participantName,
                 solved = state.Solved,
@@ -2874,10 +2874,10 @@ public class PokerHub : Hub
         }
     }
 
-    // Wordle: host-only manual reshuffle — resets everyone's in-progress puzzle for the room,
+    // Five Letters: host-only manual reshuffle — resets everyone's in-progress puzzle for the room,
     // same restriction tier as SetRoomIcon/HostFreeChair since it disrupts other players.
     // Preserves the day's locked-in length mode/length/max-guesses; only re-picks the word.
-    public async Task WordleNewGame() => await ReshuffleGame("wordle", Guid.NewGuid().ToString());
+    public async Task FiveLettersNewGame() => await ReshuffleGame("fiveletters", Guid.NewGuid().ToString());
 
     // Crossword: builds the client-facing layout payload for a puzzle — structure, clue
     // numbers/text — with the solution grid never included. Shared by BuildRoomState (initial
@@ -2916,7 +2916,7 @@ public class PokerHub : Hub
     private static void EnsureCrosswordPuzzle(Room room) => EnsureGamePuzzle(room, "crossword");
 
     // Competitive: placement = earliest solver first, then anyone with ≥1 filled cell gets
-    // participation, mirrors WordleStandings.
+    // participation, mirrors FiveLettersStandings.
     private static List<string> CrosswordCompetitiveStandings(Room room)
     {
         var ranked = room.CrosswordCompetitiveStates.Where(kv => kv.Value.Solved)
@@ -2942,7 +2942,7 @@ public class PokerHub : Hub
     }
 
     // Crossword: shared collaborative fill — anyone in the room can fill any cell, and fills
-    // are broadcast live to everyone (not private, unlike Wordle guesses) since this is
+    // are broadcast live to everyone (not private, unlike Five Letters guesses) since this is
     // cooperative, not competitive. An empty letter clears the cell.
     public async Task CrosswordFill(int row, int col, string letter)
     {
@@ -3032,7 +3032,7 @@ public class PokerHub : Hub
         if (badges != null) await Clients.Group(roomName).SendAsync("DailyBadgesUpdate", badges);
     }
 
-    // Crossword: host-only manual reshuffle, same restriction tier as WordleNewGame/SetRoomIcon.
+    // Crossword: host-only manual reshuffle, same restriction tier as FiveLettersNewGame/SetRoomIcon.
     public async Task CrosswordNewGame()
     {
         var roomName = _roomService.GetRoomForConnection(Context.ConnectionId);
@@ -3075,11 +3075,11 @@ public class PokerHub : Hub
         return counts.OrderByDescending(kv => kv.Value).Select(kv => kv.Key).ToList();
     }
 
-    private static List<string> WordleStandings(Room room)
+    private static List<string> FiveLettersStandings(Room room)
     {
-        if (room.WordlePuzzleId != TodayUtc()) return new List<string>();
-        var ranked = room.WordleStates.Where(kv => kv.Value.Solved).OrderBy(kv => kv.Value.FinishedAt).Select(kv => kv.Key).ToList();
-        ranked.AddRange(room.WordleStates.Where(kv => !kv.Value.Solved && kv.Value.Guesses.Count > 0).Select(kv => kv.Key));
+        if (room.FiveLettersPuzzleId != TodayUtc()) return new List<string>();
+        var ranked = room.FiveLettersStates.Where(kv => kv.Value.Solved).OrderBy(kv => kv.Value.FinishedAt).Select(kv => kv.Key).ToList();
+        ranked.AddRange(room.FiveLettersStates.Where(kv => !kv.Value.Solved && kv.Value.Guesses.Count > 0).Select(kv => kv.Key));
         return ranked;
     }
 
@@ -3088,7 +3088,7 @@ public class PokerHub : Hub
     // Points are placement-based (3/2/1/0.5), never the raw score/time itself.
     // Must be called while holding `lock (room)`.
     // =====================================================================
-    private static readonly string[] LeaderboardGames = { "wordle", "crossword", "hangman", "wordsearch", "spellingbee", "jumble", "acrostic", "connections", "predictions" };
+    private static readonly string[] LeaderboardGames = { "fiveletters", "crossword", "hangman", "wordsearch", "letterhive", "jumble", "acrostic", "fourgroups", "predictions" };
 
     private static void UpsertDailyStandings(Room room, string game, List<string> rankedNames)
     {
@@ -3208,7 +3208,7 @@ public class PokerHub : Hub
     }
 
     // Competitive: placement = earliest solver first, then anyone who's failed or is still
-    // guessing gets participation, mirrors WordleStandings.
+    // guessing gets participation, mirrors FiveLettersStandings.
     private static List<string> HangmanCompetitiveStandings(Room room)
     {
         var ranked = room.HangmanCompetitiveStates.Where(kv => kv.Value.Solved)
@@ -3296,7 +3296,7 @@ public class PokerHub : Hub
         if (badges != null) await Clients.Group(roomName).SendAsync("DailyBadgesUpdate", badges);
     }
 
-    // Host-only manual reshuffle, same restriction tier as WordleNewGame/CrosswordNewGame.
+    // Host-only manual reshuffle, same restriction tier as FiveLettersNewGame/CrosswordNewGame.
     // The new word honours the day's locked-in length range and clue setting.
     public async Task HangmanNewGame() => await ReshuffleGame("hangman", Guid.NewGuid().ToString());
 
@@ -3430,29 +3430,29 @@ public class PokerHub : Hub
     }
 
     // =====================================================================
-    // Spelling Bee (competitive) — one letter set per room per UTC day, sized by the room's
-    // SpellingBeeLetterCount. Found words stay private to the finder (like Wordle guesses);
+    // Letter Hive (competitive) — one letter set per room per UTC day, sized by the room's
+    // LetterHiveLetterCount. Found words stay private to the finder (like Five Letters guesses);
     // only score/count is broadcast.
     // =====================================================================
-    private static void EnsureSpellingBeePuzzle(Room room) => EnsureGamePuzzle(room, "spellingbee");
+    private static void EnsureLetterHivePuzzle(Room room) => EnsureGamePuzzle(room, "letterhive");
 
     // Scoring: a word at exactly the room's minimum length is worth 1 point, anything longer
     // scores its own length, and a pangram (uses every letter) adds the room's configured
     // bonus on top.
-    private static int SpellingBeeScore(Room room, string word)
+    private static int LetterHiveScore(Room room, string word)
     {
-        if (word.Length <= room.SpellingBeeMinWordLength) return 1;
+        if (word.Length <= room.LetterHiveMinWordLength) return 1;
         var score = word.Length;
-        if (room.SpellingBeePangrams.Contains(word)) score += room.SpellingBeePangramBonus;
+        if (room.LetterHivePangrams.Contains(word)) score += room.LetterHivePangramBonus;
         return score;
     }
 
-    private static List<string> SpellingBeeStandings(Room room) =>
-        room.SpellingBeeStates.OrderByDescending(kv => kv.Value.Score).Where(kv => kv.Value.Score > 0).Select(kv => kv.Key).ToList();
+    private static List<string> LetterHiveStandings(Room room) =>
+        room.LetterHiveStates.OrderByDescending(kv => kv.Value.Score).Where(kv => kv.Value.Score > 0).Select(kv => kv.Key).ToList();
 
-    public async Task SpellingBeeSubmit(string word)
+    public async Task LetterHiveSubmit(string word)
     {
-        if (RateLimited("spellingBeeSubmit", TimeSpan.FromMilliseconds(200))) return;
+        if (RateLimited("letterHiveSubmit", TimeSpan.FromMilliseconds(200))) return;
         if (string.IsNullOrEmpty(word) || !word.All(char.IsLetter)) return;
         word = word.ToUpperInvariant();
 
@@ -3471,38 +3471,38 @@ public class PokerHub : Hub
             participantName = room.Participants.FirstOrDefault(p => p.ConnectionId == Context.ConnectionId)?.Name;
             if (participantName == null) return;
 
-            EnsureSpellingBeePuzzle(room);
-            coop = room.SpellingBeeMode == "coop";
-            if (word.Length < room.SpellingBeeMinWordLength || string.IsNullOrEmpty(room.SpellingBeeLetters)) { valid = false; }
+            EnsureLetterHivePuzzle(room);
+            coop = room.LetterHiveMode == "coop";
+            if (word.Length < room.LetterHiveMinWordLength || string.IsNullOrEmpty(room.LetterHiveLetters)) { valid = false; }
             else
             {
-                var center = room.SpellingBeeLetters[0];
-                var letterSet = new HashSet<char>(room.SpellingBeeLetters);
-                if (word.Contains(center) && word.All(letterSet.Contains) && room.SpellingBeeValidWords.Contains(word))
+                var center = room.LetterHiveLetters[0];
+                var letterSet = new HashSet<char>(room.LetterHiveLetters);
+                if (word.Contains(center) && word.All(letterSet.Contains) && room.LetterHiveValidWords.Contains(word))
                 {
                     if (coop)
                     {
-                        if (room.SpellingBeeSharedFound.Contains(word))
+                        if (room.LetterHiveSharedFound.Contains(word))
                         {
                             alreadyFound = true;
                         }
                         else
                         {
                             valid = true;
-                            isPangram = room.SpellingBeePangrams.Contains(word);
-                            scoreGain = SpellingBeeScore(room, word);
-                            room.SpellingBeeSharedFound.Add(word);
-                            room.SpellingBeeSharedScore += scoreGain;
-                            totalScore = room.SpellingBeeSharedScore;
-                            wordCount = room.SpellingBeeSharedFound.Count;
+                            isPangram = room.LetterHivePangrams.Contains(word);
+                            scoreGain = LetterHiveScore(room, word);
+                            room.LetterHiveSharedFound.Add(word);
+                            room.LetterHiveSharedScore += scoreGain;
+                            totalScore = room.LetterHiveSharedScore;
+                            wordCount = room.LetterHiveSharedFound.Count;
                         }
                     }
                     else
                     {
-                        if (!room.SpellingBeeStates.TryGetValue(participantName, out var state))
+                        if (!room.LetterHiveStates.TryGetValue(participantName, out var state))
                         {
-                            state = new SpellingBeePlayerState();
-                            room.SpellingBeeStates[participantName] = state;
+                            state = new LetterHivePlayerState();
+                            room.LetterHiveStates[participantName] = state;
                         }
                         if (state.FoundWords.Contains(word))
                         {
@@ -3511,14 +3511,14 @@ public class PokerHub : Hub
                         else
                         {
                             valid = true;
-                            isPangram = room.SpellingBeePangrams.Contains(word);
-                            scoreGain = SpellingBeeScore(room, word);
+                            isPangram = room.LetterHivePangrams.Contains(word);
+                            scoreGain = LetterHiveScore(room, word);
                             state.FoundWords.Add(word);
                             state.Score += scoreGain;
                             totalScore = state.Score;
                             wordCount = state.FoundWords.Count;
 
-                            UpsertDailyStandings(room, "spellingbee", SpellingBeeStandings(room));
+                            UpsertDailyStandings(room, "letterhive", LetterHiveStandings(room));
                             badges = ComputeDailyBadges(room);
                         }
                     }
@@ -3529,28 +3529,28 @@ public class PokerHub : Hub
         if (valid)
         {
             _roomService.SaveRoom(room);
-            await Clients.Caller.SendAsync("SpellingBeeSubmitResult", true, word, scoreGain, isPangram, alreadyFound);
+            await Clients.Caller.SendAsync("LetterHiveSubmitResult", true, word, scoreGain, isPangram, alreadyFound);
             if (coop)
             {
-                await Clients.OthersInGroup(roomName).SendAsync("SpellingBeeSharedFound", word, scoreGain, isPangram, participantName, totalScore, wordCount);
+                await Clients.OthersInGroup(roomName).SendAsync("LetterHiveSharedFound", word, scoreGain, isPangram, participantName, totalScore, wordCount);
             }
             else
             {
-                await Clients.Group(roomName).SendAsync("SpellingBeeStatusUpdate", new { name = participantName, score = totalScore, wordCount });
+                await Clients.Group(roomName).SendAsync("LetterHiveStatusUpdate", new { name = participantName, score = totalScore, wordCount });
                 if (badges != null) await Clients.Group(roomName).SendAsync("DailyBadgesUpdate", badges);
             }
         }
         else
         {
-            await Clients.Caller.SendAsync("SpellingBeeSubmitResult", false, word, 0, false, alreadyFound);
+            await Clients.Caller.SendAsync("LetterHiveSubmitResult", false, word, 0, false, alreadyFound);
         }
     }
 
-    public async Task SpellingBeeNewGame() => await ReshuffleGame("spellingbee", Guid.NewGuid().ToString());
+    public async Task LetterHiveNewGame() => await ReshuffleGame("letterhive", Guid.NewGuid().ToString());
 
     // Host-only: switch Coop/Competitive at puzzle (re)generation — forces a fresh puzzle so no
-    // one carries progress across a mode switch, same restriction tier as SpellingBeeNewGame.
-    public async Task SpellingBeeSetMode(string mode)
+    // one carries progress across a mode switch, same restriction tier as LetterHiveNewGame.
+    public async Task LetterHiveSetMode(string mode)
     {
         if (mode != "coop" && mode != "competitive") return;
         var roomName = _roomService.GetRoomForConnection(Context.ConnectionId);
@@ -3558,15 +3558,15 @@ public class PokerHub : Hub
         var room = _roomService.GetRoom(roomName);
         if (room == null || room.HostConnectionId != Context.ConnectionId) return;
 
-        lock (room) { room.SpellingBeeMode = mode; }
-        await ReshuffleGame("spellingbee", Guid.NewGuid().ToString());
+        lock (room) { room.LetterHiveMode = mode; }
+        await ReshuffleGame("letterhive", Guid.NewGuid().ToString());
         _roomService.SaveRoom(room);
-        await Clients.Group(roomName).SendAsync("SpellingBeeModeChanged", mode);
+        await Clients.Group(roomName).SendAsync("LetterHiveModeChanged", mode);
     }
 
     // =====================================================================
     // Jumble (competitive) — 4 scrambled small words feed a final answer, one set per room
-    // per UTC day. Small-word guesses stay private (like Wordle); the final-answer solve is
+    // per UTC day. Small-word guesses stay private (like Five Letters); the final-answer solve is
     // broadcast (attempts/elapsed only, no spoilers).
     // =====================================================================
     private static void EnsureJumblePuzzle(Room room) => EnsureGamePuzzle(room, "jumble");
@@ -3728,12 +3728,12 @@ public class PokerHub : Hub
     }
 
     // =====================================================================
-    // F11/P6 — Connections. Group the grid into the hidden categories, with a
+    // F11/P6 — FourGroups. Group the grid into the hidden categories, with a
     // mistake budget. Coop (one shared grid for the whole room — the good one
     // here) or competitive (private grids, feeds the leaderboard) exactly like
     // Jumble; setup/limits/reshuffle all come from the Feature 10 framework.
     // =====================================================================
-    private static void EnsureConnectionsPuzzle(Room room) => EnsureGamePuzzle(room, "connections");
+    private static void EnsureFourGroupsPuzzle(Room room) => EnsureGamePuzzle(room, "fourgroups");
 
     /// <summary>
     /// Only categories that have already been solved carry their words back — an unsolved
@@ -3741,10 +3741,10 @@ public class PokerHub : Hub
     /// board every category is revealed, same as the real thing.
     /// Caller must hold the room lock.
     /// </summary>
-    private static object ConnectionsStatePayload(Room room, ConnectionsPlayerState st)
+    private static object FourGroupsStatePayload(Room room, FourGroupsPlayerState st)
     {
         var over = st.Completed || st.Failed;
-        var reveal = room.ConnectionsCategories
+        var reveal = room.FourGroupsCategories
             .Where(c => over || st.SolvedCategories.Contains(c.Name))
             .Select(c => (object)new { name = c.Name, difficulty = c.Difficulty, words = c.Words.ToList() })
             .ToList();
@@ -3760,13 +3760,13 @@ public class PokerHub : Hub
         };
     }
 
-    private static List<string> ConnectionsStandings(Room room)
+    private static List<string> FourGroupsStandings(Room room)
     {
         // Finishers first, fastest first; then everyone who solved at least one category,
         // most solved first. Same shape as JumbleStandings.
-        var ranked = room.ConnectionsStates.Where(kv => kv.Value.Completed)
+        var ranked = room.FourGroupsStates.Where(kv => kv.Value.Completed)
             .OrderBy(kv => kv.Value.Seconds).Select(kv => kv.Key).ToList();
-        ranked.AddRange(room.ConnectionsStates
+        ranked.AddRange(room.FourGroupsStates
             .Where(kv => !kv.Value.Completed && kv.Value.SolvedCategories.Count > 0)
             .OrderByDescending(kv => kv.Value.SolvedCategories.Count)
             .Select(kv => kv.Key));
@@ -3779,9 +3779,9 @@ public class PokerHub : Hub
     /// piece of feedback the game gives, and it leaks nothing a player cannot already infer
     /// from the cards in front of them.
     /// </summary>
-    public async Task ConnectionsSubmit(List<string>? words)
+    public async Task FourGroupsSubmit(List<string>? words)
     {
-        if (RateLimited("connectionsSubmit", TimeSpan.FromMilliseconds(250))) return;
+        if (RateLimited("fourGroupsSubmit", TimeSpan.FromMilliseconds(250))) return;
         if (words == null || words.Count == 0 || words.Count > 8) return;
 
         var roomName = _roomService.GetRoomForConnection(Context.ConnectionId);
@@ -3803,21 +3803,21 @@ public class PokerHub : Hub
             participantName = room.Participants.FirstOrDefault(p => p.ConnectionId == Context.ConnectionId)?.Name;
             if (participantName == null) return;
 
-            EnsureConnectionsPuzzle(room);
-            if (room.ConnectionsCategories.Count == 0) return; // not configured today
-            coop = room.ConnectionsMode == "coop";
+            EnsureFourGroupsPuzzle(room);
+            if (room.FourGroupsCategories.Count == 0) return; // not configured today
+            coop = room.FourGroupsMode == "coop";
 
-            ConnectionsPlayerState state;
+            FourGroupsPlayerState state;
             if (coop)
             {
-                state = room.ConnectionsSharedState ??= new ConnectionsPlayerState();
+                state = room.FourGroupsSharedState ??= new FourGroupsPlayerState();
             }
             else
             {
-                if (!room.ConnectionsStates.TryGetValue(participantName, out var pstate))
+                if (!room.FourGroupsStates.TryGetValue(participantName, out var pstate))
                 {
-                    pstate = new ConnectionsPlayerState();
-                    room.ConnectionsStates[participantName] = pstate;
+                    pstate = new FourGroupsPlayerState();
+                    room.FourGroupsStates[participantName] = pstate;
                 }
                 state = pstate;
             }
@@ -3825,12 +3825,12 @@ public class PokerHub : Hub
             state.StartedAtUtc ??= DateTime.UtcNow;
 
             // A guess must be exactly one category's worth of still-unsolved words.
-            if (words.Count != room.ConnectionsWordsPerCategory) return;
+            if (words.Count != room.FourGroupsWordsPerCategory) return;
             var guess = words.Select(w => (w ?? "").Trim().ToUpperInvariant())
                              .Where(w => w.Length > 0).Distinct().ToList();
-            if (guess.Count != room.ConnectionsWordsPerCategory) return;
+            if (guess.Count != room.FourGroupsWordsPerCategory) return;
 
-            var open = room.ConnectionsCategories.Where(c => !state.SolvedCategories.Contains(c.Name)).ToList();
+            var open = room.FourGroupsCategories.Where(c => !state.SolvedCategories.Contains(c.Name)).ToList();
             if (!guess.All(w => open.Any(c => c.Words.Contains(w, StringComparer.OrdinalIgnoreCase)))) return;
 
             var hit = open.FirstOrDefault(c => c.Words.Count == guess.Count
@@ -3842,7 +3842,7 @@ public class PokerHub : Hub
                 matchedDifficulty = hit.Difficulty;
                 matchedWords = hit.Words.ToList();
                 state.SolvedCategories.Add(hit.Name);
-                if (state.SolvedCategories.Count == room.ConnectionsCategories.Count)
+                if (state.SolvedCategories.Count == room.FourGroupsCategories.Count)
                 {
                     state.Completed = true;
                     justFinished = true;
@@ -3854,7 +3854,7 @@ public class PokerHub : Hub
                 state.Mistakes++;
                 // "One away" = every word but one shares a category.
                 oneAway = open.Any(c => c.Words.Count(w => guess.Contains(w, StringComparer.OrdinalIgnoreCase)) == guess.Count - 1);
-                if (state.Mistakes >= room.ConnectionsMistakesAllowed)
+                if (state.Mistakes >= room.FourGroupsMistakesAllowed)
                 {
                     state.Failed = true;
                     justFailed = true;
@@ -3866,7 +3866,7 @@ public class PokerHub : Hub
             // left to spoil for this player, and in coop the game is over for the room.
             if (justFinished || justFailed)
             {
-                revealed = room.ConnectionsCategories
+                revealed = room.FourGroupsCategories
                     .OrderBy(c => c.Difficulty)
                     .Select(c => (object)new { name = c.Name, difficulty = c.Difficulty, words = c.Words })
                     .ToList();
@@ -3874,7 +3874,7 @@ public class PokerHub : Hub
 
             if (justFinished && !coop)
             {
-                UpsertDailyStandings(room, "connections", ConnectionsStandings(room));
+                UpsertDailyStandings(room, "fourgroups", FourGroupsStandings(room));
                 badges = ComputeDailyBadges(room);
             }
         }
@@ -3894,23 +3894,23 @@ public class PokerHub : Hub
             revealed
         };
         if (coop)
-            await Clients.Group(roomName).SendAsync("ConnectionsResult", participantName, payload);
+            await Clients.Group(roomName).SendAsync("FourGroupsResult", participantName, payload);
         else
-            await Clients.Caller.SendAsync("ConnectionsResult", participantName, payload);
+            await Clients.Caller.SendAsync("FourGroupsResult", participantName, payload);
 
         if (justFinished && !coop)
         {
-            await Clients.Group(roomName).SendAsync("ConnectionsStatusUpdate",
+            await Clients.Group(roomName).SendAsync("FourGroupsStatusUpdate",
                 new { name = participantName, mistakes });
             if (badges != null) await Clients.Group(roomName).SendAsync("DailyBadgesUpdate", badges);
         }
     }
 
-    public async Task ConnectionsNewGame() => await ReshuffleGame("connections", Guid.NewGuid().ToString());
+    public async Task FourGroupsNewGame() => await ReshuffleGame("fourgroups", Guid.NewGuid().ToString());
 
     // Host-only: switch Coop/Competitive at puzzle (re)generation — forces a fresh puzzle so
     // no one carries progress across a mode switch, same restriction tier as JumbleSetMode.
-    public async Task ConnectionsSetMode(string mode)
+    public async Task FourGroupsSetMode(string mode)
     {
         if (mode != "coop" && mode != "competitive") return;
         var roomName = _roomService.GetRoomForConnection(Context.ConnectionId);
@@ -3918,10 +3918,10 @@ public class PokerHub : Hub
         var room = _roomService.GetRoom(roomName);
         if (room == null || room.HostConnectionId != Context.ConnectionId) return;
 
-        lock (room) { room.ConnectionsMode = mode; }
-        await ReshuffleGame("connections", Guid.NewGuid().ToString());
+        lock (room) { room.FourGroupsMode = mode; }
+        await ReshuffleGame("fourgroups", Guid.NewGuid().ToString());
         _roomService.SaveRoom(room);
-        await Clients.Group(roomName).SendAsync("ConnectionsModeChanged", mode);
+        await Clients.Group(roomName).SendAsync("FourGroupsModeChanged", mode);
     }
 
     // =====================================================================
@@ -5824,12 +5824,12 @@ public class PokerHub : Hub
             foreach (var g in ConfigurableGames) EnsureGamePuzzle(room, g);
             var gameNeedsSetup = ConfigurableGames.ToDictionary(g => g, g => GameNeedsSetup(room, g));
             var gameSettings = ConfigurableGames.ToDictionary(g => g, g => GameSettingsPayload(room, g));
-            var wordleNeedsSetup = gameNeedsSetup["wordle"];
+            var fiveLettersNeedsSetup = gameNeedsSetup["fiveletters"];
             var acrosticNeedsSetup = gameNeedsSetup["acrostic"];
 
             var requestingName = room.Participants.FirstOrDefault(p => p.ConnectionId == requestingConnectionId)?.Name;
-            WordlePlayerState? myWordleState = null;
-            if (!wordleNeedsSetup && requestingName != null) room.WordleStates.TryGetValue(requestingName, out myWordleState);
+            FiveLettersPlayerState? myFiveLettersState = null;
+            if (!fiveLettersNeedsSetup && requestingName != null) room.FiveLettersStates.TryGetValue(requestingName, out myFiveLettersState);
 
             var crosswordPuzzle = CurrentCrosswordPuzzle(room);
             var crosswordLayoutPayload = BuildCrosswordLayoutPayload(crosswordPuzzle);
@@ -5867,8 +5867,8 @@ public class PokerHub : Hub
             WordSearchPlayerState? myWordSearchState = null;
             if (requestingName != null) room.WordSearchCompetitiveStates.TryGetValue(requestingName, out myWordSearchState);
 
-            SpellingBeePlayerState? mySpellingBee = null;
-            if (requestingName != null) room.SpellingBeeStates.TryGetValue(requestingName, out mySpellingBee);
+            LetterHivePlayerState? myLetterHive = null;
+            if (requestingName != null) room.LetterHiveStates.TryGetValue(requestingName, out myLetterHive);
 
             JumblePlayerState? myJumble = null;
             if (requestingName != null) room.JumbleStates.TryGetValue(requestingName, out myJumble);
@@ -5883,9 +5883,9 @@ public class PokerHub : Hub
                 if (int.TryParse(kv.Key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var apos))
                     acrosticCorrect[kv.Key] = kv.Value.Length == 1 && apos < acrosticPuzzle.Quote.Length && acrosticPuzzle.Quote[apos] == kv.Value[0];
             }
-            ConnectionsPlayerState? myConnections = null;
-            if (requestingName != null) room.ConnectionsStates.TryGetValue(requestingName, out myConnections);
-            var connectionsNeedsSetup = gameNeedsSetup["connections"];
+            FourGroupsPlayerState? myFourGroups = null;
+            if (requestingName != null) room.FourGroupsStates.TryGetValue(requestingName, out myFourGroups);
+            var fourGroupsNeedsSetup = gameNeedsSetup["fourgroups"];
 
             GridFillPlayerState? myAcrosticState = null;
             if (requestingName != null) room.AcrosticCompetitiveStates.TryGetValue(requestingName, out myAcrosticState);
@@ -5984,30 +5984,30 @@ public class PokerHub : Hub
                 chairPositions = room.ChairPositionsJson,
                 decorPositions = room.DecorPositionsJson,
                 sceneConfig = room.SceneConfigJson,
-                // Wordle: only the caller's own guesses (with server-computed feedback) come
+                // Five Letters: only the caller's own guesses (with server-computed feedback) come
                 // back, never the word itself. Everyone else is a status-only summary. When no
                 // one has configured today's game yet, the client renders a setup form instead
-                // of the grid, using wordleAllowedLengths/wordleLengthMode/wordleLength/
-                // wordleMaxGuesses as its pre-filled defaults.
-                wordlePuzzleId = room.WordlePuzzleId,
-                wordleNeedsSetup,
-                wordleLengthMode = room.WordleLengthMode,
-                wordleLength = room.WordleLength,
-                wordleMaxGuesses = room.WordleMaxGuesses,
-                wordleAllowedLengths = _wordList.AllowedWordleLengths,
+                // of the grid, using fiveLettersAllowedLengths/fiveLettersLengthMode/fiveLettersLength/
+                // fiveLettersMaxGuesses as its pre-filled defaults.
+                fiveLettersPuzzleId = room.FiveLettersPuzzleId,
+                fiveLettersNeedsSetup,
+                fiveLettersLengthMode = room.FiveLettersLengthMode,
+                fiveLettersLength = room.FiveLettersLength,
+                fiveLettersMaxGuesses = room.FiveLettersMaxGuesses,
+                fiveLettersAllowedLengths = _wordList.AllowedFiveLettersLengths,
                 // The current day's actual answer length — safe to reveal (it sizes the grid)
-                // even though the letters themselves never are; differs from wordleLength only
-                // in "UpTo" mode, where the daily word's length is chosen within 5..wordleLength.
-                wordleWordLength = wordleNeedsSetup ? (int?)null : room.WordleWord!.Length,
-                myWordle = myWordleState == null ? null : new
+                // even though the letters themselves never are; differs from fiveLettersLength only
+                // in "UpTo" mode, where the daily word's length is chosen within 5..fiveLettersLength.
+                fiveLettersWordLength = fiveLettersNeedsSetup ? (int?)null : room.FiveLettersWord!.Length,
+                myFiveLetters = myFiveLettersState == null ? null : new
                 {
-                    solved = myWordleState.Solved,
-                    failed = myWordleState.Failed,
-                    guesses = myWordleState.Guesses
-                        .Select(g => new { word = g, feedback = ScoreWordleGuess(g, room.WordleWord!) })
+                    solved = myFiveLettersState.Solved,
+                    failed = myFiveLettersState.Failed,
+                    guesses = myFiveLettersState.Guesses
+                        .Select(g => new { word = g, feedback = ScoreFiveLettersGuess(g, room.FiveLettersWord!) })
                         .ToList()
                 },
-                wordleStatuses = wordleNeedsSetup ? new List<object>() : room.WordleStates
+                fiveLettersStatuses = fiveLettersNeedsSetup ? new List<object>() : room.FiveLettersStates
                     .Select(kv => new
                     {
                         name = kv.Key,
@@ -6052,15 +6052,15 @@ public class PokerHub : Hub
                 wordSearchWords = room.WordSearchWords,
                 wordSearchFound = room.WordSearchFound.ToDictionary(kv => kv.Key, kv => new { foundBy = kv.Value.FoundBy, coords = kv.Value.Coords }),
                 myWordSearch = myWordSearchState == null ? null : new { found = myWordSearchState.Found },
-                // Spelling Bee: letters are safe; the valid-word/pangram sets and everyone
+                // Letter Hive: letters are safe; the valid-word/pangram sets and everyone
                 // else's found words stay private — only the caller's own found words return.
-                spellingBeePuzzleId = room.SpellingBeePuzzleId,
-                spellingBeeMode = room.SpellingBeeMode,
-                spellingBeeLetters = room.SpellingBeeLetters,
-                mySpellingBee = mySpellingBee == null ? null : new { foundWords = mySpellingBee.FoundWords, score = mySpellingBee.Score },
-                spellingBeeStatuses = room.SpellingBeeStates.Select(kv => new { name = kv.Key, score = kv.Value.Score, wordCount = kv.Value.FoundWords.Count }).ToList<object>(),
-                spellingBeeSharedFound = room.SpellingBeeSharedFound,
-                spellingBeeSharedScore = room.SpellingBeeSharedScore,
+                letterHivePuzzleId = room.LetterHivePuzzleId,
+                letterHiveMode = room.LetterHiveMode,
+                letterHiveLetters = room.LetterHiveLetters,
+                myLetterHive = myLetterHive == null ? null : new { foundWords = myLetterHive.FoundWords, score = myLetterHive.Score },
+                letterHiveStatuses = room.LetterHiveStates.Select(kv => new { name = kv.Key, score = kv.Value.Score, wordCount = kv.Value.FoundWords.Count }).ToList<object>(),
+                letterHiveSharedFound = room.LetterHiveSharedFound,
+                letterHiveSharedScore = room.LetterHiveSharedScore,
                 // Jumble: scrambled tiles + marked positions are safe; the unscrambled answers
                 // and final answer stay server-only — only the caller's own progress returns.
                 jumblePuzzleId = room.JumblePuzzleId,
@@ -6091,19 +6091,19 @@ public class PokerHub : Hub
                 acrosticCells = room.AcrosticCells.ToDictionary(kv => kv.Key, kv => kv.Value),
                 acrosticCorrect,
                 myAcrostic = myAcrosticState == null ? null : new { cells = myAcrosticState.Cells, correct = myAcrosticCorrect, solved = myAcrosticState.Solved },
-                // Connections: the 16-word grid is safe to send outright (grouping it is the
+                // Four Groups: the 16-word grid is safe to send outright (grouping it is the
                 // whole game); the category memberships stay server-only until solved, which
                 // is why only the *names* of already-solved categories and their words come
                 // back rather than the full Categories list.
-                connectionsPuzzleId = room.ConnectionsPuzzleId,
-                connectionsMode = room.ConnectionsMode,
-                connectionsWords = connectionsNeedsSetup ? new List<string>() : room.ConnectionsWords.ToList(),
-                connectionsMistakesAllowed = room.ConnectionsMistakesAllowed,
-                connectionsWordsPerCategory = room.ConnectionsWordsPerCategory,
-                connectionsCategoryCount = room.ConnectionsCategoryCount,
-                myConnections = myConnections == null ? null : ConnectionsStatePayload(room, myConnections),
-                connectionsShared = room.ConnectionsSharedState == null ? null : ConnectionsStatePayload(room, room.ConnectionsSharedState),
-                connectionsStatuses = connectionsNeedsSetup ? new List<object>() : room.ConnectionsStates
+                fourGroupsPuzzleId = room.FourGroupsPuzzleId,
+                fourGroupsMode = room.FourGroupsMode,
+                fourGroupsWords = fourGroupsNeedsSetup ? new List<string>() : room.FourGroupsWords.ToList(),
+                fourGroupsMistakesAllowed = room.FourGroupsMistakesAllowed,
+                fourGroupsWordsPerCategory = room.FourGroupsWordsPerCategory,
+                fourGroupsCategoryCount = room.FourGroupsCategoryCount,
+                myFourGroups = myFourGroups == null ? null : FourGroupsStatePayload(room, myFourGroups),
+                fourGroupsShared = room.FourGroupsSharedState == null ? null : FourGroupsStatePayload(room, room.FourGroupsSharedState),
+                fourGroupsStatuses = fourGroupsNeedsSetup ? new List<object>() : room.FourGroupsStates
                     .Select(kv => (object)new
                     {
                         name = kv.Key,

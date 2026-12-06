@@ -10,6 +10,50 @@ namespace EstimationStation.Tests;
 public class PersistenceRegressionTests(HubFixture app) : IClassFixture<HubFixture>
 {
     [Fact]
+    public void Earlier_room_files_keep_puzzle_settings_progress_and_leaderboard_scores_after_rename()
+    {
+        var repo = app.Services.GetRequiredService<IRoomRepository>();
+        var path = Path.Combine(app.RoomsPath, "puzzle-rename.json");
+        File.WriteAllText(path, """
+            {
+              "Name": "puzzle-rename",
+              "WordleWord": "CRANE",
+              "WordleMaxGuesses": 8,
+              "WordleStates": { "Player": { "Guesses": ["CRANE"], "Solved": true } },
+              "SpellingBeeLetters": "ABCEHRT",
+              "SpellingBeeStates": { "Player": { "FoundWords": ["HEART"], "Score": 5 } },
+              "ConnectionsWords": ["RED", "BLUE", "GREEN", "YELLOW"],
+              "ConnectionsSharedState": { "SolvedCategories": ["Colors"] },
+              "LeaderboardLog": [
+                { "Game": "wordle", "Date": "2026-12-06", "Name": "Player", "Points": 3 },
+                { "Game": "spellingbee", "Date": "2026-12-06", "Name": "Player", "Points": 2 },
+                { "Game": "connections", "Date": "2026-12-06", "Name": "Player", "Points": 1 }
+              ]
+            }
+            """);
+
+        var room = repo.GetRoom("puzzle-rename")!;
+        Assert.Equal("CRANE", room.FiveLettersWord);
+        Assert.Equal(8, room.FiveLettersMaxGuesses);
+        Assert.True(room.FiveLettersStates["Player"].Solved);
+        Assert.Equal("ABCEHRT", room.LetterHiveLetters);
+        Assert.Equal("HEART", Assert.Single(room.LetterHiveStates["Player"].FoundWords));
+        Assert.Equal(4, room.FourGroupsWords.Count);
+        Assert.Equal("Colors", Assert.Single(room.FourGroupsSharedState!.SolvedCategories));
+        Assert.Equal(new[] { "fiveletters", "letterhive", "fourgroups" }, room.LeaderboardLog.Select(row => row.Game));
+        Assert.Equal(6, room.LeaderboardLog.Sum(row => row.Points));
+        repo.SaveRoom(room, requireSuccess: true);
+
+        var updated = File.ReadAllText(path);
+        Assert.Contains("\"FiveLettersWord\":\"CRANE\"", updated);
+        Assert.Contains("\"LetterHiveLetters\":\"ABCEHRT\"", updated);
+        Assert.Contains("\"FourGroupsWords\":[", updated);
+        Assert.DoesNotContain("\"WordleWord\"", updated);
+        Assert.DoesNotContain("\"SpellingBeeLetters\"", updated);
+        Assert.DoesNotContain("\"ConnectionsWords\"", updated);
+    }
+
+    [Fact]
     public async Task Thirty_day_sweep_removes_room_and_media_but_preserves_live_recent_and_unsaved_rooms()
     {
         var rooms = app.Services.GetRequiredService<RoomService>();

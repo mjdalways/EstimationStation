@@ -82,9 +82,9 @@ builder.Services.AddTransient<JiraService>();
 builder.Services.AddSingleton<WordListService>();
 builder.Services.AddSingleton<CrosswordGenerator>();
 builder.Services.AddSingleton<WordSearchGenerator>();
-builder.Services.AddSingleton<SpellingBeeGenerator>();
+builder.Services.AddSingleton<LetterHiveGenerator>();
 builder.Services.AddSingleton<JumbleGenerator>();
-builder.Services.AddSingleton<ConnectionsGenerator>();
+builder.Services.AddSingleton<FourGroupsGenerator>();
 builder.Services.AddSingleton<DailyPuzzleService>();
 
 var app = builder.Build();

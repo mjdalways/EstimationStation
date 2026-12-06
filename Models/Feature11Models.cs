@@ -5,7 +5,7 @@ namespace EstimationStation.Models;
 //
 // Split into its own file rather than piled onto the end of PokerModels.cs purely for
 // legibility: every type here belongs to one of the F11 patches (P1 session history,
-// P4 retro, P5 standup, P6 Connections, P8 team pet) and they all hang off `Room`,
+// P4 retro, P5 standup, P6 Four Groups, P8 team pet) and they all hang off `Room`,
 // which still lives in PokerModels.cs.
 // ============================================================================
 
@@ -164,10 +164,10 @@ public class StandupNote
 }
 
 // ---------------------------------------------------------------------------
-// F11/P6 — Connections
+// F11/P6 — Four Groups
 // ---------------------------------------------------------------------------
 
-public class ConnectionsCategory
+public class FourGroupsCategory
 {
     public string Name { get; set; } = string.Empty;
     // 0 = easiest .. 3 = hardest, mirroring the familiar colour ladder.
@@ -175,7 +175,7 @@ public class ConnectionsCategory
     public List<string> Words { get; set; } = new();
 }
 
-public class ConnectionsPlayerState
+public class FourGroupsPlayerState
 {
     // Category names solved, in the order they were solved.
     public List<string> SolvedCategories { get; set; } = new();

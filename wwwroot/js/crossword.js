@@ -1,7 +1,7 @@
 // ============================================================
 // In-room game #2 — shared collaborative Crossword. One NxN puzzle per room per
 // UTC day (grid size picked by whoever sets the game up that day — see
-// game-settings.js), but unlike Wordle every fill is broadcast
+// game-settings.js), but unlike Five Letters every fill is broadcast
 // live to the whole room (same live-collaboration model as the Whiteboard) since
 // this is meant to be solved together, not privately. See Hubs/PokerHub.cs
 // CrosswordFill/CrosswordNewGame/EnsureCrosswordPuzzle.

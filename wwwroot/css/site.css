@@ -2960,8 +2960,8 @@ body.vote-back-seasonal.season-autumn .poker-card:not(.selected) { background: l
 body.presentation-mode #mainNav { display: none !important; }
 body.presentation-mode #storiesPanel { display: none !important; }
 body.planning-only :is(#games-menu-section, #roomScenePanel, #roomSceneHintChip,
-  #wordle-overlay, #crossword-overlay, #hangman-overlay, #wordsearch-overlay,
-  #spellingbee-overlay, #jumble-overlay, #acrostic-overlay, #connections-overlay,
+  #fiveletters-overlay, #crossword-overlay, #hangman-overlay, #wordsearch-overlay,
+  #letterhive-overlay, #jumble-overlay, #acrostic-overlay, #fourgroups-overlay,
   #leaderboard-overlay),
 body.planning-only .wgt-float:has(#roomScenePanel) { display: none !important; }
 body.presentation-mode #chatPanel  { display: none !important; }
@@ -3652,7 +3652,7 @@ mark.search-highlight { background: #fff176; color: inherit; border-radius: 2px;
 
 
 /* ============================================================
-   Feature 11 — recap, pre-vote, retro, standup, connections, pet
+   Feature 11 — recap, pre-vote, retro, standup, Four Groups, pet
    ------------------------------------------------------------
    The F11 overlays follow the same shape as the game modules: the panel chrome
    (position, flex/grid scaffolding, scroll containers) is set inline by each
@@ -3736,19 +3736,19 @@ mark.search-highlight { background: #fff176; color: inherit; border-radius: 2px;
 .prevote-clear:hover { color: #b91c1c; }
 
 /* ============================================================
-   P6 — Connections. The grid is sized from the room's own
+   P6 — FourGroups. The grid is sized from the room's own
    wordsPerCategory, so nothing here assumes the 4x4 shape.
    ============================================================ */
-.cx-grid { width: 100%; }
-.cx-word { padding: 14px 4px; border: none; border-radius: 8px; background: #efefe6; color: #121212; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer; min-height: 56px; word-break: break-word; }
-.cx-word:hover { background: #e3e3d8; }
-.cx-word-sel { background: #5a594e; color: #fff; }
-.cx-bands { width: 100%; }
-.cx-band { border-radius: 8px; padding: 10px 12px; text-align: center; color: #121212; }
-.cx-band-name { font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
-.cx-band-words { font-size: 0.78rem; }
-.cx-life { color: #5a594e; margin: 0 2px; }
-.cx-life-gone { color: #d1d5db; }
+.fourgroups-grid { width: 100%; }
+.fourgroups-word { padding: 14px 4px; border: none; border-radius: 8px; background: #efefe6; color: #121212; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer; min-height: 56px; word-break: break-word; }
+.fourgroups-word:hover { background: #e3e3d8; }
+.fourgroups-word-sel { background: #5a594e; color: #fff; }
+.fourgroups-bands { width: 100%; }
+.fourgroups-band { border-radius: 8px; padding: 10px 12px; text-align: center; color: #121212; }
+.fourgroups-band-name { font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.fourgroups-band-words { font-size: 0.78rem; }
+.fourgroups-life { color: #5a594e; margin: 0 2px; }
+.fourgroups-life-gone { color: #d1d5db; }
 
 /* ============================================================
    P5 — standup round robin

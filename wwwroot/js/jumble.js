@@ -1,7 +1,7 @@
 // ============================================================
 // In-room game #6 — private/competitive Jumble. A handful of scrambled small words feed
 // a final answer, one set per room per UTC day. Small-word guesses stay private
-// (same private-guess model as Wordle/Spelling Bee); the final-answer solve is
+// (same private-guess model as Five Letters/Letter Hive); the final-answer solve is
 // broadcast (attempts/elapsed only, no spoilers). See Hubs/PokerHub.cs
 // JumbleGuessWord/JumbleGuessFinal/JumbleNewGame/EnsureJumblePuzzle.
 //

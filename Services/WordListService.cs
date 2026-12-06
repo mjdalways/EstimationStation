@@ -13,7 +13,7 @@ namespace EstimationStation.Services;
 // per-request file I/O. Registered as a singleton and built once in Program.cs.
 public class WordListService
 {
-    private const int MinWordleLength = 5;
+    private const int MinFiveLettersLength = 5;
     private const int MinCommonWordsForLength = 50;
 
     // Guess-legality dictionary (Re-Enable), keyed by word length.
@@ -23,14 +23,14 @@ public class WordListService
     // NGSL words that have a definition, keyed by length — the crossword generator's primary
     // fill pool (a definition doubles as a real clue).
     public IReadOnlyDictionary<int, string[]> DefinedByLength { get; }
-    // Wordle's "common answer" pool by length. Length 5 is the existing hand-curated
-    // WordleWords.Answers (higher quality bar than raw NGSL); every other length falls back
+    // Five Letters's "common answer" pool by length. Length 5 is the existing hand-curated
+    // FiveLettersWords.Answers (higher quality bar than raw NGSL); every other length falls back
     // to the NGSL words of that length.
     public IReadOnlyDictionary<int, string[]> CommonByLength { get; }
     public IReadOnlyDictionary<string, string> Definitions { get; }
-    // Wordle lengths allowed for a room to choose, computed dynamically: 5 upward, for as
+    // Five Letters lengths allowed for a room to choose, computed dynamically: 5 upward, for as
     // long as the common-word pool at that length has at least MinCommonWordsForLength words.
-    public int[] AllowedWordleLengths { get; }
+    public int[] AllowedFiveLettersLengths { get; }
 
     public WordListService(IWebHostEnvironment env)
     {
@@ -75,19 +75,19 @@ public class WordListService
         DefinedByLength = definedByLengthBuild.ToDictionary(kv => kv.Key, kv => kv.Value.Distinct().ToArray());
 
         var commonByLengthBuild = DefinedByLength.ToDictionary(kv => kv.Key, kv => kv.Value);
-        commonByLengthBuild[5] = WordleWords.Answers;
+        commonByLengthBuild[5] = FiveLettersWords.Answers;
         CommonByLength = commonByLengthBuild;
 
         var allowed = new List<int>();
-        for (var len = MinWordleLength; ; len++)
+        for (var len = MinFiveLettersLength; ; len++)
         {
             if (CommonByLength.TryGetValue(len, out var words) && words.Length >= MinCommonWordsForLength)
                 allowed.Add(len);
             else
                 break;
         }
-        if (allowed.Count == 0) allowed.Add(MinWordleLength);
-        AllowedWordleLengths = allowed.ToArray();
+        if (allowed.Count == 0) allowed.Add(MinFiveLettersLength);
+        AllowedFiveLettersLengths = allowed.ToArray();
     }
 
     public bool IsValidWord(string word)

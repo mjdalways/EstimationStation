@@ -1,12 +1,12 @@
 // ============================================================
-// In-room game #9 — Connections. A grid of words hides N categories; find them a group at a
+// In-room game #9 — FourGroups. A grid of words hides N categories; find them a group at a
 // time, with a budget of wrong guesses. One puzzle per room per UTC day.
 //
 // Same private/coop split as Jumble: in competitive mode the result of a guess comes back to
 // the caller alone (so nobody can read a neighbour's screen for free) and finishers feed the
 // daily leaderboard; in coop the whole room shares one board and every result is broadcast.
 // The category memberships never leave the server until they're solved or the game is over —
-// see Hubs/PokerHub.cs ConnectionsStatePayload / ConnectionsSubmit.
+// see Hubs/PokerHub.cs FourGroupsStatePayload / FourGroupsSubmit.
 // ============================================================
 (function () {
     'use strict';
@@ -78,7 +78,7 @@
         if (_pending || _selected.length !== _perCategory) return;
         _pending = true;
         _renderActions();
-        if (window.ConnectionsNet && ConnectionsNet.submit) ConnectionsNet.submit(_selected.slice());
+        if (window.FourGroupsNet && FourGroupsNet.submit) FourGroupsNet.submit(_selected.slice());
         // The server always answers (correct or not); this is only a guard against the
         // double-click, so it self-clears if a reply never arrives.
         setTimeout(function () { if (_pending) { _pending = false; _renderActions(); } }, 4000);
@@ -91,9 +91,9 @@
         var groups = _solvedGroups.slice().sort(function (a, b) { return (a.difficulty || 0) - (b.difficulty || 0); });
         _solvedEl.innerHTML = groups.map(function (g) {
             var bg = DIFF_COLOURS[Math.max(0, Math.min(3, g.difficulty || 0))];
-            return '<div class="cx-band" style="background:' + bg + ';">' +
-                '<div class="cx-band-name">' + _esc(g.name) + '</div>' +
-                '<div class="cx-band-words">' + _esc((g.words || []).join(', ')) + '</div>' +
+            return '<div class="fourgroups-band" style="background:' + bg + ';">' +
+                '<div class="fourgroups-band-name">' + _esc(g.name) + '</div>' +
+                '<div class="fourgroups-band-words">' + _esc((g.words || []).join(', ')) + '</div>' +
                 '</div>';
         }).join('');
         _solvedEl.style.display = groups.length ? 'flex' : 'none';
@@ -108,7 +108,7 @@
         _order.forEach(function (w) {
             var btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'cx-word' + (_selected.indexOf(w) >= 0 ? ' cx-word-sel' : '');
+            btn.className = 'fourgroups-word' + (_selected.indexOf(w) >= 0 ? ' fourgroups-word-sel' : '');
             btn.textContent = w;
             btn.disabled = _completed || _failed;
             btn.addEventListener('click', function () { _toggle(w); });
@@ -127,8 +127,8 @@
         if (_mistakesEl) {
             var left = Math.max(0, _mistakesAllowed - _mistakes);
             _mistakesEl.innerHTML = 'Mistakes remaining: ' +
-                new Array(left + 1).join('<span class="cx-life">●</span>') +
-                new Array(Math.max(0, _mistakes) + 1).join('<span class="cx-life cx-life-gone">○</span>');
+                new Array(left + 1).join('<span class="fourgroups-life">●</span>') +
+                new Array(Math.max(0, _mistakes) + 1).join('<span class="fourgroups-life fourgroups-life-gone">○</span>');
         }
     }
 
@@ -152,7 +152,7 @@
             if (window.GameSettings) GameSettings.toggle(_gameEls, _needsSetup);
             if (_needsSetup) {
                 if (_msgEl) _msgEl.textContent = '';
-                if (window.GameSettings) GameSettings.render('connections', _setupEl);
+                if (window.GameSettings) GameSettings.render('fourgroups', _setupEl);
                 return;
             }
         }
@@ -176,7 +176,7 @@
         _built = true;
 
         _root = document.createElement('div');
-        _root.id = 'connections-overlay';
+        _root.id = 'fourgroups-overlay';
         _root.style.cssText = 'position:fixed;inset:0;z-index:2000;display:none;' +
             'background:rgba(15,18,28,0.55);backdrop-filter:blur(2px);align-items:center;justify-content:center;';
 
@@ -189,16 +189,16 @@
             'border-bottom:1px solid #e5e7eb;font-size:0.82rem;';
         bar.innerHTML =
             '<strong style="margin-right:4px;">🔗 Four Groups</strong>' +
-            '<select id="cx-mode" class="form-select form-select-sm" style="display:none;width:auto;font-size:0.78rem;" title="Coop: everyone shares one board. Competitive: everyone plays privately, feeds the leaderboard.">' +
+            '<select id="fourgroups-mode" class="form-select form-select-sm" style="display:none;width:auto;font-size:0.78rem;" title="Coop: everyone shares one board. Competitive: everyone plays privately, feeds the leaderboard.">' +
             '<option value="coop">🤝 Coop</option><option value="competitive">🏁 Competitive</option></select>' +
             '<span style="flex:1 1 auto;"></span>' +
-            '<button id="cx-new" class="btn btn-sm btn-outline-primary" style="display:none;" title="Reshuffle the puzzle for everyone in the room">🎲 New puzzle</button>' +
-            '<button id="cx-close" class="btn btn-sm btn-secondary">✕ Close</button>';
+            '<button id="fourgroups-new" class="btn btn-sm btn-outline-primary" style="display:none;" title="Reshuffle the puzzle for everyone in the room">🎲 New puzzle</button>' +
+            '<button id="fourgroups-close" class="btn btn-sm btn-secondary">✕ Close</button>';
         panel.appendChild(bar);
-        _newGameBtn = bar.querySelector('#cx-new');
-        _modeSelect = bar.querySelector('#cx-mode');
+        _newGameBtn = bar.querySelector('#fourgroups-new');
+        _modeSelect = bar.querySelector('#fourgroups-mode');
         _modeSelect.addEventListener('change', function () {
-            if (window.ConnectionsNet && ConnectionsNet.setMode) ConnectionsNet.setMode(_modeSelect.value);
+            if (window.FourGroupsNet && FourGroupsNet.setMode) FourGroupsNet.setMode(_modeSelect.value);
         });
 
         var body = document.createElement('div');
@@ -213,12 +213,12 @@
         body.appendChild(_setupEl);
 
         _solvedEl = document.createElement('div');
-        _solvedEl.className = 'cx-bands';
+        _solvedEl.className = 'fourgroups-bands';
         _solvedEl.style.cssText = 'display:none;flex-direction:column;gap:6px;';
         body.appendChild(_solvedEl);
 
         _gridEl = document.createElement('div');
-        _gridEl.className = 'cx-grid';
+        _gridEl.className = 'fourgroups-grid';
         _gridEl.style.cssText = 'display:grid;gap:6px;';
         body.appendChild(_gridEl);
 
@@ -261,9 +261,9 @@
         _root.appendChild(panel);
         document.body.appendChild(_root);
 
-        bar.querySelector('#cx-close').addEventListener('click', close);
+        bar.querySelector('#fourgroups-close').addEventListener('click', close);
         _newGameBtn.addEventListener('click', function () {
-            if (window.ConnectionsNet && ConnectionsNet.newGame) ConnectionsNet.newGame();
+            if (window.FourGroupsNet && FourGroupsNet.newGame) FourGroupsNet.newGame();
         });
         _root.addEventListener('pointerdown', function (e) { if (e.target === _root) close(); });
     }
@@ -331,7 +331,7 @@
         if (_root && _root.style.display === 'flex') _render();
     }
 
-    // Today's settings just got locked in; the ConnectionsReset that follows carries the grid.
+    // Today's settings just got locked in; the FourGroupsReset that follows carries the grid.
     function onConfigured(settings) {
         _needsSetup = false;
         if (_root && _root.style.display === 'flex') _render();
@@ -339,15 +339,15 @@
 
     function loadState(state) {
         state = state || {};
-        _needsSetup = !!(state.gameNeedsSetup && state.gameNeedsSetup.connections);
-        _puzzleId = state.connectionsPuzzleId || null;
-        _mode = state.connectionsMode || 'competitive';
-        _words = (state.connectionsWords || []).slice();
+        _needsSetup = !!(state.gameNeedsSetup && state.gameNeedsSetup.fourgroups);
+        _puzzleId = state.fourGroupsPuzzleId || null;
+        _mode = state.fourGroupsMode || 'competitive';
+        _words = (state.fourGroupsWords || []).slice();
         _order = _words.slice();
-        _mistakesAllowed = state.connectionsMistakesAllowed || 4;
-        _perCategory = state.connectionsWordsPerCategory || 4;
+        _mistakesAllowed = state.fourGroupsMistakesAllowed || 4;
+        _perCategory = state.fourGroupsWordsPerCategory || 4;
 
-        var src = _mode === 'coop' ? state.connectionsShared : state.myConnections;
+        var src = _mode === 'coop' ? state.fourGroupsShared : state.myFourGroups;
         _mistakes = (src && src.mistakes) || 0;
         _completed = !!(src && src.completed);
         _failed = !!(src && src.failed);
@@ -358,14 +358,14 @@
         _pending = false;
 
         _statuses = {};
-        (state.connectionsStatuses || []).forEach(function (s) {
+        (state.fourGroupsStatuses || []).forEach(function (s) {
             _statuses[s.name] = { name: s.name, mistakes: s.mistakes };
         });
         if (_msgEl) _msgEl.textContent = '';
         if (_root && _root.style.display === 'flex') _render();
     }
 
-    window.Connections = {
+    window.FourGroups = {
         open: open, close: close, onResult: onResult, onStatusUpdate: onStatusUpdate,
         onReset: onReset, onModeChanged: onModeChanged, onConfigured: onConfigured,
         loadState: loadState

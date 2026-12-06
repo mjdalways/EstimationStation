@@ -1,8 +1,8 @@
 // ============================================================
-// In-room game #5 — private/competitive Spelling Bee. One letter set per room
+// In-room game #5 — private/competitive Letter Hive. One letter set per room
 // per UTC day; found words stay private to the finder (same private-guess
-// model as Wordle), only score/word-count is broadcast. See
-// Hubs/PokerHub.cs SpellingBeeSubmit/SpellingBeeNewGame/EnsureSpellingBeePuzzle.
+// model as Five Letters), only score/word-count is broadcast. See
+// Hubs/PokerHub.cs LetterHiveSubmit/LetterHiveNewGame/EnsureLetterHivePuzzle.
 //
 // How many letters are in the hive, the shortest accepted word and the pangram bonus are all
 // per-room settings, picked by whoever sets the game up for the day (see game-settings.js).
@@ -28,7 +28,7 @@
         _built = true;
 
         _root = document.createElement('div');
-        _root.id = 'spellingbee-overlay';
+        _root.id = 'letterhive-overlay';
         _root.style.cssText = 'position:fixed;inset:0;z-index:2000;display:none;' +
             'background:rgba(15,18,28,0.55);backdrop-filter:blur(2px);align-items:center;justify-content:center;';
 
@@ -41,16 +41,16 @@
             'border-bottom:1px solid #e5e7eb;font-size:0.82rem;';
         bar.innerHTML =
             '<strong style="margin-right:4px;">🐝 Letter Hive</strong>' +
-            '<select id="sb-mode" class="form-select form-select-sm" style="display:none;width:auto;font-size:0.78rem;" title="Coop: everyone shares one found-word list. Competitive: everyone races privately, feeds the leaderboard.">' +
+            '<select id="letterhive-mode" class="form-select form-select-sm" style="display:none;width:auto;font-size:0.78rem;" title="Coop: everyone shares one found-word list. Competitive: everyone races privately, feeds the leaderboard.">' +
             '<option value="coop">🤝 Coop</option><option value="competitive">🏁 Competitive</option></select>' +
             '<span style="flex:1 1 auto;"></span>' +
-            '<button id="sb-new" class="btn btn-sm btn-outline-primary" style="display:none;" title="Reshuffle the puzzle for everyone in the room">🎲 New puzzle</button>' +
-            '<button id="sb-close" class="btn btn-sm btn-secondary">✕ Close</button>';
+            '<button id="letterhive-new" class="btn btn-sm btn-outline-primary" style="display:none;" title="Reshuffle the puzzle for everyone in the room">🎲 New puzzle</button>' +
+            '<button id="letterhive-close" class="btn btn-sm btn-secondary">✕ Close</button>';
         panel.appendChild(bar);
-        _newGameBtn = bar.querySelector('#sb-new');
-        _modeSelect = bar.querySelector('#sb-mode');
+        _newGameBtn = bar.querySelector('#letterhive-new');
+        _modeSelect = bar.querySelector('#letterhive-mode');
         _modeSelect.addEventListener('change', function () {
-            if (window.SpellingBeeNet && SpellingBeeNet.setMode) SpellingBeeNet.setMode(_modeSelect.value);
+            if (window.LetterHiveNet && LetterHiveNet.setMode) LetterHiveNet.setMode(_modeSelect.value);
         });
 
         var body = document.createElement('div');
@@ -110,9 +110,9 @@
         _root.appendChild(panel);
         document.body.appendChild(_root);
 
-        bar.querySelector('#sb-close').addEventListener('click', close);
+        bar.querySelector('#letterhive-close').addEventListener('click', close);
         _newGameBtn.addEventListener('click', function () {
-            if (window.SpellingBeeNet && SpellingBeeNet.newGame) SpellingBeeNet.newGame();
+            if (window.LetterHiveNet && LetterHiveNet.newGame) LetterHiveNet.newGame();
         });
         _root.addEventListener('pointerdown', function (e) { if (e.target === _root) close(); });
 
@@ -138,7 +138,7 @@
             return;
         }
         _pending = true;
-        if (window.SpellingBeeNet && SpellingBeeNet.submit) SpellingBeeNet.submit(_current);
+        if (window.LetterHiveNet && LetterHiveNet.submit) LetterHiveNet.submit(_current);
     }
 
     // The hive is the required centre letter plus however many outer letters the room chose
@@ -197,7 +197,7 @@
             if (window.GameSettings) GameSettings.toggle(_gameEls, _needsSetup);
             if (_needsSetup) {
                 if (_msgEl) _msgEl.textContent = '';
-                if (window.GameSettings) GameSettings.render('spellingbee', _setupEl);
+                if (window.GameSettings) GameSettings.render('letterhive', _setupEl);
                 return;
             }
         }
@@ -267,7 +267,7 @@
         if (_root && _root.style.display === 'flex') _render();
     }
 
-    // Today's settings just got locked in; the SpellingBeeReset that follows carries the hive.
+    // Today's settings just got locked in; the LetterHiveReset that follows carries the hive.
     function onConfigured(settings) {
         _needsSetup = false;
         if (settings && settings.minWordLength) _minWordLength = settings.minWordLength;
@@ -280,40 +280,40 @@
         if (_root && _root.style.display === 'flex') _render();
     }
 
-    // state: { spellingBeePuzzleId, spellingBeeMode, spellingBeeLetters, mySpellingBee: {foundWords,score}|null,
-    //          spellingBeeStatuses, spellingBeeSharedFound, spellingBeeSharedScore }
+    // state: { letterHivePuzzleId, letterHiveMode, letterHiveLetters, myLetterHive: {foundWords,score}|null,
+    //          letterHiveStatuses, letterHiveSharedFound, letterHiveSharedScore }
     function _syncMinWordLength() {
-        var s = window.GameSettings && GameSettings.settings('spellingbee');
+        var s = window.GameSettings && GameSettings.settings('letterhive');
         if (s && s.minWordLength) _minWordLength = s.minWordLength;
     }
 
     function loadState(state) {
         state = state || {};
-        _needsSetup = !!(state.gameNeedsSetup && state.gameNeedsSetup.spellingbee);
+        _needsSetup = !!(state.gameNeedsSetup && state.gameNeedsSetup.letterhive);
         _syncMinWordLength();
-        _puzzleId = state.spellingBeePuzzleId || null;
-        _mode = state.spellingBeeMode || 'competitive';
-        _letters = state.spellingBeeLetters || '';
+        _puzzleId = state.letterHivePuzzleId || null;
+        _mode = state.letterHiveMode || 'competitive';
+        _letters = state.letterHiveLetters || '';
         _current = ''; _pending = false;
         _foundBy = {};
         if (_mode === 'coop') {
-            _foundWords = (state.spellingBeeSharedFound || []).slice();
-            _score = state.spellingBeeSharedScore || 0;
+            _foundWords = (state.letterHiveSharedFound || []).slice();
+            _score = state.letterHiveSharedScore || 0;
             _wordCount = _foundWords.length;
         } else {
-            var mine = state.mySpellingBee;
+            var mine = state.myLetterHive;
             _foundWords = (mine && mine.foundWords) || [];
             _score = (mine && mine.score) || 0;
             _wordCount = _foundWords.length;
         }
         _statuses = {};
-        (state.spellingBeeStatuses || []).forEach(function (s) {
+        (state.letterHiveStatuses || []).forEach(function (s) {
             _statuses[s.name] = { name: s.name, score: s.score, wordCount: s.wordCount };
         });
         if (_root && _root.style.display === 'flex') _render();
     }
 
-    window.SpellingBee = {
+    window.LetterHive = {
         open: open, close: close, onSubmitResult: onSubmitResult, onSharedFound: onSharedFound,
         onStatusUpdate: onStatusUpdate, onReset: onReset, onConfigured: onConfigured,
         onModeChanged: onModeChanged, loadState: loadState

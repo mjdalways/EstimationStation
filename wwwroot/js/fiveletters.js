@@ -1,9 +1,9 @@
 // ============================================================
-// Shared per-room daily Wordle. One puzzle per room per UTC day, guesses stay
+// Shared per-room daily FiveLetters. One puzzle per room per UTC day, guesses stay
 // private to the guesser (scored server-side), only solved/failed/attempts is
-// broadcast to the room so nobody gets spoiled. See Hubs/PokerHub.cs WordleGuess.
+// broadcast to the room so nobody gets spoiled. See Hubs/PokerHub.cs FiveLettersGuess.
 //
-// The first participant to open Wordle for the room on a given UTC day picks
+// The first participant to open Five Letters for the room on a given UTC day picks
 // the length mode (Fixed/UpTo), length, and max guesses for that day via the
 // shared setup form (game-settings.js); the choice is locked in for everyone
 // else in the room until the next UTC day (see Hubs/PokerHub.cs GameConfigure).
@@ -30,7 +30,7 @@
         _built = true;
 
         _root = document.createElement('div');
-        _root.id = 'wordle-overlay';
+        _root.id = 'fiveletters-overlay';
         _root.style.cssText = 'position:fixed;inset:0;z-index:2000;display:none;' +
             'background:rgba(15,18,28,0.55);backdrop-filter:blur(2px);align-items:center;justify-content:center;';
 
@@ -44,11 +44,11 @@
         bar.innerHTML =
             '<strong style="margin-right:4px;">🔤 Five Letters</strong>' +
             '<span style="flex:1 1 auto;"></span>' +
-            '<button id="wordle-new" class="btn btn-sm btn-outline-primary" style="display:none;" title="Reshuffle the puzzle for everyone in the room">🎲 New puzzle</button>' +
-            '<button id="wordle-copy" class="btn btn-sm btn-outline-secondary">📋 Copy result</button>' +
-            '<button id="wordle-close" class="btn btn-sm btn-secondary">✕ Close</button>';
+            '<button id="fiveletters-new" class="btn btn-sm btn-outline-primary" style="display:none;" title="Reshuffle the puzzle for everyone in the room">🎲 New puzzle</button>' +
+            '<button id="fiveletters-copy" class="btn btn-sm btn-outline-secondary">📋 Copy result</button>' +
+            '<button id="fiveletters-close" class="btn btn-sm btn-secondary">✕ Close</button>';
         panel.appendChild(bar);
-        _newGameBtn = bar.querySelector('#wordle-new');
+        _newGameBtn = bar.querySelector('#fiveletters-new');
 
         var body = document.createElement('div');
         body.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;overflow-y:auto;';
@@ -85,10 +85,10 @@
         _root.appendChild(panel);
         document.body.appendChild(_root);
 
-        bar.querySelector('#wordle-close').addEventListener('click', close);
-        bar.querySelector('#wordle-copy').addEventListener('click', _copyResult);
+        bar.querySelector('#fiveletters-close').addEventListener('click', close);
+        bar.querySelector('#fiveletters-copy').addEventListener('click', _copyResult);
         _newGameBtn.addEventListener('click', function () {
-            if (window.WordleNet && WordleNet.newGame) WordleNet.newGame();
+            if (window.FiveLettersNet && FiveLettersNet.newGame) FiveLettersNet.newGame();
         });
         _root.addEventListener('pointerdown', function (e) { if (e.target === _root) close(); });
 
@@ -139,7 +139,7 @@
         } else if (k === 'ENTER') {
             if (_current.length !== COLS) { _flash('Not enough letters'); return; }
             _pending = true;
-            if (window.WordleNet && WordleNet.guess) WordleNet.guess(_current);
+            if (window.FiveLettersNet && FiveLettersNet.guess) FiveLettersNet.guess(_current);
         } else if (/^[A-Z]$/.test(k) && _current.length < COLS) {
             _current += k;
         }
@@ -157,10 +157,10 @@
     }
 
     // ── Setup form ────────────────────────────────────────────
-    // Wordle used to hand-roll this; it now renders through the shared game-settings.js form
-    // that every other game uses, driven by roomState.gameLimits.wordle / gameSettings.wordle.
+    // Five Letters used to hand-roll this; it now renders through the shared game-settings.js form
+    // that every other game uses, driven by roomState.gameLimits.fiveletters / gameSettings.fiveletters.
     function _renderSetup() {
-        if (_setupEl && window.GameSettings) GameSettings.render('wordle', _setupEl);
+        if (_setupEl && window.GameSettings) GameSettings.render('fiveletters', _setupEl);
     }
 
     function _render() {
@@ -290,7 +290,7 @@
     // The first participant of the day just locked in today's settings — everyone (including
     // the configurer, via Clients.Group) gets this and switches from the setup form to the grid.
     // settings: { lengthMode: 0|1, length, maxGuesses }. The word's actual length arrives a
-    // moment later on WordleReset, since under "Up to" it isn't the configured length.
+    // moment later on FiveLettersReset, since under "Up to" it isn't the configured length.
     function onConfigured(settings) {
         settings = settings || {};
         if (settings.maxGuesses) { _maxGuesses = settings.maxGuesses; ROWS = settings.maxGuesses; }
@@ -310,29 +310,29 @@
         if (_root && _root.style.display === 'flex') _render();
     }
 
-    // state: { wordlePuzzleId, wordleNeedsSetup, wordleLengthMode, wordleLength, wordleMaxGuesses,
-    //          wordleAllowedLengths, wordleWordLength, myWordle: {solved,failed,guesses} | null,
-    //          wordleStatuses: [...] }
+    // state: { fiveLettersPuzzleId, fiveLettersNeedsSetup, fiveLettersLengthMode, fiveLettersLength, fiveLettersMaxGuesses,
+    //          fiveLettersAllowedLengths, fiveLettersWordLength, myFiveLetters: {solved,failed,guesses} | null,
+    //          fiveLettersStatuses: [...] }
     function loadState(state) {
         state = state || {};
-        _puzzleId = state.wordlePuzzleId || null;
-        _needsSetup = !!state.wordleNeedsSetup;
-        _maxGuesses = state.wordleMaxGuesses || 6;
+        _puzzleId = state.fiveLettersPuzzleId || null;
+        _needsSetup = !!state.fiveLettersNeedsSetup;
+        _maxGuesses = state.fiveLettersMaxGuesses || 6;
         ROWS = _maxGuesses;
-        COLS = state.wordleWordLength || state.wordleLength || 5;
-        var mine = state.myWordle;
+        COLS = state.fiveLettersWordLength || state.fiveLettersLength || 5;
+        var mine = state.myFiveLetters;
         _guesses = (mine && mine.guesses) || [];
         _solved = !!(mine && mine.solved);
         _failed = !!(mine && mine.failed);
         _current = ''; _pending = false;
         _statuses = {};
-        (state.wordleStatuses || []).forEach(function (s) {
+        (state.fiveLettersStatuses || []).forEach(function (s) {
             _statuses[s.name] = { name: s.name, solved: s.solved, failed: s.failed, attempts: s.attempts, maxGuesses: s.maxGuesses };
         });
         if (_root && _root.style.display === 'flex') _render();
     }
 
-    window.Wordle = {
+    window.FiveLetters = {
         open: open, close: close, onGuessResult: onGuessResult, onGuessRejected: onGuessRejected,
         onStatusUpdate: onStatusUpdate, onConfigured: onConfigured, onReset: onReset, loadState: loadState
     };

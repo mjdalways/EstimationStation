@@ -1,10 +1,10 @@
 namespace EstimationStation.Data;
 
-// Curated list of common 5-letter English words used as the length-5 Wordle answer pool.
+// Curated list of common 5-letter English words used as the length-5 Five Letters answer pool.
 // This is the "common/curated" tier — see Services/WordListService.cs for the full
 // re-enable.txt validity dictionary (guess legality, any length) and the NGSL-derived
-// common-word pools used for other Wordle lengths and crossword fill.
-internal static class WordleWords
+// common-word pools used for other Five Letters lengths and crossword fill.
+internal static class FiveLettersWords
 {
     public static readonly string[] Answers =
     {

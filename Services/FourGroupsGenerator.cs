@@ -3,11 +3,11 @@ using EstimationStation.Models;
 namespace EstimationStation.Services;
 
 /// <summary>
-/// F11/P6 — Connections. Options record + Normalized(), following WordSearchGenerator /
-/// SpellingBeeGenerator exactly, so the game inherits gameNeedsSetup / GameConfigure /
+/// F11/P6 — FourGroups. Options record + Normalized(), following WordSearchGenerator /
+/// LetterHiveGenerator exactly, so the game inherits gameNeedsSetup / GameConfigure /
 /// coop+competitive modes / the leaderboard from the Feature 10 framework for free.
 /// </summary>
-public class ConnectionsOptions
+public class FourGroupsOptions
 {
     public const int MinCategoryCount = 3;
     public const int MaxCategoryCount = 5;
@@ -24,7 +24,7 @@ public class ConnectionsOptions
     /// <summary>0 = categories from distinct families, 1 = normal, 2 = deliberately overlapping.</summary>
     public int Difficulty { get; set; } = 1;
 
-    public ConnectionsOptions Normalized() => new()
+    public FourGroupsOptions Normalized() => new()
     {
         CategoryCount = Math.Clamp(CategoryCount, MinCategoryCount, MaxCategoryCount),
         WordsPerCategory = Math.Clamp(WordsPerCategory, MinWordsPerCategory, MaxWordsPerCategory),
@@ -33,18 +33,18 @@ public class ConnectionsOptions
     };
 }
 
-public class ConnectionsPuzzle
+public class FourGroupsPuzzle
 {
     /// <summary>The shuffled grid — CategoryCount * WordsPerCategory words. Safe to send.</summary>
     public List<string> Words { get; set; } = new();
     /// <summary>Server-only: the solution. Difficulty ascends 0..n-1 in list order.</summary>
-    public List<ConnectionsCategory> Categories { get; set; } = new();
+    public List<FourGroupsCategory> Categories { get; set; } = new();
 }
 
-public class ConnectionsGenerator
+public class FourGroupsGenerator
 {
     // A curated bank, in the same "no dictionary/API dependency" spirit as Data.AcrosticPuzzles
-    // and Data.WordleWords. A generated Connections puzzle is not really possible from a plain
+    // and Data.FiveLettersWords. A generated Four Groups puzzle is not really possible from a plain
     // word list — the whole game is semantic — so the categories are hand-authored. Family is
     // what the difficulty knob works on: same-family categories share a surface reading and
     // make for deliberately confusable grids.
@@ -115,9 +115,9 @@ public class ConnectionsGenerator
     /// Deterministic for a given seed, exactly like every other generator here, so the
     /// room's daily puzzle survives a process restart.
     /// </summary>
-    public ConnectionsPuzzle Generate(int seed, ConnectionsOptions? options = null)
+    public FourGroupsPuzzle Generate(int seed, FourGroupsOptions? options = null)
     {
-        var opt = (options ?? new ConnectionsOptions()).Normalized();
+        var opt = (options ?? new FourGroupsOptions()).Normalized();
         var rng = new Random(seed);
 
         var picked = PickCategories(rng, opt);
@@ -126,13 +126,13 @@ public class ConnectionsGenerator
         // has enough distinct words after earlier picks claimed some of them. PickCategories
         // guarantees that, so this is a straight take.
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var result = new List<ConnectionsCategory>();
+        var result = new List<FourGroupsCategory>();
         for (var i = 0; i < picked.Count; i++)
         {
             var words = Shuffle(rng, picked[i].Words.Where(w => !used.Contains(w)).ToList())
                 .Take(opt.WordsPerCategory).ToList();
             foreach (var w in words) used.Add(w);
-            result.Add(new ConnectionsCategory
+            result.Add(new FourGroupsCategory
             {
                 Name = picked[i].Name,
                 Difficulty = i,          // list order IS the difficulty ladder
@@ -141,13 +141,13 @@ public class ConnectionsGenerator
         }
 
         var grid = Shuffle(rng, result.SelectMany(c => c.Words).ToList());
-        return new ConnectionsPuzzle { Words = grid, Categories = result };
+        return new FourGroupsPuzzle { Words = grid, Categories = result };
     }
 
     // Difficulty 0 wants categories that could not be confused with each other; difficulty 2
     // wants the opposite. "Family" is the lever: same-family categories read alike ("Big cats"
     // next to "Big cats' habitats"), so hard grids prefer them and easy grids forbid them.
-    private static List<Category> PickCategories(Random rng, ConnectionsOptions opt)
+    private static List<Category> PickCategories(Random rng, FourGroupsOptions opt)
     {
         var pool = Shuffle(rng, Bank.ToList());
         var chosen = new List<Category>();

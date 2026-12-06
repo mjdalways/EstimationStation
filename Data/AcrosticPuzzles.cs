@@ -18,7 +18,7 @@ public class AcrosticPuzzle
 
 // Curated, self-contained bank of hand-authored acrostic puzzles (original clues; quotes are
 // public-domain-style proverbs/literary lines, no copyrighted lyrics), used as the shared daily
-// room puzzle, same "no dictionary/API dependency" philosophy as WordleWords.cs /
+// room puzzle, same "no dictionary/API dependency" philosophy as FiveLettersWords.cs /
 // Data.CrosswordPuzzles. Picked by day-seed (see PokerHub.EnsureAcrosticPuzzle), not generated.
 internal static class AcrosticPuzzles
 {

@@ -3,7 +3,7 @@ using EstimationStation.Data;
 namespace EstimationStation.Services;
 
 public sealed class DailyPuzzleService(WordListService words, CrosswordGenerator crossword, WordSearchGenerator wordSearch,
-    SpellingBeeGenerator letterHive, JumbleGenerator jumble, ConnectionsGenerator connections)
+    LetterHiveGenerator letterHive, JumbleGenerator jumble, FourGroupsGenerator fourGroups)
 {
     private readonly object _gate = new();
     private DailyPuzzlePack? _current;
@@ -22,7 +22,7 @@ public sealed class DailyPuzzleService(WordListService words, CrosswordGenerator
             words.Definitions.TryGetValue(hangman, out var hint);
             _current = new DailyPuzzlePack(1, day, guess, hangman, hint,
                 crossword.Generate(random.Next()), wordSearch.Generate(random.Next()), letterHive.Generate(random.Next()),
-                jumble.Generate(random.Next()), connections.Generate(random.Next()), Pick(AcrosticPuzzles.Puzzles, random));
+                jumble.Generate(random.Next()), fourGroups.Generate(random.Next()), Pick(AcrosticPuzzles.Puzzles, random));
             return _current;
         }
     }
@@ -31,5 +31,5 @@ public sealed class DailyPuzzleService(WordListService words, CrosswordGenerator
 }
 
 public sealed record DailyPuzzlePack(int Version, DateOnly Date, string FiveLetters, string Hangman, string? HangmanHint,
-    CrosswordPuzzle Crossword, WordSearchPuzzle WordSearch, SpellingBeePuzzle LetterHive, JumblePuzzle Jumble,
-    ConnectionsPuzzle FourGroups, AcrosticPuzzle Acrostic);
+    CrosswordPuzzle Crossword, WordSearchPuzzle WordSearch, LetterHivePuzzle LetterHive, JumblePuzzle Jumble,
+    FourGroupsPuzzle FourGroups, AcrosticPuzzle Acrostic);

@@ -1,9 +1,9 @@
 // EstimationStation Service Worker
-const CACHE_NAME = 'estimation-station-v10';
+const CACHE_NAME = 'estimation-station-v11';
 const STATIC_ASSETS = [
     '/css/site.css',
     '/js/site.js',
-    '/js/wordle.js',
+    '/js/fiveletters.js',
     '/js/crossword.js',
     '/lib/bootstrap/dist/css/bootstrap.min.css',
     '/lib/bootstrap/dist/js/bootstrap.bundle.min.js',

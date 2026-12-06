@@ -14,7 +14,7 @@ public class CrosswordPuzzle
 
 // Curated, self-contained set of 5x5 crossword puzzles (original grids + original clues,
 // not copied from any real publication) used as the shared daily room puzzle, same
-// "no dictionary/API dependency" philosophy as WordleWords.cs.
+// "no dictionary/API dependency" philosophy as FiveLettersWords.cs.
 internal static class CrosswordPuzzles
 {
     public static readonly CrosswordPuzzle[] Puzzles =
