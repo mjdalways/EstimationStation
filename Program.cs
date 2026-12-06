@@ -1,7 +1,9 @@
 ﻿using Mjdalways.SiteStats;
+using EstimationStation.Controllers;
 using EstimationStation.Hubs;
 using EstimationStation.Services;
 using System.Net;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.SignalR;
 
@@ -84,7 +86,27 @@ if (app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 // Anonymous usage stats and the /admin/stats report (Shared\Mjdalways.SiteStats).
 // After forwarded headers so the real client is seen, before everything else so every request is counted.
 app.UseSiteStats();
+app.UseRouting();
 app.UseRateLimiter();
+app.Use(async (ctx, next) =>
+{
+    const long maxRequestBytes = 1_048_576;
+    if (ctx.GetEndpoint()?.Metadata.GetMetadata<MaxBodySizeAttribute>() == null)
+    {
+        if (ctx.Request.ContentLength > maxRequestBytes)
+        {
+            ctx.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
+            return;
+        }
+
+        var requestSize = ctx.Features.Get<IHttpMaxRequestBodySizeFeature>();
+        if (requestSize is { IsReadOnly: false }
+            && (requestSize.MaxRequestBodySize is null || requestSize.MaxRequestBodySize > maxRequestBytes))
+            requestSize.MaxRequestBodySize = maxRequestBytes;
+    }
+
+    await next(ctx);
+});
 app.Use((ctx, next) =>
 {
     ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
@@ -94,8 +116,6 @@ app.Use((ctx, next) =>
     ctx.Response.Headers["Content-Security-Policy"] = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'";
     return next(ctx);
 });
-app.UseRouting();
-
 app.UseAuthorization();
 
 app.MapStaticAssets();
