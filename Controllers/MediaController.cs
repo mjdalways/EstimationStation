@@ -101,7 +101,7 @@ public class MediaController : ControllerBase
     private bool RoomExists(string roomName, out string normalized)
     {
         normalized = RoomService.NormalizeName(roomName);
-        if (string.IsNullOrEmpty(normalized)) return false;
+        if (!RoomService.IsValidRoomName(normalized)) return false;
         return _roomService.GetRoom(normalized) != null || _roomRepository.GetRoom(normalized) != null;
     }
 }

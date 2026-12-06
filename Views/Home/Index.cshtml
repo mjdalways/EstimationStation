@@ -85,7 +85,16 @@
     // here under the raw typed name is found by room.js, which reads it back under
     // ROOM_CONFIG.roomName — the already-normalized name the server hands the room page.
     function _normalizeRoomName(r) {
-        return (r || '').replace(/[^a-zA-Z0-9\-_]/g, '').toLowerCase();
+        return (r || '').split('').filter(c => /^[\p{L}\p{Nd}_-]$/u.test(c)).join('').toLowerCase();
+    }
+
+    function _validateRoomName(room) {
+        const key = _normalizeRoomName(room);
+        if (!key || /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])$/.test(key)) {
+            alert('Choose a room name with letters or numbers that is not a reserved device name.');
+            return false;
+        }
+        return true;
     }
 
     function createRoom() {
@@ -93,6 +102,7 @@
         const room = document.getElementById('createRoomName').value.trim();
         if (!name) { alert('Please enter your name.'); return; }
         if (!room) { alert('Please enter a room name.'); return; }
+        if (!_validateRoomName(room)) return;
         saveToLocalStorage(name, room);
         window.location.href = `/room/${encodeURIComponent(room)}?name=${encodeURIComponent(name)}`;
     }
@@ -102,6 +112,7 @@
         const room = document.getElementById('joinRoomName').value.trim();
         if (!name) { alert('Please enter your name.'); return; }
         if (!room) { alert('Please enter a room name.'); return; }
+        if (!_validateRoomName(room)) return;
         // F: save PIN to sessionStorage so room.js picks it up on JoinRoom
         const pin = (document.getElementById('joinPinInput')?.value || '').trim();
         if (pin) sessionStorage.setItem('es_roomPin_' + _normalizeRoomName(room), pin);
@@ -150,6 +161,7 @@
     function quickJoin(room) {
         const name = document.getElementById('playerName').value.trim();
         if (!name) { alert('Please enter your name first.'); return; }
+        if (!_validateRoomName(room)) return;
         saveToLocalStorage(name, room);
         window.location.href = `/room/${encodeURIComponent(room)}?name=${encodeURIComponent(name)}`;
     }

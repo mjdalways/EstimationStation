@@ -13,7 +13,7 @@ public class RoomController : Controller
 
         // Canonicalize so the displayed name, invite links and the SignalR room all agree.
         var canonical = RoomService.NormalizeName(roomName);
-        if (string.IsNullOrEmpty(canonical))
+        if (!RoomService.IsValidRoomName(canonical))
             return RedirectToAction("Index", "Home");
         if (canonical != roomName)
             return RedirectToAction("Index", "Room", new { roomName = canonical, name });
@@ -40,7 +40,7 @@ public class RoomController : Controller
     public IActionResult Prevote(string roomName, string name)
     {
         var canonical = RoomService.NormalizeName(roomName);
-        if (string.IsNullOrEmpty(canonical))
+        if (!RoomService.IsValidRoomName(canonical))
             return RedirectToAction("Index", "Home");
         if (canonical != roomName)
             return RedirectToAction("Prevote", "Room", new { roomName = canonical, name });

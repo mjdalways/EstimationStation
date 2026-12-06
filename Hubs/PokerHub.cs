@@ -75,9 +75,9 @@ public class PokerHub : Hub
 
         // Canonicalize once at the boundary so the group, connection map, dictionary key and
         // persisted file all agree (every downstream method reads the name back via
-        // GetRoomForConnection). Reject names that have no usable characters.
+        // GetRoomForConnection). Reject names that cannot be persisted as room files.
         roomName = RoomService.NormalizeName(roomName);
-        if (string.IsNullOrEmpty(roomName))
+        if (!RoomService.IsValidRoomName(roomName))
         {
             await Clients.Caller.SendAsync("Error", "INVALID_ROOM");
             return;

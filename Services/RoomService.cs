@@ -60,12 +60,19 @@ public class RoomService
     public static string NormalizeName(string? roomName) =>
         string.Concat((roomName ?? "").Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_')).ToLowerInvariant();
 
+    public static bool IsValidRoomName(string normalized) =>
+        normalized.Length != 0
+        && normalized is not ("con" or "prn" or "aux" or "nul")
+        && !(normalized.Length == 4 && normalized[3] is >= '0' and <= '9'
+            && (normalized.StartsWith("com", StringComparison.Ordinal) || normalized.StartsWith("lpt", StringComparison.Ordinal)));
+
     /// <summary>True when the (normalized) room already exists in memory or on disk.</summary>
     public bool Exists(string roomName) => _rooms.ContainsKey(roomName) || _repo.GetRoom(roomName) != null;
 
     public Room GetOrCreateRoom(string roomName)
     {
         roomName = NormalizeName(roomName);
+        if (!IsValidRoomName(roomName)) throw new ArgumentException("Invalid room name.", nameof(roomName));
         if (_rooms.TryGetValue(roomName, out var existing)) return existing;
 
         var persisted = _repo.GetRoom(roomName);
