@@ -426,43 +426,22 @@ function saveAvatar3dFromForm() {
     }
 }
 
-function onAvatarFileChange(input) {
-    var errEl = document.getElementById('avatar-upload-error');
-    if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
-    var file = input.files && input.files[0];
+async function onAvatarFileChange(input) {
+    const error = document.getElementById('avatar-upload-error');
+    if (error) { error.style.display = 'none'; error.textContent = ''; }
+    const file = input.files?.[0];
     if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function(e) {
-        var img = new Image();
-        img.onload = function() {
-            var canvas = document.getElementById('avatar-upload-canvas');
-            if (!canvas) return;
-            var ctx = canvas.getContext('2d');
-            var size = Math.min(img.width, img.height);
-            var sx = (img.width  - size) / 2;
-            var sy = (img.height - size) / 2;
-            ctx.drawImage(img, sx, sy, size, size, 0, 0, 128, 128);
-            var quality = 0.82;
-            var dataUri;
-            do {
-                dataUri = canvas.toDataURL('image/jpeg', quality);
-                quality -= 0.1;
-            } while (dataUri.length > 65536 && quality > 0.2);
-            if (dataUri.length > 65536) {
-                if (errEl) { errEl.textContent = 'Image too large after compression. Try a different photo.'; errEl.style.display = ''; }
-                return;
-            }
-            var s = getAvatarSettings();
-            s.uploadDataUri = dataUri;
-            saveAvatarSettings(s);
-            updateAvatarPreview();
-        };
-        img.onerror = function() {
-            if (errEl) { errEl.textContent = 'Could not read image file.'; errEl.style.display = ''; }
-        };
-        img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+    input.value = '';
+    try {
+        const cropped = await cropImage(file, { width: 128, height: 128, title: 'Crop avatar', maxLength: 65_536 });
+        if (!cropped) return;
+        const settings = getAvatarSettings();
+        settings.uploadDataUri = cropped;
+        saveAvatarSettings(settings);
+        updateAvatarPreview();
+    } catch (exception) {
+        if (error) { error.textContent = exception.message || 'Could not read image.'; error.style.display = ''; }
+    }
 }
 
 var _RAND_ADJ  = ['swift','brave','fuzzy','cosmic','sneaky','jolly','grumpy','epic','silent','mighty'];

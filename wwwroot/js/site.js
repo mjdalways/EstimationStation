@@ -1820,18 +1820,19 @@ function applyCbGradient() {
 }
 
 // Y3: Custom image upload handler (200 KB cap)
-function handleCardBackImage(inp) {
-    var file = inp && inp.files && inp.files[0];
+async function handleCardBackImage(input) {
+    const file = input?.files?.[0];
     if (!file) return;
-    if (file.size > 200 * 1024) { alert('Image must be under 200 KB.'); inp.value = ''; return; }
-    var reader = new FileReader();
-    reader.onload = function(ev) {
-        var data = ev.target.result;
-        localStorage.setItem('es_cardBackCustomImage', data);
-        document.documentElement.style.setProperty('--cb-custom-img', 'url("' + data + '")');
+    input.value = '';
+    try {
+        const image = await cropImage(file, { width: 200, height: 280, title: 'Crop card back', maxLength: 200 * 1024 });
+        if (!image) return;
+        localStorage.setItem('es_cardBackCustomImage', image);
+        document.documentElement.style.setProperty('--cb-custom-img', 'url("' + image + '")');
         setCardBackDesign('customimage');
-    };
-    reader.readAsDataURL(file);
+    } catch (error) {
+        alert(error.message || 'Could not read image.');
+    }
 }
 
 // Y3: Clear custom image and revert to default

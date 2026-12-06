@@ -3228,6 +3228,16 @@ mark.search-highlight { background: #fff176; color: inherit; border-radius: 2px;
    Mobile Layout  (≤ 600px)
    ============================================================ */
 .stories-sheet-handle { display: none; }
+.image-crop-dialog {
+  max-width: min(92vw, 420px);
+  padding: 1rem;
+  border: 1px solid var(--panel-border);
+  border-radius: .65rem;
+  background: var(--bg-secondary, #fff);
+  color: var(--text-primary, #222);
+}
+.image-crop-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.image-crop-dialog canvas { display: block; max-width: 100%; max-height: 51vh; width: auto; height: auto; margin: auto; cursor: grab; touch-action: none; }
 @media (max-width: 600px) {
     #cardContainer { display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
     #cardContainer .poker-card { width: 100%; min-width: 0; min-height:52px !important; font-size:1rem !important; padding:0 !important;
