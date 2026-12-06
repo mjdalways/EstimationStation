@@ -1,4 +1,5 @@
 @model EstimationStation.Models.RoomViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration SiteConfig
 @{
     ViewData["Title"] = Model.RoomName;
 }
@@ -291,6 +292,13 @@
                         data-action-click="open-2">📋 Recap</button>
                 <button type="button" class="rs-setup-btn" title="Invite an absentee to pre-cast their estimates"
                         data-action-click="copy-prevote-link">📮 Pre-vote link</button>
+                @if (Uri.TryCreate(SiteConfig["CompanionSites:ReflectionStation"], UriKind.Absolute, out var reflectionUrl)
+                    && reflectionUrl.Scheme == Uri.UriSchemeHttps && reflectionUrl.UserInfo.Length == 0)
+                {
+                    <a class="rs-setup-btn" id="reflectionBoardLink" data-home="@reflectionUrl.AbsoluteUri"
+                       href="@reflectionUrl.AbsoluteUri" target="_blank" rel="noopener">Reflection Station</a>
+                    <button type="button" class="rs-setup-btn" id="reflectionBoardSettings" data-host-only style="display:none;">Link retro board</button>
+                }
             </div>
         </div>
 

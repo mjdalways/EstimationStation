@@ -679,6 +679,7 @@ async function initSignalR() {
 // ============================================================
 function registerHandlers() {
     connection.on('PlanningOnlyUpdated', _applyPlanningOnly);
+    connection.on('ReflectionBoardUpdated', _applyReflectionBoard);
     connection.on('RoomState', (state) => {
         _openRoomMediaSession();
         // P3 (Feature9): rooms are in-memory server-side — a restart during an outage
@@ -705,6 +706,7 @@ function registerHandlers() {
         // AD1 — host fields
         roomState.isHost = state.isHost === true;
         _applyPlanningOnly(state.planningOnly === true);
+        _applyReflectionBoard(state.reflectionBoardCode);
         roomState.hostConnectionId = state.hostConnectionId || null;
         roomState.settingsLockMode = state.settingsLockMode || 'none';
         roomState.leaveRequestTimeoutSeconds = state.leaveRequestTimeoutSeconds || 60;
@@ -4146,6 +4148,34 @@ function _applyPlanningOnly(enabled) {
     if (changed) window.RoomScene?.ensureStarted();
     _roomMirrorSync();
 }
+
+function _applyReflectionBoard(code) {
+    roomState.reflectionBoardCode = code || null;
+    const link = document.getElementById('reflectionBoardLink');
+    if (!link) return;
+    const home = link.dataset.home.replace(/\/?$/, '/');
+    link.href = code ? new URL('b/' + encodeURIComponent(code), home).href : home;
+    link.textContent = code ? 'Open linked retro board' : 'Reflection Station';
+}
+
+document.getElementById('reflectionBoardSettings')?.addEventListener('click', () => {
+    if (!roomState.isHost) return;
+    const dialog = _f11Modal('Link Reflection Station board',
+        '<label class="form-label">Public board code<input class="form-control" maxlength="8" placeholder="Eight characters"></label>' +
+        '<div class="form-text">Leave the field empty to clear the link.</div><p class="small mt-2 mb-0" data-status></p>', [{
+            label: 'Save', cls: 'btn-primary', onClick(host) {
+                const button = host.querySelector('[data-f11-btn]');
+                button.disabled = true;
+                const status = host.querySelector('[data-status]');
+                connection.invoke('SetReflectionBoard', host.querySelector('input').value)
+                    .then(() => { status.textContent = 'Room link updated.'; })
+                    .catch(error => { status.textContent = error.message || 'Could not update the link.'; })
+                    .finally(() => { button.disabled = false; });
+                return false;
+            }
+        }]);
+    dialog.querySelector('input').value = roomState.reflectionBoardCode || '';
+});
 
 document.getElementById('planningOnlyCheck')?.addEventListener('change', async event => {
     const enabled = event.target.checked;

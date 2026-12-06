@@ -996,6 +996,23 @@ public class PokerHub : Hub
         if (room.HostConnectionId != Context.ConnectionId) throw new HubException("Only the room host can manage room setup.");
     }
 
+    public async Task SetReflectionBoard(string? code)
+    {
+        var room = GetSetupRoom();
+        code = string.IsNullOrWhiteSpace(code) ? null : code.Trim().ToUpperInvariant();
+        if (code != null && !System.Text.RegularExpressions.Regex.IsMatch(code, "^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$"))
+            throw new HubException("Enter the eight-character Reflection Station board code.");
+
+        lock (room)
+        {
+            EnsureSetupHost(room);
+            room.ReflectionBoardCode = code;
+            _roomService.SaveRoom(room);
+        }
+
+        await Clients.Group(room.Name).SendAsync("ReflectionBoardUpdated", code);
+    }
+
     public async Task AddStory(string title)
     {
         var roomName = _roomService.GetRoomForConnection(Context.ConnectionId);
@@ -5883,6 +5900,7 @@ public class PokerHub : Hub
                 // P8 — the team pet. Rendered page-wide by wwwroot/js/pet.js; owned by the room.
                 petEnabled = room.PetEnabled,
                 planningOnly = room.PlanningOnly,
+                reflectionBoardCode = room.ReflectionBoardCode,
                 pet = PetPayload(room),
                 petSpecies = PetSpecies,
                 // Per-game setup state and the day's locked-in tunables, one entry per game in

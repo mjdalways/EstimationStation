@@ -302,6 +302,7 @@ public class Room
     // localStorage hide, for the one person who does.)
     public bool PetEnabled { get; set; } = true;
     public bool PlanningOnly { get; set; }
+    public string? ReflectionBoardCode { get; set; }
 }
 
 public class WordSearchFoundEntry
