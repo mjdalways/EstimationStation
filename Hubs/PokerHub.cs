@@ -20,6 +20,7 @@ public class PokerHub : Hub
     private readonly ConnectionsGenerator _connectionsGen;
     private readonly RoomCreationGuard _roomGuard;
     private readonly GitHubIssueService _gitHubIssues;
+    private readonly ResultsWebhookService _resultsWebhook;
 
     // AD3 — Pending setting-change requests for "ask" lock mode
     private static readonly ConcurrentDictionary<string, PendingSettingRequest> _pendingRequests = new();
@@ -43,10 +44,12 @@ public class PokerHub : Hub
 
     public PokerHub(RoomService roomService, JiraService jiraService, LeaveRequestStore leaveStore, WordListService wordList, CrosswordGenerator crosswordGen,
         WordSearchGenerator wordSearchGen, SpellingBeeGenerator spellingBeeGen, JumbleGenerator jumbleGen,
-        ConnectionsGenerator connectionsGen, RoomCreationGuard roomGuard, GitHubIssueService gitHubIssues)
+        ConnectionsGenerator connectionsGen, RoomCreationGuard roomGuard, GitHubIssueService gitHubIssues,
+        ResultsWebhookService resultsWebhook)
     {
         _roomGuard = roomGuard;
         _gitHubIssues = gitHubIssues;
+        _resultsWebhook = resultsWebhook;
         _connectionsGen = connectionsGen;
         _roomService = roomService;
         _jiraService = jiraService;
@@ -1016,6 +1019,32 @@ public class PokerHub : Hub
         }
 
         await Clients.Group(room.Name).SendAsync("ReflectionBoardUpdated", code);
+    }
+
+    public async Task<int> PostRoomResults(string provider, string webhook)
+    {
+        var room = GetSetupRoom();
+        List<string> results;
+        lock (room)
+        {
+            EnsureSetupHost(room);
+            results = room.Stories.Where(story => story.IsCompleted && !string.IsNullOrWhiteSpace(story.FinalEstimate))
+                .Take(16).Select(story => $"{story.Title.Replace('\n', ' ').Replace('\r', ' ')} — {story.FinalEstimate}").ToList();
+        }
+
+        if (results.Count == 0) throw new HubException("Complete at least one story before posting estimates.");
+        if (RateLimited("postResults", TimeSpan.FromSeconds(8))) throw new HubException("Wait a few seconds before posting again.");
+        var text = string.Join('\n', results.Take(15));
+        if (results.Count > 15) text += "\nOpen the room for additional estimates.";
+        try
+        {
+            var status = await _resultsWebhook.PostAsync(provider, webhook.Trim(), room.Name, text, Context.ConnectionAborted);
+            if (status is < 200 or >= 300) throw new HubException($"The webhook returned HTTP {status}.");
+            return Math.Min(results.Count, 15);
+        }
+        catch (ArgumentException error) { throw new HubException(error.Message); }
+        catch (Exception error) when (error is HttpRequestException or TaskCanceledException)
+        { throw new HubException("Could not reach the selected webhook."); }
     }
 
     public async Task AddStory(string title)

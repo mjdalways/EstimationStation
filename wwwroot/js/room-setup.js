@@ -30,6 +30,24 @@
     });
 
     const presetKey = 'es_roomPresets';
+    document.getElementById('postRoomResults')?.addEventListener('click', () => {
+        if (!roomState.isHost) return;
+        const body = '<p>Post up to 15 completed story estimates to a Slack channel or Teams Workflow.</p>' +
+            '<label class="form-label d-block">Destination <select class="form-select"><option value="slack">Slack</option><option value="teams">Microsoft Teams</option></select></label>' +
+            '<label class="form-label d-block">Webhook URL <input class="form-control" type="password" inputmode="url" autocomplete="off" maxlength="2000"></label>' +
+            '<p data-setup-status class="small mt-2 mb-0"></p>';
+        _f11Modal('Post estimates', body, [{ label: 'Post', cls: 'btn-primary', onClick(host) {
+            run(host, async () => {
+                const field = host.querySelector('input');
+                const webhook = field.value.trim();
+                if (!webhook) throw new Error('Enter the webhook URL.');
+                field.value = '';
+                const count = await connection.invoke('PostRoomResults', host.querySelector('select').value, webhook);
+                return `Posted ${count} completed ${count === 1 ? 'estimate' : 'estimates'}.`;
+            });
+            return false;
+        } }]);
+    });
     document.getElementById('roomPresetsButton')?.addEventListener('click', () => {
         if (!roomState.isHost) return;
         const body = '<p>Save the deck, timer mode and shared voting settings in this browser.</p>' +

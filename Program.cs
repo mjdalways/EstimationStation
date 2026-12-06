@@ -53,6 +53,7 @@ builder.Services.AddHttpClient("github-issues", client =>
     client.MaxResponseContentBufferSize = 8 * 1024 * 1024;
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddTransient<GitHubIssueService>();
+builder.Services.AddSingleton<ResultsWebhookService>();
 builder.Services.AddTransient<JiraService>();
 builder.Services.AddSingleton<WordListService>();
 builder.Services.AddSingleton<CrosswordGenerator>();
