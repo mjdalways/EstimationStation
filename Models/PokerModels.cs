@@ -457,3 +457,5 @@ public class RoomViewModel
     public string RoomName { get; set; } = string.Empty;
     public string PlayerName { get; set; } = string.Empty;
 }
+
+public sealed record RoomJoinCard(string RoomName, string JoinUrl, string QrPngBase64);

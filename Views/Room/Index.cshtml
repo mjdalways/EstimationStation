@@ -12,6 +12,7 @@
         <span class="voice-bars" aria-hidden="true"><span></span><span></span><span></span></span>
     </span>
     <button class="btn btn-sm btn-outline-info" data-action-click="copy-invite-link" title="Copy room invite link">🔗 Invite</button>
+    <a class="btn btn-sm btn-outline-info" asp-route="room-join-card" asp-route-roomName="@Model.RoomName" target="_blank" rel="noopener">Print QR card</a>
     <button class="btn btn-sm btn-outline-light" data-action-click="prompt-rename" title="Change display name">✏️</button>
     <button class="btn btn-sm btn-outline-warning" data-action-click="leave-room">🚪 Leave</button>
 </div>

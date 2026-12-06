@@ -1,11 +1,26 @@
 using Microsoft.AspNetCore.Mvc;
 using EstimationStation.Models;
 using EstimationStation.Services;
+using QRCoder;
 
 namespace EstimationStation.Controllers;
 
 public class RoomController : Controller
 {
+    [HttpGet("room/{roomName}/qr", Name = "room-join-card")]
+    public IActionResult JoinCard(string roomName, [FromServices] RoomService rooms)
+    {
+        var canonical = RoomService.NormalizeName(roomName);
+        if (!RoomService.IsValidRoomName(canonical) || !rooms.Exists(canonical)) return NotFound();
+        var joinUrl = Url.Action("Index", "Home", new { room = canonical }, Request.Scheme);
+        if (joinUrl == null) return NotFound();
+
+        using var generator = new QRCodeGenerator();
+        using var data = generator.CreateQrCode(joinUrl, QRCodeGenerator.ECCLevel.M);
+        var image = Convert.ToBase64String(new PngByteQRCode(data).GetGraphic(8));
+        return View(new RoomJoinCard(canonical, joinUrl, image));
+    }
+
     public IActionResult Index(string roomName, string name)
     {
         if (string.IsNullOrWhiteSpace(roomName))

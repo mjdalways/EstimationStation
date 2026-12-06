@@ -1,0 +1,25 @@
+@model EstimationStation.Models.RoomJoinCard
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Join @Model.RoomName · Estimation Station</title>
+    <link rel="stylesheet" href="~/css/room-join-card.css" asp-append-version="true">
+</head>
+<body>
+    <main>
+        <p>Estimation Station</p>
+        <h1>Join @Model.RoomName</h1>
+        <img src="data:image/png;base64,@Model.QrPngBase64" alt="QR code for the room invite">
+        <p>Scan to open the lobby. Enter your name and the room PIN if the host set one.</p>
+        <a href="@Model.JoinUrl">@Model.JoinUrl</a>
+    </main>
+    <button type="button" id="print-join-card">Print card</button>
+    <script src="~/js/room-join-card.js" asp-append-version="true"></script>
+</body>
+</html>

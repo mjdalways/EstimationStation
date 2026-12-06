@@ -1,0 +1,11 @@
+body { margin: 2rem 1rem; text-align: center; font: 1.1rem/1.5 system-ui, sans-serif; color: #111; background: #fff; }
+main { margin: auto; width: min(100%, 34rem); padding: 1.4rem; box-sizing: border-box; border: 1px solid #222; break-inside: avoid; }
+h1 { overflow-wrap: anywhere; margin: .25rem 0; }
+img { display: block; width: min(75vw, 18rem); max-width: 100%; margin: 1rem auto; image-rendering: pixelated; }
+a { overflow-wrap: anywhere; color: #153481; }
+button { font: inherit; margin-top: 1rem; padding: .4rem .8rem; }
+@media print {
+    body { margin: 0; }
+    button { display: none; }
+    a { color: #111; }
+}
