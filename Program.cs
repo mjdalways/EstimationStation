@@ -1,6 +1,7 @@
 ﻿using Mjdalways.SiteStats;
 using EstimationStation.Hubs;
 using EstimationStation.Services;
+using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.SignalR;
 
@@ -65,8 +66,10 @@ var forwardedOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
 };
-forwardedOptions.KnownIPNetworks.Clear();
-forwardedOptions.KnownProxies.Clear();
+foreach (var address in app.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
+    forwardedOptions.KnownProxies.Add(IPAddress.Parse(address));
+foreach (var network in app.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [])
+    forwardedOptions.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
 app.UseForwardedHeaders(forwardedOptions);
 // The IONOS proxy does not always send X-Forwarded-Proto (seen on phones); every production request is HTTPS.
 if (!app.Environment.IsDevelopment())
@@ -76,13 +79,8 @@ if (!app.Environment.IsDevelopment())
 // at the proxy layer and requests arrive at the app as plain HTTP.  Calling UseHttpsRedirection()
 // unconditionally causes an infinite redirect loop because the browser keeps sending HTTPS
 // requests that the proxy strips back to HTTP before forwarding.
-// We only redirect to HTTPS when the request is NOT coming through a proxy (i.e. no
-// X-Forwarded-For / X-Forwarded-Proto headers), which covers direct local development.
 // In production the hosting provider's IIS/proxy handles the HTTPS upgrade.
-app.UseWhen(
-    ctx => !ctx.Request.Headers.ContainsKey("X-Forwarded-For") &&
-           !ctx.Request.Headers.ContainsKey("X-Forwarded-Proto"),
-    branch => branch.UseHttpsRedirection());
+if (app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 // Anonymous usage stats and the /admin/stats report (Shared\Mjdalways.SiteStats).
 // After forwarded headers so the real client is seen, before everything else so every request is counted.
 app.UseSiteStats();
