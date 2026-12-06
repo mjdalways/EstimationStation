@@ -402,6 +402,9 @@
         },
         'remove-season': function () { _seaRemoveUserEvent(this.dataset.season); },
         'add-season': function () { _seaAddEvent(); },
+        'upload-season-background': function () { _seaSetThemeBackground(this.dataset.season, this); },
+        'clear-season-background': function () { _seaSetThemeBackground(this.dataset.season); },
+        'preview-season-theme': function () { _seaShowTheme(this.dataset.season, true); },
     }));
 
     function dispatch(event, target) {

@@ -176,6 +176,7 @@ function _seaFire() {
     if (!s.seasonalTheme) return;
     var season = _seaGetSeason();
     if (!season) return;
+    if (season !== 'starwarsday' || _seaGetEventConfig().events?.[season]?.builtin === false) _seaShowTheme(season);
     // AM2: use effective animation list (respects user-level disabled flag)
     var list = _seaGetEffectiveAnims(season).filter(function(fn) {
         return _seaGetAnimCfg(fn.name, season).enabled !== false;
@@ -213,7 +214,7 @@ function _seaUpdateStatusBar() {
     var bar = document.getElementById('sea-status-bar');
     if (!bar) return;
     var season = _seaGetSeason();
-    var label = season ? (SEA_ANIM_META[Object.keys(SEA_ANIMS[season] || {})[0]] || {}).name || season : null;
+    var label = season ? _seaGetEventConfig().events?.[season]?.name || season : null;
     if (!label && season) {
         var anims = SEA_ANIMS[season] || [];
         if (anims.length) { var meta = SEA_ANIM_META[anims[0].name]; label = meta ? meta.name.split(' ')[0] : season; }
@@ -1804,6 +1805,7 @@ function _seaStarWarsCrawl() {
     var crawlColor = cfg.crawlColor || '#ffe81f';
     var wrap = _seaDiv('', 'inset:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;overflow:hidden;perspective:300px;');
     wrap.style.zIndex = '9000';
+    _seaApplyThemeBackground(wrap, 'starwarsday');
     var inner = document.createElement('div');
     inner.className = 'sw-crawl-inner';
     var textDiv = document.createElement('div');
@@ -2126,10 +2128,16 @@ function openSeasonConfig(seasonKey, label) {
     _seaConfigSeasonKey = seasonKey;
     var animKeys = _seaGetEffectiveAnims(seasonKey).map(function(fn) { return fn.name; }); // AM2
     var mults = _seaGetSeasonMults(seasonKey);
+    var theme = _seaGetEventConfig().events?.[seasonKey] || {};
+    var key = _escHtml(seasonKey);
 
     var html = '<div class="mb-3 d-flex gap-3 flex-wrap align-items-center">'
         + '<label class="d-flex align-items-center gap-2 small">⚡ Speed <input type="range" id="seaCfgSpeed" min="0.3" max="2.5" step="0.1" value="' + mults.speed + '" style="width:90px"> <span id="seaCfgSpeedVal">' + mults.speed + 'x</span></label>'
         + '<label class="d-flex align-items-center gap-2 small">✨ Intensity <input type="range" id="seaCfgIntensity" min="0.2" max="2.5" step="0.1" value="' + mults.intensity + '" style="width:90px"> <span id="seaCfgIntensityVal">' + mults.intensity + 'x</span></label>'
+        + '</div><div class="mb-3">'
+        + '<label class="form-label d-block">Background image<input type="file" accept="image/*" class="form-control form-control-sm" data-action-change="upload-season-background" data-season="' + key + '"></label>'
+        + '<button type="button" class="btn btn-sm btn-outline-secondary me-1" data-action-click="preview-season-theme" data-season="' + key + '">Preview theme</button>'
+        + '<button type="button" class="btn btn-sm btn-outline-danger" data-action-click="clear-season-background" data-season="' + key + '"' + (theme.background ? '' : ' disabled') + '>Clear image</button>'
         + '</div><hr class="my-2">';
 
     animKeys.forEach(function(fnName) {
@@ -2583,7 +2591,7 @@ function _seaRenderUserEvents() {
 
     // Disabled built-in events (show re-enable button)
     var disabledBuiltins = Object.keys(events).filter(function(k) {
-        return events[k].disabled && SEA_ANIMS[k];
+        return events[k].disabled && events[k].builtin !== false && SEA_ANIMS[k];
     });
     if (disabledBuiltins.length) {
         html += '<p class="small fw-semibold text-muted mb-1">🚫 Disabled events</p>';
@@ -2597,7 +2605,7 @@ function _seaRenderUserEvents() {
 
     // User-added events
     var userKeys = Object.keys(events).filter(function(k) {
-        return !SEA_ANIMS[k] && !events[k].disabled;
+        return /^custom_\d+$/.test(k) && events[k].builtin === false;
     });
     if (userKeys.length) {
         html += '<p class="small fw-semibold text-muted mb-1 mt-2">✨ Custom events</p>';
@@ -2609,11 +2617,15 @@ function _seaRenderUserEvents() {
             var d2 = ev.dateRange ? ev.dateRange[3] : 1;
             html += '<div class="sea-row">'
                 + '<input class="form-control form-control-sm d-inline-block" id="sevt_name_' + k + '" value="' + _escHtml(ev.name || k) + '" style="width:120px;font-size:0.75rem;" placeholder="Event name">'
+                + '<input class="form-control form-control-sm" style="width:60px" title="Theme emoji" maxlength="12" id="sevt_emoji_' + k + '" value="' + _escHtml(ev.emoji || '✨') + '">'
+                + '<input type="color" class="form-control form-control-color form-control-sm" title="Background tint" id="sevt_bg_' + k + '" value="' + _seaThemeColor(ev.color, '#29365d') + '">'
+                + '<input type="color" class="form-control form-control-color form-control-sm" title="Text color" id="sevt_fg_' + k + '" value="' + _seaThemeColor(ev.textColor, '#ffffff') + '">'
+                + '<label class="small"><input type="checkbox" id="sevt_enabled_' + k + '"' + (ev.disabled ? '' : ' checked') + '> Enabled</label>'
                 + '<span class="small text-muted mx-1">|</span>'
-                + '<label class="small text-muted d-inline-flex align-items-center gap-1">M1<input type="number" id="sevt_m1_' + k + '" value="' + m1 + '" min="1" max="12" style="width:42px;" class="form-control form-control-sm d-inline-block"></label>'
-                + '<label class="small text-muted d-inline-flex align-items-center gap-1">D1<input type="number" id="sevt_d1_' + k + '" value="' + d1 + '" min="1" max="31" style="width:42px;" class="form-control form-control-sm d-inline-block"></label>'
-                + '<label class="small text-muted d-inline-flex align-items-center gap-1">M2<input type="number" id="sevt_m2_' + k + '" value="' + m2 + '" min="1" max="12" style="width:42px;" class="form-control form-control-sm d-inline-block"></label>'
-                + '<label class="small text-muted d-inline-flex align-items-center gap-1">D2<input type="number" id="sevt_d2_' + k + '" value="' + d2 + '" min="1" max="31" style="width:42px;" class="form-control form-control-sm d-inline-block"></label>'
+                + '<label class="small text-muted d-inline-flex align-items-center gap-1">M1<input type="number" id="sevt_m1_' + k + '" value="' + _escHtml(m1) + '" min="1" max="12" style="width:42px;" class="form-control form-control-sm d-inline-block"></label>'
+                + '<label class="small text-muted d-inline-flex align-items-center gap-1">D1<input type="number" id="sevt_d1_' + k + '" value="' + _escHtml(d1) + '" min="1" max="31" style="width:42px;" class="form-control form-control-sm d-inline-block"></label>'
+                + '<label class="small text-muted d-inline-flex align-items-center gap-1">M2<input type="number" id="sevt_m2_' + k + '" value="' + _escHtml(m2) + '" min="1" max="12" style="width:42px;" class="form-control form-control-sm d-inline-block"></label>'
+                + '<label class="small text-muted d-inline-flex align-items-center gap-1">D2<input type="number" id="sevt_d2_' + k + '" value="' + _escHtml(d2) + '" min="1" max="31" style="width:42px;" class="form-control form-control-sm d-inline-block"></label>'
                 + '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 ms-1" style="font-size:0.65rem;" data-action-click="save-season" data-season="' + _escHtml(k) + '">💾</button>'
                 + '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 ms-1" style="font-size:0.65rem;" data-action-click="configure-season" data-season="' + _escHtml(k) + '">⚙️</button>'
                 + '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 ms-1" style="font-size:0.65rem;" data-action-click="remove-season" data-season="' + _escHtml(k) + '">✕</button>'
@@ -2633,23 +2645,28 @@ function _seaAddEvent() {
     var key = 'custom_' + Date.now();
     evtCfg.events[key] = { name: 'My Event', builtin: false, dateRange: [1,1,1,7] };
     _seaSaveEventConfig(evtCfg);
-    // Register in SEA_ANIMS and the event table immediately
-    if (!SEA_ANIMS[key]) SEA_ANIMS[key] = [];
-    SEA_EVENT_TABLE.push([key, 1, 1, 1, 7, 10, 'cel-seasonal-' + key]);
+    _seaApplyUserEventsTables();
     _seaRenderUserEvents();
 }
 // AM4: save user event date range and name
 function _seaSaveUserEvent(key) {
     var evtCfg = _seaGetEventConfig();
-    evtCfg.events = evtCfg.events || {};
-    evtCfg.events[key] = evtCfg.events[key] || {};
-    var n = document.getElementById('sevt_name_' + key); if (n) evtCfg.events[key].name = n.value.trim() || key;
+    var event = evtCfg.events?.[key];
+    if (event?.builtin !== false) return;
     var m1 = document.getElementById('sevt_m1_' + key); var d1 = document.getElementById('sevt_d1_' + key);
     var m2 = document.getElementById('sevt_m2_' + key); var d2 = document.getElementById('sevt_d2_' + key);
-    if (m1 && d1 && m2 && d2) evtCfg.events[key].dateRange = [+m1.value,+d1.value,+m2.value,+d2.value];
+    const dates = [+m1.value, +d1.value, +m2.value, +d2.value];
+    if (!_seaValidRange(dates)) { alert('Enter a valid start and end date.'); return; }
+    event.dateRange = dates;
+    event.name = document.getElementById('sevt_name_' + key).value.trim().slice(0, 60) || 'My Event';
+    event.emoji = document.getElementById('sevt_emoji_' + key).value.trim().slice(0, 12);
+    event.color = document.getElementById('sevt_bg_' + key).value;
+    event.textColor = document.getElementById('sevt_fg_' + key).value;
+    event.disabled = !document.getElementById('sevt_enabled_' + key).checked;
     _seaSaveEventConfig(evtCfg);
     _seaApplyUserEventsTables();
     _seaRenderUserEvents();
+    _seaUpdateStatusBar();
 }
 // AM4: remove a user event
 function _seaRemoveUserEvent(key) {
@@ -2679,16 +2696,75 @@ function _seaReEnableEvent(key) {
 function _seaApplyUserEventsTables() {
     var evtCfg = _seaGetEventConfig();
     var events = evtCfg.events || {};
-    Object.keys(events).forEach(function(key) {
-        var ev = events[key];
-        if (SEA_ANIMS[key] || ev.builtin) return; // built-in, skip
-        if (ev.disabled) return;
-        if (!SEA_ANIMS[key]) SEA_ANIMS[key] = [];
-        var dr = ev.dateRange || [1,1,1,7];
-        // Add to SEA_EVENT_TABLE if not already there
-        var exists = SEA_EVENT_TABLE.some(function(r){ return r[0] === key; });
-        if (!exists) SEA_EVENT_TABLE.push([key, dr[0], dr[1], dr[2], dr[3], 10, 'cel-seasonal-' + key]);
-    });
+    for (let i = SEA_EVENT_TABLE.length - 1; i >= 0; i--) {
+        if (/^custom_\d+$/.test(SEA_EVENT_TABLE[i][0])) SEA_EVENT_TABLE.splice(i, 1);
+    }
+    for (const [key, event] of Object.entries(events)) {
+        if (!/^custom_\d+$/.test(key) || event?.builtin !== false || event.disabled || !_seaValidRange(event.dateRange)) continue;
+        SEA_ANIMS[key] ??= [];
+        SEA_EVENT_TABLE.push([key, ...event.dateRange, 0, 'cel-seasonal-' + key]);
+    }
+}
+
+function _seaValidRange(range) {
+    if (!Array.isArray(range) || range.length !== 4 || !range.every(Number.isInteger)) return false;
+    const [m1, d1, m2, d2] = range;
+    return [[m1, d1], [m2, d2]].every(([month, day]) => month > 0 && month <= 12
+        && day > 0 && day <= new Date(2024, month, 0).getDate());
+}
+
+function _seaThemeColor(value, fallback) {
+    return /^#[a-f\d]{6}$/i.test(value) ? value : fallback;
+}
+
+function _seaApplyThemeBackground(element, key) {
+    const theme = _seaGetEventConfig().events?.[key];
+    if (!theme || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/i.test(theme.background)) return;
+    element.style.backgroundImage = `linear-gradient(#0004, #0008), url("${theme.background}")`;
+    element.style.backgroundSize = 'cover';
+    element.style.backgroundPosition = 'center';
+}
+
+function _seaShowTheme(key, preview = false) {
+    const theme = _seaGetEventConfig().events?.[key];
+    if (!theme?.background && theme?.builtin !== false) {
+        if (preview) testSpecificSeason(key);
+        return;
+    }
+    const frame = _seaDiv('', 'inset:0;display:grid;place-items:center;pointer-events:none;z-index:9000');
+    _seaApplyThemeBackground(frame, key);
+    const label = document.createElement('div');
+    label.className = 'rounded px-4 py-3 fs-2';
+    label.style.backgroundColor = _seaThemeColor(theme.color, '#29365d');
+    label.style.color = _seaThemeColor(theme.textColor, '#ffffff');
+    label.textContent = `${theme.emoji || '✨'} ${theme.name || ''}`.trim();
+    frame.append(label);
+    document.body.append(frame);
+    _seaRemove(frame, 3800);
+}
+
+async function _seaSetThemeBackground(key, input) {
+    try {
+        let image;
+        if (input) {
+            const file = input.files?.[0];
+            input.value = '';
+            if (!file) return;
+            image = await cropImage(file, { width: 640, height: 360, title: 'Crop season background' });
+            if (!image) return;
+        }
+        const cfg = _seaGetEventConfig();
+        cfg.events ??= {};
+        if (!Object.hasOwn(cfg.events, key) && !SEA_EVENT_TABLE.some(row => row[0] === key && !/^custom_/.test(key))) return;
+        const theme = cfg.events[key] ??= { builtin: true };
+        if (image) theme.background = image;
+        else delete theme.background;
+        _seaSaveEventConfig(cfg);
+        if (_seaConfigSeasonKey === key) {
+            const clearButton = document.querySelector('#seaConfigModalBody [data-action-click="clear-season-background"]');
+            if (clearButton) clearButton.disabled = !image;
+        }
+    } catch (error) { alert(error.message || 'Could not save the season image.'); }
 }
 // AM4: on page load, apply persisted user events
 (function(){ _seaApplyUserEventsTables(); })();
