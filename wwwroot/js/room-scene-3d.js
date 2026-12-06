@@ -3283,11 +3283,11 @@ window.THREE = THREE;
     var RS_CATALOG = {
         chairs: {
             office: { model: '/models/chairs/office.glb', scale: 1.0, rotY: 0 },
-            gaming:  { model: null },
-            beanbag: { model: null },
+            gaming:  { model: '/models/chairs/gaming.gltf', keepSeatOrigin: true },
+            beanbag: { model: '/models/chairs/beanbag.gltf', keepSeatOrigin: true },
             // KayKit Furniture Bits (CC0) — .gltf with sibling .bin + texture in the same folder.
             stool:   { model: '/models/chairs/stool/chair_stool.gltf', scale: 1.0, rotY: 0 },
-            throne:  { model: null }
+            throne:  { model: '/models/chairs/throne.gltf', keepSeatOrigin: true }
         }
     };
 
@@ -3321,7 +3321,8 @@ window.THREE = THREE;
             var center = box.getCenter(new THREE.Vector3());
             var scale = entry.scale || 1;
             model.scale.setScalar(scale);
-            model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+            model.position.set(entry.keepSeatOrigin ? 0 : -center.x * scale, -box.min.y * scale,
+                entry.keepSeatOrigin ? 0 : -center.z * scale);
             if (entry.rotY) model.rotation.y = entry.rotY;
             group.children.slice().forEach(function (child) {
                 if (child === seatMesh) child.visible = false;
@@ -3393,6 +3394,7 @@ window.THREE = THREE;
             var sp2=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.022,0.044),lm);
             sp2.rotation.y=a2; sp2.position.set(Math.cos(a2)*0.10,0.011,Math.sin(a2)*0.10); g.add(sp2);
         }
+        _applyChairModel(g, seat, RS_CATALOG.chairs.gaming);
         return { group: g, seatMesh: seat };
     }
 
@@ -3407,6 +3409,7 @@ window.THREE = THREE;
         body.position.y = 0.14 + 0.32*0.62 - 0.04;
         body.castShadow = true;
         g.add(body);
+        _applyChairModel(g, body, RS_CATALOG.chairs.beanbag);
         return { group: g, seatMesh: body };
     }
 
@@ -3456,6 +3459,7 @@ window.THREE = THREE;
             var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.045,TBL_TOP*0.68,8),gm);
             leg.position.set(p[0],TBL_TOP*0.34,p[1]); g.add(leg);
         });
+        _applyChairModel(g, seat, RS_CATALOG.chairs.throne);
         return { group: g, seatMesh: seat };
     }
 
