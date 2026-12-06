@@ -651,7 +651,7 @@ async function initSignalR() {
     connection.onclose(function () {
         _connWasDown = true;
         document.body.classList.add('conn-lost');
-        _showConnBanner('closed', '✖ Disconnected — <button onclick="location.reload()" style="margin-left:8px;padding:2px 10px;border:none;border-radius:4px;cursor:pointer;">Reload</button>');
+        _showConnBanner('closed', '✖ Disconnected — <button data-action-click="reload-room" style="margin-left:8px;padding:2px 10px;border:none;border-radius:4px;cursor:pointer;">Reload</button>');
     });
 
     try {
@@ -1687,13 +1687,13 @@ function renderStories() {
                     ${hasNote ? `<div class="story-notes-preview text-muted small">${escHtml(s.notes.substring(0, 80))}${s.notes.length > 80 ? '…' : ''}</div>` : ''}
                 </div>
                 <div class="story-item-actions flex-shrink-0">
-                    <button class="btn btn-xs btn-sm ${noteBtnClass} story-note-btn py-0 px-1" style="font-size:0.7rem;" onclick="_toggleStoryNote('${s.id}')" title="${hasNote ? 'Edit note' : 'Add note'}">📝</button>
-                    ${!s.isCompleted ? `<button class="btn btn-xs btn-sm btn-outline-primary py-0 px-1" style="font-size:0.7rem;" onclick="setCurrentStory('${s.id}')" title="Set as current story">▶</button>` : ''}
-                    <button class="btn btn-xs btn-sm btn-outline-danger py-0 px-1" style="font-size:0.7rem;" onclick="deleteStory('${s.id}')" title="Delete story">✕</button>
+                    <button class="btn btn-xs btn-sm ${noteBtnClass} story-note-btn py-0 px-1" style="font-size:0.7rem;" data-action-click="toggle-story-note" data-story="${escHtml(s.id)}" title="${hasNote ? 'Edit note' : 'Add note'}">📝</button>
+                    ${!s.isCompleted ? `<button class="btn btn-xs btn-sm btn-outline-primary py-0 px-1" style="font-size:0.7rem;" data-action-click="select-story" data-story="${escHtml(s.id)}" title="Set as current story">▶</button>` : ''}
+                    <button class="btn btn-xs btn-sm btn-outline-danger py-0 px-1" style="font-size:0.7rem;" data-action-click="delete-story" data-story="${escHtml(s.id)}" title="Delete story">✕</button>
                 </div>
             </div>
             <div class="story-notes-area" id="noteArea_${s.id}" style="display:none;">
-                <textarea class="form-control form-control-sm" rows="3" placeholder="Add notes for this story…" onblur="updateStoryNotes('${s.id}', this.value)">${escHtml(s.notes || '')}</textarea>
+                <textarea class="form-control form-control-sm" rows="3" placeholder="Add notes for this story…" data-action-blur="save-story-note" data-story="${escHtml(s.id)}">${escHtml(s.notes || '')}</textarea>
             </div>
         `;
         // AK2: drag events
@@ -2196,7 +2196,7 @@ function _renderCounterSpellButton(stats) {
     if (me && me.counterUsed) { bar.style.display = 'none'; return; }
     bar.style.display = 'flex';
     bar.innerHTML = '<span style="font-size:0.85rem;">🪄 You\'re the outlier — retaliate!</span>' +
-        '<button class="btn btn-sm btn-warning" onclick="castCounterSpell()">🐔 Cast Spell</button>';
+        '<button class="btn btn-sm btn-warning" data-action-click="cast-room-counter-spell">🐔 Cast Spell</button>';
 }
 
 function _hideCounterSpellButton() {
@@ -2994,7 +2994,7 @@ function _roomMirrorBuild() {
             var srcEls = [srcRoot].concat(Array.prototype.slice.call(srcRoot.querySelectorAll('*')));
             var dstEls = [dstRoot].concat(Array.prototype.slice.call(dstRoot.querySelectorAll('*')));
             dstEls.forEach(function(el, i) {
-                ['onchange', 'onclick', 'oninput', 'onkeypress'].forEach(function(a) { el.removeAttribute(a); });
+                ['change', 'click', 'input', 'keypress'].forEach(function(a) { el.removeAttribute('data-action-' + a); });
                 if (el.id) el.id = el.id + '-m';
                 if (el.tagName === 'LABEL' && el.htmlFor) el.htmlFor = el.htmlFor + '-m';
                 _roomMirrorWire(srcEls[i], el);
@@ -3022,7 +3022,7 @@ function _roomMirrorWire(src, dst) {
     } else if (tag === 'SELECT' || (tag === 'INPUT' && (type === 'checkbox' || type === 'radio'))) {
         dst.addEventListener('change', function() {
             if (type === 'checkbox' || type === 'radio') src.checked = dst.checked; else src.value = dst.value;
-            src.dispatchEvent(new Event('change', { bubbles: true }));  // fires the original's inline handler
+            src.dispatchEvent(new Event('change', { bubbles: true }));
             later();
         });
     } else if (tag === 'INPUT' || tag === 'TEXTAREA') {
@@ -3829,9 +3829,9 @@ function addCustomSoundSlot() {
         + (saved ? '<span class="small text-success">✓ ' + (saved.label || slotId) + '</span>' : '<span class="small text-muted">No file</span>')
         + '<input type="file" accept="audio/*" style="display:none;" />'
         + '<button type="button" class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;">📂 Choose</button>'
-        + (saved ? '<button type="button" class="btn btn-outline-primary btn-sm" style="font-size:0.7rem;padding:1px 7px;" onclick="playCustomSoundLocal(\'' + slotId + '\')">▶ Play</button>'
-                 + '<button type="button" class="btn btn-outline-success btn-sm" style="font-size:0.7rem;padding:1px 7px;" onclick="broadcastCustomSound(\'' + slotId + '\')">📡 Broadcast</button>' : '')
-        + (saved ? '<button type="button" class="btn btn-outline-danger btn-sm" style="font-size:0.7rem;padding:1px 7px;" onclick="removeCustomSound(\'' + slotId + '\')">✕</button>' : '');
+        + (saved ? '<button type="button" class="btn btn-outline-primary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="play-custom-slot">▶ Play</button>'
+                 + '<button type="button" class="btn btn-outline-success btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="broadcast-custom-slot">📡 Broadcast</button>' : '')
+        + (saved ? '<button type="button" class="btn btn-outline-danger btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="remove-custom-slot">✕</button>' : '');
     var fileInput = slot.querySelector('input[type=file]');
     var chooseBtn = slot.querySelector('button');
     chooseBtn.onclick = function() { fileInput.click(); };
@@ -4252,8 +4252,8 @@ function _showHostApprovalToast(requestId, requesterName, settingLabel) {
     toast.innerHTML =
         '<div style="margin-bottom:6px"><strong>' + escHtml(requesterName) + '</strong> wants to change <em>' + escHtml(settingLabel) + '</em></div>' +
         '<div class="d-flex gap-2">' +
-        '<button class="btn btn-xs btn-success py-0" onclick="_approveSettingChange(\'' + requestId + '\',true)">✅ Approve</button>' +
-        '<button class="btn btn-xs btn-danger py-0" onclick="_approveSettingChange(\'' + requestId + '\',false)">❌ Deny</button>' +
+        '<button class="btn btn-xs btn-success py-0" data-action-click="approve-room-setting" data-request="' + escHtml(requestId) + '">✅ Approve</button>' +
+        '<button class="btn btn-xs btn-danger py-0" data-action-click="deny-room-setting" data-request="' + escHtml(requestId) + '">❌ Deny</button>' +
         '</div>';
     document.body.appendChild(toast);
     setTimeout(function() { if (toast.parentNode) toast.remove(); }, 30000);
@@ -4278,12 +4278,12 @@ function _showHostSetupPrompt() {
         '<div class="host-setup-title">👑 You\'re the host!</div>' +
         '<p class="host-setup-desc">Choose how other participants can change room settings (estimate set, auto-reveal, ghost mode, etc.)</p>' +
         '<div class="host-setup-options">' +
-        '<button class="host-setup-opt" onclick="_applyHostSetup(\'none\')">🔓 <strong>No Lock</strong><br><small>Anyone can change room settings</small></button>' +
-        '<button class="host-setup-opt" onclick="_applyHostSetup(\'ask\')">🙋 <strong>Ask First</strong><br><small>Changes need your approval</small></button>' +
-        '<button class="host-setup-opt" onclick="_applyHostSetup(\'hostonly\')">🔒 <strong>Host Only</strong><br><small>Others see settings but can\'t change</small></button>' +
-        '<button class="host-setup-opt" onclick="_applyHostSetup(\'hidden\')">🙈 <strong>Hidden</strong><br><small>Only you see room settings</small></button>' +
+        '<button class="host-setup-opt" data-action-click="choose-room-lock" data-mode="none">🔓 <strong>No Lock</strong><br><small>Anyone can change room settings</small></button>' +
+        '<button class="host-setup-opt" data-action-click="choose-room-lock" data-mode="ask">🙋 <strong>Ask First</strong><br><small>Changes need your approval</small></button>' +
+        '<button class="host-setup-opt" data-action-click="choose-room-lock" data-mode="hostonly">🔒 <strong>Host Only</strong><br><small>Others see settings but can\'t change</small></button>' +
+        '<button class="host-setup-opt" data-action-click="choose-room-lock" data-mode="hidden">🙈 <strong>Hidden</strong><br><small>Only you see room settings</small></button>' +
         '</div>' +
-        '<button class="host-setup-skip" onclick="_applyHostSetup(\'none\')">Skip (No Lock)</button>' +
+        '<button class="host-setup-skip" data-action-click="choose-room-lock" data-mode="none">Skip (No Lock)</button>' +
         '</div>';
     document.body.appendChild(modal);
 }
@@ -4371,8 +4371,8 @@ function _showLeaveRequestDialog(requestId, requesterName, timeoutSeconds) {
         '<p class="host-setup-desc"><strong>' + escHtml(requesterName) + '</strong> asked if you want to leave the room.<br>' +
         'Do you want to leave?</p>' +
         '<div class="d-flex gap-2 justify-content-center mb-2">' +
-        '<button class="btn btn-danger" onclick="_respondLeave(\'' + requestId + '\', true)">🚪 Yes, leave</button>' +
-        '<button class="btn btn-success" onclick="_respondLeave(\'' + requestId + '\', false)">✋ No, I\'m staying</button>' +
+        '<button class="btn btn-danger" data-action-click="confirm-room-leave" data-request="' + escHtml(requestId) + '">🚪 Yes, leave</button>' +
+        '<button class="btn btn-success" data-action-click="decline-room-leave" data-request="' + escHtml(requestId) + '">✋ No, I\'m staying</button>' +
         '</div>' +
         '<div class="small text-muted">Auto-removed in <strong id="leave-countdown">' + secs + '</strong>s if you don\'t respond.</div>' +
         '</div>';
@@ -4440,7 +4440,7 @@ function _showPrivateMessageToast(senderName, message) {
     toast.innerHTML =
         '<div class="pm-header">🔒 Private from <strong>' + escHtml(senderName) + '</strong></div>' +
         '<div class="pm-body">' + escHtml(message) + '</div>' +
-        '<button class="pm-close" onclick="this.closest(\'.private-msg-toast\').remove()">✕</button>';
+        '<button class="pm-close" data-action-click="close-private-message">✕</button>';
     document.body.appendChild(toast);
     setTimeout(function() { if (toast.parentNode) toast.remove(); }, 15000);
 }
@@ -4816,7 +4816,7 @@ function _widgetDetach(srcId, title) {
     var zoneButtons = Object.keys(_WGT_ZONE_IDS).map(function(k) {
         var labels = { 'L-top':'◁▲','L-bot':'◁▼','C-top':'▲','C-bot':'▼','R-top':'▷▲','R-bot':'▷▼','Bot':'▼▬' };
         var tips   = { 'L-top':'Dock: left top','L-bot':'Dock: left bottom','C-top':'Dock: centre top','C-bot':'Dock: centre bottom','R-top':'Dock: right top','R-bot':'Dock: right bottom','Bot':'Dock: bottom strip' };
-        return '<button class="wgt-float-btn" title="' + tips[k] + '" onclick="_widgetDockToZone(\'' + srcId + '\',\'' + k + '\')">' + labels[k] + '</button>';
+        return '<button class="wgt-float-btn" title="' + tips[k] + '" data-action-click="dock-panel" data-panel="' + srcId + '" data-zone="' + k + '">' + labels[k] + '</button>';
     }).join('');
 
     var hdr = document.createElement('div');
@@ -4826,9 +4826,9 @@ function _widgetDetach(srcId, title) {
     topRow.className = 'wgt-float-hdr-top';
     topRow.innerHTML = '<span class="wgt-float-grip" aria-hidden="true">⠿</span>'
         + '<span class="wgt-float-title">' + title + '</span>'
-        + '<button class="wgt-float-btn" title="Reset to default size and bring on-screen" onclick="_widgetResetSize(\'' + srcId + '\')">↺</button>'
-        + '<button class="wgt-float-btn wgt-dock-home" title="Dock back to home position"  onclick="_widgetDockToZone(\'' + srcId + '\',\'home\')">⤢</button>'
-        + '<button class="wgt-float-btn wgt-close-btn" title="Hide panel"                  onclick="_widgetClose(\'' + srcId + '\')">×</button>';
+        + '<button class="wgt-float-btn" title="Reset to default size and bring on-screen" data-action-click="reset-panel-size" data-panel="' + srcId + '">↺</button>'
+        + '<button class="wgt-float-btn wgt-dock-home" title="Dock back to home position"  data-action-click="dock-panel" data-panel="' + srcId + '" data-zone="home">⤢</button>'
+        + '<button class="wgt-float-btn wgt-close-btn" title="Hide panel"                  data-action-click="hide-panel" data-panel="' + srcId + '">×</button>';
     // Bottom row (zone dock buttons — not a drag target)
     var zoneRow = document.createElement('div');
     zoneRow.className = 'wgt-float-hdr-zones';
@@ -5093,8 +5093,8 @@ function _wgtShowRoomSceneHint() {
     chip.innerHTML =
         '<span>🏠 Room Scene is available — enable it in ⚙ Settings → panels</span>' +
         '<span class="d-flex gap-2 align-items-center">' +
-            '<button type="button" class="btn btn-sm btn-primary py-0 px-2" onclick="_widgetShow(\'roomScenePanel\');document.getElementById(\'roomSceneHintChip\').remove();">Show now</button>' +
-            '<button type="button" class="btn-close" aria-label="Dismiss" onclick="document.getElementById(\'roomSceneHintChip\').remove();"></button>' +
+            '<button type="button" class="btn btn-sm btn-primary py-0 px-2" data-action-click="show-room-scene-hint">Show now</button>' +
+            '<button type="button" class="btn-close" aria-label="Dismiss" data-action-click="dismiss-room-scene-hint"></button>' +
         '</span>';
     anchor.parentNode.insertBefore(chip, anchor);
 }
@@ -5446,7 +5446,7 @@ function _wgtRenderSettingsPanel() {
             : '';
         return '<span class="wgt-pv-chip ' + (extraCls||'') + '" title="' + w.title
              + (totalInZone > 1 ? ' — position ' + (orderNum+1) + ' of ' + totalInZone : '')
-             + '" onclick="_wgtHighlightPanel(\'' + w.id + '\')">' + badge + lbl + '</span>';
+             + '" data-action-click="highlight-panel" data-panel="' + w.id + '">' + badge + lbl + '</span>';
     }
     function pvCell(content, extraCls, style) {
         return '<div class="wgt-pv-cell ' + (extraCls||'') + '"' + (style ? ' style="' + style + '"' : '') + '>'
@@ -5534,10 +5534,10 @@ function _wgtRenderSettingsPanel() {
                     var btnStyle = 'font-size:0.68rem;line-height:1;padding:1px 5px;';
                     reorderHtml = '<button class="btn btn-sm btn-outline-secondary" style="' + btnStyle + '"'
                         + (idx === 0 ? ' disabled' : '')
-                        + ' onclick="_wgtReorderInZone(\'' + w.id + '\',-1)" title="Move up in zone">▲</button>'
+                        + ' data-action-click="reorder-panel" data-panel="' + w.id + '" data-step="-1" title="Move up in zone">▲</button>'
                         + '<button class="btn btn-sm btn-outline-secondary" style="' + btnStyle + '"'
                         + (idx === sibs.length - 1 ? ' disabled' : '')
-                        + ' onclick="_wgtReorderInZone(\'' + w.id + '\',1)" title="Move down in zone">▼</button>';
+                        + ' data-action-click="reorder-panel" data-panel="' + w.id + '" data-step="1" title="Move down in zone">▼</button>';
                 }
             }
         }
@@ -5548,13 +5548,11 @@ function _wgtRenderSettingsPanel() {
             var isStories  = w.id === 'storiesPanel';
             var cpEl = document.getElementById(isStories ? 'storiesPanel' : 'roomControlsPanel');
             var isCollapsed = cpEl && cpEl.classList.contains('collapsed');
-            var toggleFn = isStories ? 'toggleStoriesPanel()' : 'toggleControlsPanel()';
             var collapseBtn = '<button class="btn btn-sm py-0 px-2 ' + (isCollapsed ? 'btn-warning' : 'btn-outline-secondary')
-                + '" style="font-size:0.68rem;" onclick="' + toggleFn + ';_wgtRenderSettingsPanel()" title="Toggle panel collapse">'
+                + '" style="font-size:0.68rem;" data-action-click="collapse-panel" data-panel="' + w.id + '" title="Toggle panel collapse">'
                 + (isCollapsed ? (isStories ? '⟩ Collapsed' : '⟨ Collapsed') : (isStories ? '⟨ Expanded' : '⟩ Expanded'))
                 + '</button>';
             // Column width slider: sidebar 80–500px, controls 140–400px
-            var cssVar = isStories ? '--sidebar-width' : '--controls-width';
             var lsKey  = isStories ? 'es_sidebarWidth' : 'es_controlsWidth';
             var minW = isStories ? 80 : 140, maxW = isStories ? 500 : 400;
             // Read saved (expanded) width from localStorage so slider shows useful value even when collapsed
@@ -5563,20 +5561,20 @@ function _wgtRenderSettingsPanel() {
                 + '<label class="ms-2 me-1" style="font-size:0.68rem;white-space:nowrap;">Width:</label>'
                 + '<input type="range" min="' + minW + '" max="' + maxW + '" value="' + curW + '" '
                 + 'style="width:70px;" title="Column width (' + curW + 'px)" '
-                + 'oninput="document.documentElement.style.setProperty(\'' + cssVar + '\',this.value+\'px\');this.title=\'Column width (\'+this.value+\'px)\';localStorage.setItem(\'' + lsKey + '\',this.value)">'
+                + 'data-action-input="resize-panel-column" data-panel="' + w.id + '">'
                 + '<span style="font-size:0.65rem;min-width:28px;">' + curW + 'px</span>';
         }
 
         // ↺ reset always comes immediately after the dropdown so its column position never
         // shifts — the ▲▼ reorder buttons follow and are only present for multi-panel zones.
         var resetBtn = '<button class="btn btn-sm btn-outline-secondary py-0 px-1" style="font-size:0.68rem;" '
-            + 'onclick="_wgtResetPanel(\'' + w.id + '\')" title="Reset this panel to its default home position">↺</button>';
+            + 'data-action-click="reset-panel" data-panel="' + w.id + '" title="Reset this panel to its default home position">↺</button>';
 
         return '<div id="wgt-row-' + w.id + '" class="d-flex align-items-center gap-1 mb-1 small flex-wrap" '
              + 'style="border-radius:4px;padding:2px 4px;transition:background 0.15s;">'
              + '<span style="min-width:120px;font-size:0.75rem;">' + w.title + '</span>'
              + '<select class="form-select wgt-zone-select" '
-             + 'onchange="_wgtDockFromSettings(\'' + w.id + '\',this.value)">'
+             + 'data-action-change="dock-panel-from-settings" data-panel="' + w.id + '">'
              + opts + '</select>'
              + resetBtn
              + reorderHtml

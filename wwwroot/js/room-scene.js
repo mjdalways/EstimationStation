@@ -190,7 +190,7 @@
             '<span style="font-size:1.8rem;">⚠️</span>' +
             '<strong>3D GL unavailable</strong>' +
             '<span>' + String(msg).replace(/</g,'&lt;') + '</span>' +
-            '<button onclick="RoomScene.setMode(\'2d\')" style="margin-top:4px;padding:3px 12px;' +
+            '<button data-action-click="set-mode" style="margin-top:4px;padding:3px 12px;' +
             'border:1px solid #ccc;border-radius:5px;cursor:pointer;background:#fff;">Switch to 2D</button>' +
             '</div>';
     }

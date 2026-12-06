@@ -247,7 +247,7 @@ function filterSettings(query) {
         return;
     }
     resultEl.innerHTML = matches.map(function(t) {
-        return '<a href="#" class="badge bg-secondary text-decoration-none me-1" onclick="event.preventDefault();document.getElementById(\'' + t.btn + '\').click()">' + t.label + '</a>';
+        return '<a href="#" class="badge bg-secondary text-decoration-none me-1" data-action-click="open-settings-search-result" data-tab-button="' + t.btn + '">' + t.label + '</a>';
     }).join('');
 
     // Highlight matching text in matching tabs

@@ -2140,7 +2140,7 @@ function openSeasonConfig(seasonKey, label) {
 
     // AM3: "Add animation" button
     html += '<div class="mt-2 pt-2 border-top">'
-        + '<button type="button" class="btn btn-sm btn-outline-primary" onclick="_seaAddAnimToEvent(\'' + seasonKey + '\')" style="font-size:0.78rem;">+ Add animation</button>'
+        + '<button type="button" class="btn btn-sm btn-outline-primary" data-action-click="add-season-animation" data-season="' + _escHtml(seasonKey) + '" style="font-size:0.78rem;">+ Add animation</button>'
         + '</div>';
 
     document.getElementById('seaConfigModalLabel').textContent = '⚙️ ' + label;
@@ -2156,11 +2156,11 @@ function openSeasonConfig(seasonKey, label) {
 function _seaBuildAnimRow(fnName, c, isUserAdded) {
     var safe = fnName.replace(/[^a-zA-Z0-9]/g, '_');
     // AH1: All types now use liveTestBtn so unsaved DOM values are picked up during test
-    var liveTestBtn = ' <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 flex-shrink-0" onclick="_seaTestAnimLive(\'' + fnName + '\')" title="Test with current values">🧪</button>';
+    var liveTestBtn = ' <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 flex-shrink-0" data-action-click="preview-season-animation" data-animation="' + _escHtml(fnName) + '" title="Test with current values">🧪</button>';
     // AM3: disable/remove button — built-ins get "disable", user-added get "remove"
     var disableBtn = isUserAdded
-        ? '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 ms-1 flex-shrink-0" style="font-size:0.65rem;" onclick="_seaRemoveUserAnim(\'' + fnName + '\')" title="Remove this animation">✕ Remove</button>'
-        : '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 ms-1 flex-shrink-0" style="font-size:0.65rem;" onclick="_seaDisableBuiltinAnim(\'' + fnName + '\')" title="Hide this animation (reset to restore)">🚫 Disable</button>';
+        ? '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 ms-1 flex-shrink-0" style="font-size:0.65rem;" data-action-click="remove-season-animation" data-animation="' + _escHtml(fnName) + '" title="Remove this animation">✕ Remove</button>'
+        : '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 ms-1 flex-shrink-0" style="font-size:0.65rem;" data-action-click="disable-season-animation" data-animation="' + _escHtml(fnName) + '" title="Hide this animation (reset to restore)">🚫 Disable</button>';
     // AM3: action picker — all registered action names
     var actions = Object.keys(SEA_ACTIONS);
     var curAction = c.action || c.type || 'runner';
@@ -2199,11 +2199,10 @@ function _seaBuildAnimRow(fnName, c, isUserAdded) {
         }).join('');
         var imgId = 'scfg_flagImg_' + safeId;
         var selId = 'scfg_flagCode_' + safeId;
-        var onChange = "document.getElementById('" + imgId + "').src='/lib/flags/4x3/'+this.value+'.svg';";
         return '<span class="d-inline-flex align-items-center gap-1 flex-shrink-0" style="white-space:nowrap;">'
             + '<img id="' + imgId + '" src="/lib/flags/4x3/' + cur + '.svg"'
             + ' style="width:1.6em;height:1.2em;object-fit:cover;border:1px solid #ccc;border-radius:2px;flex-shrink:0;" alt="flag">'
-            + '<select id="' + selId + '" class="form-select form-select-sm d-inline-block" style="width:160px;" onchange="' + onChange + '">'
+            + '<select id="' + selId + '" class="form-select form-select-sm d-inline-block" style="width:160px;" data-action-change="preview-season-flag" data-image="' + imgId + '">'
             + opts + '</select>'
             + '</span>';
     }
@@ -2591,7 +2590,7 @@ function _seaRenderUserEvents() {
         disabledBuiltins.forEach(function(k) {
             html += '<div class="sea-row" style="opacity:0.55;">'
                 + '<span class="small flex-grow-1">' + _escHtml(k) + '</span>'
-                + '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1" style="font-size:0.65rem;" onclick="_seaReEnableEvent(\'' + k + '\')">↩ Re-enable</button>'
+                + '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1" style="font-size:0.65rem;" data-action-click="restore-season" data-season="' + _escHtml(k) + '">↩ Re-enable</button>'
                 + '</div>';
         });
     }
@@ -2615,15 +2614,15 @@ function _seaRenderUserEvents() {
                 + '<label class="small text-muted d-inline-flex align-items-center gap-1">D1<input type="number" id="sevt_d1_' + k + '" value="' + d1 + '" min="1" max="31" style="width:42px;" class="form-control form-control-sm d-inline-block"></label>'
                 + '<label class="small text-muted d-inline-flex align-items-center gap-1">M2<input type="number" id="sevt_m2_' + k + '" value="' + m2 + '" min="1" max="12" style="width:42px;" class="form-control form-control-sm d-inline-block"></label>'
                 + '<label class="small text-muted d-inline-flex align-items-center gap-1">D2<input type="number" id="sevt_d2_' + k + '" value="' + d2 + '" min="1" max="31" style="width:42px;" class="form-control form-control-sm d-inline-block"></label>'
-                + '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 ms-1" style="font-size:0.65rem;" onclick="_seaSaveUserEvent(\'' + k + '\')">💾</button>'
-                + '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 ms-1" style="font-size:0.65rem;" onclick="openSeasonConfig(\'' + k + '\', document.getElementById(\'sevt_name_' + k + '\').value)">⚙️</button>'
-                + '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 ms-1" style="font-size:0.65rem;" onclick="_seaRemoveUserEvent(\'' + k + '\')">✕</button>'
+                + '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 ms-1" style="font-size:0.65rem;" data-action-click="save-season" data-season="' + _escHtml(k) + '">💾</button>'
+                + '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 ms-1" style="font-size:0.65rem;" data-action-click="configure-season" data-season="' + _escHtml(k) + '">⚙️</button>'
+                + '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 ms-1" style="font-size:0.65rem;" data-action-click="remove-season" data-season="' + _escHtml(k) + '">✕</button>'
                 + '</div>';
         });
     }
 
     // Add event button
-    html += '<div class="mt-2"><button type="button" class="btn btn-sm btn-outline-primary" onclick="_seaAddEvent()" style="font-size:0.78rem;">+ Add event</button></div>';
+    html += '<div class="mt-2"><button type="button" class="btn btn-sm btn-outline-primary" data-action-click="add-season" style="font-size:0.78rem;">+ Add event</button></div>';
     container.innerHTML = html;
 }
 

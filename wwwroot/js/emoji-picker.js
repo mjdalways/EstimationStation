@@ -111,10 +111,15 @@ function _epRenderGrid(items) {
     var grid = document.getElementById('_ep_grid');
     if (!grid) return;
     if (!items.length) { grid.innerHTML = '<span class="text-muted small p-2">No results</span>'; return; }
-    grid.innerHTML = items.map(function(e) {
-        var safe = e.replace(/'/g, '&#39;');
-        return '<button type="button" class="btn btn-sm p-0" style="font-size:1.25rem;line-height:1.6;border:none;background:none;" onclick="_epSelect(\'' + safe + '\')" title="' + safe + '">' + e + '</button>';
-    }).join('');
+    grid.replaceChildren(...items.map(emoji => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-sm p-0';
+        button.style.cssText = 'font-size:1.25rem;line-height:1.6;border:none;background:none;';
+        button.title = button.textContent = emoji;
+        button.dataset.actionClick = 'pick-emoji';
+        return button;
+    }));
 }
 
 function _epSelect(emoji) {

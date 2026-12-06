@@ -2297,16 +2297,16 @@ window.THREE = THREE;
             FURN_ITEMS.map(function(f){
                 return '<button type="button" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);' +
                     'border-radius:5px;color:#e8eaf6;padding:4px 8px;cursor:pointer;font-size:0.75rem;" ' +
-                    'title="Add ' + (f[2]||f[1]) + '" onclick="window.RS3D && RS3D.addFurniture(\'' + f[1] + '\')">' +
+                    'title="Add ' + (f[2]||f[1]) + '" data-action-click="add-scene-furniture" data-furniture="' + f[1] + '">' +
                     f[0] + ' ' + (f[2]||f[1]) + '</button>';
             }).join('') + '</div>' +
             '<div style="display:flex;gap:4px;margin-top:5px;">' +
             '<button type="button" style="background:transparent;border:1px solid rgba(200,100,100,0.5);color:#f88;' +
             'border-radius:5px;padding:2px 8px;cursor:pointer;font-size:0.70rem;" ' +
-            'onclick="window.RS3D && RS3D.resetFurniture()">↺ Reset</button>' +
+            'data-action-click="reset-scene-furniture">↺ Reset</button>' +
             '<button type="button" style="background:transparent;border:1px solid rgba(120,140,210,0.4);color:#aaa;' +
             'border-radius:5px;padding:2px 8px;cursor:pointer;font-size:0.70rem;" ' +
-            'onclick="var h=document.getElementById(\'rs3d-furn-hud\');if(h)h.style.display=\'none\';">✕</button>' +
+            'data-action-click="close-scene-furniture">✕</button>' +
             '</div>';
         _container.appendChild(fhud);
         _furnHud = fhud;

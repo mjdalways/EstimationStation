@@ -7,13 +7,13 @@
 <div class="d-flex align-items-center gap-2 flex-wrap">
     <span class="navbar-text" id="navRoomName">🏠 @Model.RoomName</span>
     <span class="navbar-text" id="navPlayerName">👤 <span id="displayName">@Model.PlayerName</span></span>
-    <span id="voice-mic-indicator" style="display:none;cursor:pointer;" title="Voice recognition active — click to stop" class="badge bg-danger ms-1" onclick="toggleVoiceRecognition()">
+    <span id="voice-mic-indicator" style="display:none;cursor:pointer;" title="Voice recognition active — click to stop" class="badge bg-danger ms-1" data-action-click="toggle-voice-recognition">
         🎤
         <span class="voice-bars" aria-hidden="true"><span></span><span></span><span></span></span>
     </span>
-    <button class="btn btn-sm btn-outline-info" onclick="copyInviteLink()" title="Copy room invite link">🔗 Invite</button>
-    <button class="btn btn-sm btn-outline-light" onclick="promptRename()" title="Change display name">✏️</button>
-    <button class="btn btn-sm btn-outline-warning" onclick="leaveRoom()">🚪 Leave</button>
+    <button class="btn btn-sm btn-outline-info" data-action-click="copy-invite-link" title="Copy room invite link">🔗 Invite</button>
+    <button class="btn btn-sm btn-outline-light" data-action-click="prompt-rename" title="Change display name">✏️</button>
+    <button class="btn btn-sm btn-outline-warning" data-action-click="leave-room">🚪 Leave</button>
 </div>
 }
 
@@ -24,22 +24,22 @@
         <div class="stories-panel" id="storiesPanel">
             <div id="sidebar-resize-handle" aria-hidden="true"></div>
             <div id="stories-sheet-handle" class="stories-sheet-handle"></div>
-            <div class="stories-collapse-header d-none d-md-flex" onclick="toggleStoriesPanel()" title="Collapse / expand stories panel">
+            <div class="stories-collapse-header d-none d-md-flex" data-action-click="toggle-stories-panel" title="Collapse / expand stories panel">
                 <span class="scp-icon" id="storiesToggleIcon">⟨</span>
                 <span class="scp-label">📋 Stories</span>
             </div>
             <div class="panel-header d-flex justify-content-between align-items-center">
                 <h6 class="mb-0">📋 Stories</h6>
-                <button class="btn btn-sm btn-outline-secondary d-md-none" onclick="_closeStoriesSheet()" title="Close stories panel">✕</button>
+                <button class="btn btn-sm btn-outline-secondary d-md-none" data-action-click="close-stories-sheet" title="Close stories panel">✕</button>
             </div>
             <div class="add-story-form">
                 <input type="text" id="newStoryInput" class="form-control form-control-sm" placeholder="Add story… (N to focus)" maxlength="200" />
-                <button class="btn btn-sm btn-primary w-100 mt-1" onclick="addStory()" title="Add story (Enter when input is focused)">+ Add Story <kbd class="btn-kb-hint">N</kbd></button>
+                <button class="btn btn-sm btn-primary w-100 mt-1" data-action-click="add-story" title="Add story (Enter when input is focused)">+ Add Story <kbd class="btn-kb-hint">N</kbd></button>
                 <details class="mt-2">
                     <summary class="small text-muted" style="cursor:pointer;">📋 Import multiple stories…</summary>
                     <textarea id="importStoriesInput" class="form-control form-control-sm mt-1" rows="4"
                               placeholder="Paste one story per line..."></textarea>
-                    <button class="btn btn-sm btn-outline-primary w-100 mt-1" onclick="importStories()">Import All</button>
+                    <button class="btn btn-sm btn-outline-primary w-100 mt-1" data-action-click="import-stories">Import All</button>
                 </details>
                 <details class="mt-2" id="jiraImportDetails">
                     <summary class="small text-muted" style="cursor:pointer;">🔗 Import from Jira…</summary>
@@ -47,9 +47,9 @@
                         <input type="text" id="jiraImportJql" class="form-control form-control-sm"
                                placeholder="JQL — e.g. sprint in openSprints() ORDER BY rank" />
                         <div id="jiraImportCreds" class="small text-warning mt-1" style="display:none;">
-                            ⚠️ Jira credentials not set — <a href="#" onclick="openSettingsModal('jira');return false;">configure in Settings → Jira</a>
+                            ⚠️ Jira credentials not set — <a href="#" data-action-click="open-settings-modal-4">configure in Settings → Jira</a>
                         </div>
-                        <button class="btn btn-sm btn-outline-primary w-100 mt-1" onclick="importFromJira()">🔗 Import from Jira</button>
+                        <button class="btn btn-sm btn-outline-primary w-100 mt-1" data-action-click="import-from-jira">🔗 Import from Jira</button>
                         <div id="jiraImportStatus" class="small mt-1"></div>
                     </div>
                 </details>
@@ -89,15 +89,15 @@
                         <span id="stc-timer" class="stc-segment" title="Time on current story"></span>
                         <!-- Manual timer mode: shared controls, usable by every participant -->
                         <span id="stc-timer-controls" class="stc-pair" hidden>
-                            <button type="button" class="stc-close-btn stc-ctl-btn" id="stc-timer-toggle" onclick="manualTimerToggle()" title="Start / pause the shared timer" aria-label="Start or pause timer">&#9654;</button>
-                            <button type="button" class="stc-close-btn stc-ctl-btn" id="stc-timer-reset" onclick="manualTimerAction('reset')" title="Reset the shared timer to 00:00" aria-label="Reset timer">&#8634;</button>
+                            <button type="button" class="stc-close-btn stc-ctl-btn" id="stc-timer-toggle" data-action-click="manual-timer-toggle" title="Start / pause the shared timer" aria-label="Start or pause timer">&#9654;</button>
+                            <button type="button" class="stc-close-btn stc-ctl-btn" id="stc-timer-reset" data-action-click="manual-timer-action" title="Reset the shared timer to 00:00" aria-label="Reset timer">&#8634;</button>
                         </span>
-                        <button class="stc-close-btn" id="stc-timer-close" title="Hide timer until reload" onclick="sessionStorage.setItem('es_hideTimer','1');_acTick();" aria-label="Close timer">&times;</button>
+                        <button class="stc-close-btn" id="stc-timer-close" title="Hide timer until reload" data-action-click="ac-tick" aria-label="Close timer">&times;</button>
                     </span>
                     <span class="stc-sep" id="stc-sep" style="display:none;">·</span>
                     <span class="stc-pair" id="stc-clock-wrap" style="display:none;">
                         <span id="stc-clock" class="stc-segment"></span>
-                        <button class="stc-close-btn" id="stc-clock-close" title="Hide clock until reload" onclick="sessionStorage.setItem('es_hideClock','1');_acTick();" aria-label="Close clock">&times;</button>
+                        <button class="stc-close-btn" id="stc-clock-close" title="Hide clock until reload" data-action-click="ac-tick-2" aria-label="Close clock">&times;</button>
                     </span>
                 </div>
             </div>
@@ -112,13 +112,13 @@
                     <div class="room-scene-subtitle">Table view, participants, whiteboard, and room decor</div>
                 </div>
                 <div class="room-scene-mode-toggle" role="group" aria-label="Room scene mode">
-                    <button type="button" data-rs-mode="2d"    onclick="RoomScene.setMode('2d')"    title="Top-down 2D table view">2D</button>
-                    <button type="button" data-rs-mode="3d-gl" onclick="RoomScene.setMode('3d-gl')" title="Interactive 3D room — robot avatars, walk around, orbit camera">3D</button>
+                    <button type="button" data-rs-mode="2d"    data-action-click="set-mode"    title="Top-down 2D table view">2D</button>
+                    <button type="button" data-rs-mode="3d-gl" data-action-click="set-mode-2" title="Interactive 3D room — robot avatars, walk around, orbit camera">3D</button>
                 </div>
                 <button type="button" class="rs-setup-btn" title="Open the shared whiteboard"
-                        onclick="window.Whiteboard && Whiteboard.open()">🖊️ Whiteboard</button>
+                        data-action-click="open">🖊️ Whiteboard</button>
                 <button type="button" class="rs-setup-btn" title="Configure table, chairs, colours and furniture"
-                        onclick="openRoomDesigner()">⚙️ Setup Room</button>
+                        data-action-click="open-room-designer">⚙️ Setup Room</button>
             </div>
             <div id="roomSceneStage" class="room-scene-stage" aria-label="Room scene"></div>
         </div>
@@ -144,11 +144,11 @@
             <div id="hotColdMeter" style="display:none;flex:0 0 100%;font-size:0.8rem;margin-top:2px;"></div>
             <div style="flex:0 0 100%;margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <button id="acceptEstimateBtn" class="btn btn-sm btn-success py-0 px-2"
-                        onclick="acceptEstimate()" style="font-size:0.8rem;"
+                        data-action-click="accept-estimate" style="font-size:0.8rem;"
                         title="Sets the final estimate for this story and marks it complete">✅ Accept &amp; Add to Story <span id="acceptEstimateValue"></span></button>
                 <input id="acceptEstimateInput" type="text" class="form-control form-control-sm"
                        style="width:70px;font-size:0.8rem;" placeholder="override"
-                       oninput="_updateAcceptBtnLabel(this.value)" />
+                       data-action-input="update-accept-btn-label" />
             </div>
         </div>
 
@@ -166,11 +166,11 @@
              so "what does a 5 look like here" has an answer that isn't somebody's memory. -->
         <div class="reference-deck" id="referenceDeck" style="display:none;">
             <div class="reference-deck-head">
-                <button type="button" class="reference-deck-toggle" onclick="toggleReferenceDeck()">
+                <button type="button" class="reference-deck-toggle" data-action-click="toggle-reference-deck">
                     📏 Reference deck <span id="referenceDeckChevron">▾</span>
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-host-only
-                        id="referenceDeckEditBtn" onclick="openReferenceDeckPicker()"
+                        id="referenceDeckEditBtn" data-action-click="open-reference-deck-picker"
                         title="Choose which estimated stories to pin as anchors">Pin anchors…</button>
             </div>
             <div id="referenceDeckList" class="reference-deck-list"></div>
@@ -194,11 +194,11 @@
         <div id="confidenceSelector" style="display:none; margin-bottom:12px; text-align:center;">
             <div class="small text-muted mb-1">How confident are you?</div>
             <div class="btn-group btn-group-sm" role="group">
-                <button class="conf-btn btn btn-outline-warning" onclick="castConfidence(1)" title="Low">★</button>
-                <button class="conf-btn btn btn-outline-warning" onclick="castConfidence(2)" title="">★★</button>
-                <button class="conf-btn btn btn-outline-warning" onclick="castConfidence(3)" title="Medium">★★★</button>
-                <button class="conf-btn btn btn-outline-warning" onclick="castConfidence(4)" title="">★★★★</button>
-                <button class="conf-btn btn btn-outline-warning" onclick="castConfidence(5)" title="High">★★★★★</button>
+                <button class="conf-btn btn btn-outline-warning" data-action-click="cast-confidence" title="Low">★</button>
+                <button class="conf-btn btn btn-outline-warning" data-action-click="cast-confidence-2" title="">★★</button>
+                <button class="conf-btn btn btn-outline-warning" data-action-click="cast-confidence-3" title="Medium">★★★</button>
+                <button class="conf-btn btn btn-outline-warning" data-action-click="cast-confidence-4" title="">★★★★</button>
+                <button class="conf-btn btn btn-outline-warning" data-action-click="cast-confidence-5" title="High">★★★★★</button>
             </div>
         </div>
 
@@ -212,17 +212,17 @@
         <!-- Vote History (populated by JS after each reveal) -->
         <div class="vote-history-section" id="voteHistorySection" style="display:none;">
             <div class="d-flex align-items-center gap-2">
-                <button class="vote-history-toggle" onclick="toggleVoteHistory()">
+                <button class="vote-history-toggle" data-action-click="toggle-vote-history">
                     📜 Vote History <span id="voteHistoryChevron">▾</span>
                 </button>
                 <button class="btn btn-sm btn-outline-warning py-0 px-2" id="awards-trigger-btn"
-                        onclick="showSessionAwards()" style="display:none;" title="Session Awards">🏆 Awards</button>
+                        data-action-click="show-session-awards" style="display:none;" title="Session Awards">🏆 Awards</button>
                 <button class="btn btn-sm btn-outline-info py-0 px-2" id="analytics-trigger-btn"
-                        onclick="showAnalyticsModal()" style="display:none;" title="Session Analytics">📊 Analytics</button>
+                        data-action-click="show-analytics-modal" style="display:none;" title="Session Analytics">📊 Analytics</button>
                 <!-- F11/P1 — recap + export, built from the server's session record so it works
                      for late joiners and survives a refresh. -->
                 <button class="btn btn-sm btn-outline-primary py-0 px-2" id="recap-trigger-btn"
-                        onclick="window.SessionRecap &amp;&amp; SessionRecap.open()" title="Session recap and export">📋 Recap</button>
+                        data-action-click="open-2" title="Session recap and export">📋 Recap</button>
             </div>
             <div id="voteHistoryList" class="vote-history-list" style="display:none;"></div>
         </div>
@@ -234,46 +234,46 @@
         <div class="controls-panel" id="roomControlsPanel">
         <div id="controls-resize-handle" aria-hidden="true"></div>
         <!-- AK1: collapse toggle -->
-        <div class="controls-collapse-header d-none d-md-flex" onclick="toggleControlsPanel()" title="Collapse / expand controls panel">
+        <div class="controls-collapse-header d-none d-md-flex" data-action-click="toggle-controls-panel" title="Collapse / expand controls panel">
             <span class="ccp-label">🎮 Controls</span>
             <span class="ccp-icon" id="controlsToggleIcon">⟩</span>
         </div>
         <div class="control-group">
             <h6 class="control-title">🎮 Controls</h6>
-            <button class="btn btn-success w-100 mb-2" id="revealBtn" onclick="revealVotes()" title="Reveal votes (Space / Enter)">👁️ Reveal <kbd class="btn-kb-hint">Space/Enter</kbd></button>
-            <button class="btn btn-secondary w-100 mb-2" id="hideBtn" onclick="hideVotes()" style="display:none;">🙈 Hide</button>
-            <button class="btn btn-warning w-100 mb-2" onclick="resetVotes()" title="Reset votes (R)">🔄 Reset <kbd class="btn-kb-hint">R</kbd></button>
-            <button class="btn btn-outline-info w-100 mb-2" onclick="openDecider()">🎡 Decider</button>
-            <button class="btn btn-outline-secondary w-100 mb-2" id="ghostToggleBtn" onclick="toggleGhostMode()" title="Latecomers join as ghosts (watch only) when on" data-room-setting="ghostMode">👻 Ghost: Off</button>
-            <button id="pinBtn" data-host-only class="btn btn-outline-secondary w-100 mb-2" onclick="openPinModal(false)" title="Set or clear room PIN (host only)">🔒 PIN</button>
-            <button class="btn btn-outline-secondary w-100 mb-2" id="fullscreenBtn" onclick="togglePresentationMode()" title="Toggle full-screen presentation mode (F)">⛶ Full Screen <kbd class="btn-kb-hint">F</kbd></button>
-            <button class="btn btn-outline-secondary btn-sm w-100 mb-2" onclick="openSettingsModal('about')" title="View all keyboard shortcuts">⌨️ Shortcuts Help <kbd class="btn-kb-hint">?</kbd></button>
+            <button class="btn btn-success w-100 mb-2" id="revealBtn" data-action-click="reveal-votes" title="Reveal votes (Space / Enter)">👁️ Reveal <kbd class="btn-kb-hint">Space/Enter</kbd></button>
+            <button class="btn btn-secondary w-100 mb-2" id="hideBtn" data-action-click="hide-votes" style="display:none;">🙈 Hide</button>
+            <button class="btn btn-warning w-100 mb-2" data-action-click="reset-votes" title="Reset votes (R)">🔄 Reset <kbd class="btn-kb-hint">R</kbd></button>
+            <button class="btn btn-outline-info w-100 mb-2" data-action-click="open-decider">🎡 Decider</button>
+            <button class="btn btn-outline-secondary w-100 mb-2" id="ghostToggleBtn" data-action-click="toggle-ghost-mode" title="Latecomers join as ghosts (watch only) when on" data-room-setting="ghostMode">👻 Ghost: Off</button>
+            <button id="pinBtn" data-host-only class="btn btn-outline-secondary w-100 mb-2" data-action-click="open-pin-modal" title="Set or clear room PIN (host only)">🔒 PIN</button>
+            <button class="btn btn-outline-secondary w-100 mb-2" id="fullscreenBtn" data-action-click="toggle-presentation-mode" title="Toggle full-screen presentation mode (F)">⛶ Full Screen <kbd class="btn-kb-hint">F</kbd></button>
+            <button class="btn btn-outline-secondary btn-sm w-100 mb-2" data-action-click="open-settings-modal-3" title="View all keyboard shortcuts">⌨️ Shortcuts Help <kbd class="btn-kb-hint">?</kbd></button>
         </div>
 
         <div class="control-group" id="games-menu-section">
-            <h6 class="control-title games-menu-header" onclick="toggleGamesMenu()" title="Collapse / expand games menu">
+            <h6 class="control-title games-menu-header" data-action-click="toggle-games-menu" title="Collapse / expand games menu">
                 <span>🎮 Games</span>
                 <span class="games-menu-toggle-icon" id="gamesMenuToggleIcon">▾</span>
             </h6>
             <div class="games-menu-grid" id="gamesMenuGrid">
                 <button type="button" class="rs-setup-btn" title="Play today's shared room Five Letters"
-                        onclick="window.Wordle && Wordle.open()">🔤 Five Letters</button>
+                        data-action-click="open-3">🔤 Five Letters</button>
                 <button type="button" class="rs-setup-btn" title="Solve today's shared room Crossword together"
-                        onclick="window.Crossword && Crossword.open()">🧩 Crossword</button>
+                        data-action-click="open-4">🧩 Crossword</button>
                 <button type="button" class="rs-setup-btn" title="Guess today's shared room Hangman word together"
-                        onclick="window.Hangman && Hangman.open()">👤 Hangman</button>
+                        data-action-click="open-5">👤 Hangman</button>
                 <button type="button" class="rs-setup-btn" title="Find today's words together in the shared Word Search"
-                        onclick="window.WordSearch && WordSearch.open()">🔍 Word Search</button>
+                        data-action-click="open-6">🔍 Word Search</button>
                 <button type="button" class="rs-setup-btn" title="Play today's Letter Hive"
-                        onclick="window.SpellingBee && SpellingBee.open()">🐝 Letter Hive</button>
+                        data-action-click="open-7">🐝 Letter Hive</button>
                 <button type="button" class="rs-setup-btn" title="Unscramble today's Jumble"
-                        onclick="window.Jumble && Jumble.open()">🎲 Jumble</button>
+                        data-action-click="open-8">🎲 Jumble</button>
                 <button type="button" class="rs-setup-btn" title="Solve today's shared room Acrostic together"
-                        onclick="window.Acrostic && Acrostic.open()">📋 Acrostic</button>
+                        data-action-click="open-9">📋 Acrostic</button>
                 <button type="button" class="rs-setup-btn" title="Group today's 16 words into 4 hidden categories"
-                        onclick="window.Connections && Connections.open()">🔗 Four Groups</button>
+                        data-action-click="open-10">🔗 Four Groups</button>
                 <button type="button" class="rs-setup-btn" title="View game leaderboards and today's badges"
-                        onclick="window.Leaderboard && Leaderboard.open()">🏆 Leaderboard</button>
+                        data-action-click="open-11">🏆 Leaderboard</button>
             </div>
         </div>
 
@@ -283,51 +283,51 @@
             <h6 class="control-title">🗓️ Ceremonies</h6>
             <div class="games-menu-grid">
                 <button type="button" class="rs-setup-btn" title="Open Retro Mode — phased sticky-note board, dot voting and actions"
-                        onclick="window.Retro && Retro.open()">🔁 Retro</button>
+                        data-action-click="open-12">🔁 Retro</button>
                 <button type="button" class="rs-setup-btn" title="Run a round-robin standup with a per-person clock"
-                        onclick="window.Standup && Standup.open()">🎤 Standup</button>
+                        data-action-click="open-13">🎤 Standup</button>
                 <button type="button" class="rs-setup-btn" title="Session recap, awards and export"
-                        onclick="window.SessionRecap && SessionRecap.open()">📋 Recap</button>
+                        data-action-click="open-2">📋 Recap</button>
                 <button type="button" class="rs-setup-btn" title="Invite an absentee to pre-cast their estimates"
-                        onclick="copyPrevoteLink()">📮 Pre-vote link</button>
+                        data-action-click="copy-prevote-link">📮 Pre-vote link</button>
             </div>
         </div>
 
         <div class="control-group" id="room-settings-section">
             <h6 class="control-title">⚙️ Settings</h6>
             <div class="form-check mb-2" data-room-setting="autoReveal">
-                <input class="form-check-input" type="checkbox" id="autoRevealCheck" onchange="toggleAutoReveal(this.checked)" />
+                <input class="form-check-input" type="checkbox" id="autoRevealCheck" data-action-change="toggle-auto-reveal" />
                 <label class="form-check-label" for="autoRevealCheck">Auto-reveal <span class="badge-room-setting" title="Shared with all room participants">👥</span></label>
             </div>
             <div class="form-check mb-2" data-room-setting="revealMajorityFirst">
-                <input class="form-check-input" type="checkbox" id="revealMajorityCheck" checked onchange="toggleRevealOrdering(this.checked)" title="Outlier voter revealed last with a dramatic pause" />
+                <input class="form-check-input" type="checkbox" id="revealMajorityCheck" checked data-action-change="toggle-reveal-ordering" title="Outlier voter revealed last with a dramatic pause" />
                 <label class="form-check-label" for="revealMajorityCheck" title="Outlier voter revealed last with a dramatic pause">Reveal majority first <span class="badge-room-setting" title="Shared with all room participants">👥</span></label>
             </div>
             <div class="mb-2" data-room-setting="timerMode">
                 <label class="form-label small mb-1" for="timerModeSelect">Count-up timer <span class="badge-room-setting" title="Shared with all room participants">👥</span></label>
-                <select id="timerModeSelect" class="form-select form-select-sm" onchange="setTimerMode(this.value)" title="Auto: starts with the room (restarts per story or vote reset). Manual: shared start / pause / reset buttons anyone can press.">
+                <select id="timerModeSelect" class="form-select form-select-sm" data-action-change="set-timer-mode" title="Auto: starts with the room (restarts per story or vote reset). Manual: shared start / pause / reset buttons anyone can press.">
                     <option value="auto">Automatic (story / round)</option>
                     <option value="manual">Manual (start / pause / reset)</option>
                 </select>
             </div>
             <div class="form-check mb-2">
-                <input class="form-check-input" type="checkbox" id="observerCheck" onchange="toggleObserver(this.checked)" />
+                <input class="form-check-input" type="checkbox" id="observerCheck" data-action-change="toggle-observer" />
                 <label class="form-check-label" for="observerCheck">Observer mode</label>
             </div>
             <div class="form-check mb-2">
-                <input class="form-check-input" type="checkbox" id="skipVoteCheck" onchange="toggleSkipVoteCard(this.checked)" />
+                <input class="form-check-input" type="checkbox" id="skipVoteCheck" data-action-change="toggle-skip-vote-card" />
                 <label class="form-check-label" for="skipVoteCheck">🚫 Skip card</label>
             </div>
             <!-- F11/P3: off by default on purpose — a pre-vote left last Tuesday should not
                  quietly decide today's consensus unless the room says it may. -->
             <div class="form-check mb-2" data-room-setting="countProxyVotes">
-                <input class="form-check-input" type="checkbox" id="countProxyVotesCheck" onchange="toggleCountProxyVotes(this.checked)" title="Absentee pre-votes count toward the average, range and consensus" />
+                <input class="form-check-input" type="checkbox" id="countProxyVotesCheck" data-action-change="toggle-count-proxy-votes" title="Absentee pre-votes count toward the average, range and consensus" />
                 <label class="form-check-label" for="countProxyVotesCheck" title="Absentee pre-votes count toward the average, range and consensus">📮 Count pre-votes <span class="badge-room-setting" title="Shared with all room participants">👥</span></label>
             </div>
             <!-- F11/P8: the room-wide off switch for the pet. The per-viewer hide lives in
                  localStorage (pet.js) so one person can turn it off without the team losing it. -->
             <div class="form-check mb-2" data-room-setting="petEnabled">
-                <input class="form-check-input" type="checkbox" id="petEnabledCheck" onchange="window.Pet && Pet.setEnabled(this.checked)" title="Show the team pet for everyone in this room" />
+                <input class="form-check-input" type="checkbox" id="petEnabledCheck" data-action-change="set-enabled" title="Show the team pet for everyone in this room" />
                 <label class="form-check-label" for="petEnabledCheck" title="Show the team pet for everyone in this room">🐾 Team pet <span class="badge-room-setting" title="Shared with all room participants">👥</span></label>
             </div>
             <!-- AD2: Host-only settings lock selector -->
@@ -338,7 +338,7 @@
                 </div>
                 <hr class="my-2" />
                 <div class="mb-1 small fw-bold text-muted">🔒 Settings Lock</div>
-                <select class="form-select form-select-sm" onchange="setSettingsLock(this.value)" id="settingsLockSelect">
+                <select class="form-select form-select-sm" data-action-change="set-settings-lock" id="settingsLockSelect">
                     <option value="none">🔓 No lock — anyone can change</option>
                     <option value="ask">🙋 Ask first — host must approve</option>
                     <option value="hostonly">🔒 Host only (disabled for others)</option>
@@ -347,7 +347,7 @@
                 <div class="text-muted mt-1" style="font-size:0.68rem;">Only room-level settings (👥) are locked. Personal settings are always individual.</div>
                 <hr class="my-2" />
                 <div class="mb-1 small fw-bold text-muted">🚪 "Are you there?" timeout</div>
-                <select class="form-select form-select-sm" id="leaveTimeoutSelect" onchange="setLeaveTimeout(this.value)" title="How long an unanswered leave prompt waits before the user is auto-removed">
+                <select class="form-select form-select-sm" id="leaveTimeoutSelect" data-action-change="set-leave-timeout" title="How long an unanswered leave prompt waits before the user is auto-removed">
                     <option value="30">30 seconds</option>
                     <option value="60" selected>1 minute</option>
                     <option value="120">2 minutes</option>
@@ -360,7 +360,7 @@
 
         <div class="control-group" data-room-setting="estimateSet">
             <h6 class="control-title">🎯 Estimate Set <span class="badge-room-setting" title="Shared with all room participants">👥</span></h6>
-            <select id="estimateSetSelect" class="form-select form-select-sm mb-2" onchange="changeEstimateSet(this.value)">
+            <select id="estimateSetSelect" class="form-select form-select-sm mb-2" data-action-change="change-estimate-set">
                 <option value="fibonacci">Fibonacci</option>
                 <option value="modified-fibonacci">Modified Fibonacci</option>
                 <option value="t-shirt">T-Shirt</option>
@@ -369,29 +369,29 @@
             </select>
             <div id="customEstimatesDiv" style="display:none;">
                 <input type="text" id="customEstimatesInput" class="form-control form-control-sm mb-1" placeholder="1,2,3,5,8..." />
-                <button class="btn btn-sm btn-primary w-100" onclick="applyCustomEstimates()">Apply</button>
+                <button class="btn btn-sm btn-primary w-100" data-action-click="apply-custom-estimates">Apply</button>
             </div>
         </div>
 
         <div class="control-group">
             <h6 class="control-title">⏱️ Timer</h6>
             <div class="d-flex gap-1 flex-wrap mb-2">
-                <button class="btn btn-sm btn-outline-primary" onclick="startTimer(30)">30s</button>
-                <button class="btn btn-sm btn-outline-primary" onclick="startTimer(60)">1m</button>
-                <button class="btn btn-sm btn-outline-primary" onclick="startTimer(90)">90s</button>
-                <button class="btn btn-sm btn-outline-primary" onclick="startTimer(180)">3m</button>
-                <button class="btn btn-sm btn-outline-primary" onclick="startTimer(300)">5m</button>
+                <button class="btn btn-sm btn-outline-primary" data-action-click="start-timer">30s</button>
+                <button class="btn btn-sm btn-outline-primary" data-action-click="start-timer-2">1m</button>
+                <button class="btn btn-sm btn-outline-primary" data-action-click="start-timer-3">90s</button>
+                <button class="btn btn-sm btn-outline-primary" data-action-click="start-timer-4">3m</button>
+                <button class="btn btn-sm btn-outline-primary" data-action-click="start-timer-5">5m</button>
             </div>
-            <button class="btn btn-sm btn-outline-danger w-100" onclick="stopTimer()">⏹️ Stop Timer</button>
+            <button class="btn btn-sm btn-outline-danger w-100" data-action-click="stop-timer">⏹️ Stop Timer</button>
         </div>
 
         <div class="control-group">
             <h6 class="control-title">🔊 Sounds</h6>
             <div class="d-flex flex-wrap gap-1 mb-2">
-                <button class="btn btn-sm btn-outline-secondary" onclick="playSound('bell')" title="Bell">🔔</button>
-                <button class="btn btn-sm btn-outline-secondary" onclick="playSound('fanfare')" title="Fanfare">🎉</button>
-                <button class="btn btn-sm btn-outline-secondary" onclick="playSound('drumroll')" title="Drumroll">🥁</button>
-                <button class="btn btn-sm btn-outline-secondary" onclick="playSound('airhorn')" title="Air Horn">📯</button>
+                <button class="btn btn-sm btn-outline-secondary" data-action-click="play-sound" title="Bell">🔔</button>
+                <button class="btn btn-sm btn-outline-secondary" data-action-click="play-sound-2" title="Fanfare">🎉</button>
+                <button class="btn btn-sm btn-outline-secondary" data-action-click="play-sound-3" title="Drumroll">🥁</button>
+                <button class="btn btn-sm btn-outline-secondary" data-action-click="play-sound-4" title="Air Horn">📯</button>
             </div>
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="soundBroadcastCheck" />
@@ -400,7 +400,7 @@
         </div>
 
         <div class="control-group">
-            <button class="btn btn-sm btn-outline-secondary w-100" onclick="exportCSV()">📥 Export CSV</button>
+            <button class="btn btn-sm btn-outline-secondary w-100" data-action-click="export-csv">📥 Export CSV</button>
         </div>
         </div><!-- end #roomControlsPanel -->
         <div id="wgt-zone-R-bot" class="wgt-dock-zone" title="Drop here to dock"></div>
@@ -412,21 +412,21 @@
 
 <!-- Chat Panel (collapsible bottom) -->
 <div class="chat-panel" id="chatPanel">
-    <div class="chat-header" onclick="toggleChat()">
+    <div class="chat-header" data-action-click="toggle-chat">
         💬 Chat <span id="chatToggleIcon">▼</span>
     </div>
     <div class="chat-body" id="chatBody" style="display:none;">
         <div id="chatMessages" class="chat-messages"></div>
         <div class="chat-input-row">
             <input type="text" id="chatInput" class="form-control form-control-sm" placeholder="Type a message..." maxlength="500" />
-            <button class="btn btn-sm btn-primary" onclick="sendChat()">Send</button>
+            <button class="btn btn-sm btn-primary" data-action-click="send-chat">Send</button>
         </div>
     </div>
 </div>
 
 <!-- Mobile Bottom Navigation Bar -->
 <nav class="mobile-bottom-nav d-lg-none" id="mobileBottomNav">
-    <button class="mobile-nav-btn" onclick="toggleMobilePanel('controls')" id="mobileControlsBtn">
+    <button class="mobile-nav-btn" data-action-click="toggle-mobile-panel" id="mobileControlsBtn">
         <span class="mobile-nav-icon">⚙️</span>
         <span class="mobile-nav-label">Controls</span>
     </button>
@@ -444,11 +444,11 @@
                 <div id="pinModalMsg" class="text-muted small mb-2" style="display:none;"></div>
                 <input id="pinInput" type="password" inputmode="numeric" class="form-control form-control-sm"
                        maxlength="8" placeholder="Enter PIN (blank to remove)"
-                       onkeydown="if(event.key==='Enter') submitPin()">
+                       data-action-keydown="submit-pin">
             </div>
             <div class="modal-footer py-1 gap-2">
                 <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button class="btn btn-sm btn-primary" onclick="submitPin()" id="pinSubmitBtn">Set PIN</button>
+                <button class="btn btn-sm btn-primary" data-action-click="submit-pin-2" id="pinSubmitBtn">Set PIN</button>
             </div>
         </div>
     </div>
@@ -633,7 +633,7 @@
     // Manual cache-bust constant — bump when room-scene-3d.js (or its module-graph
     // dependencies under /lib/three/) changes; asp-append-version can't run inside
     // a dynamic import() specifier.
-    window._RS3D_VERSION = 'media-session-1';
+    window._RS3D_VERSION = 'ui-actions-1';
     window._rs3dEnsure = (function () {
         var p = null;
         return function () {

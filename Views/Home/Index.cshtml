@@ -6,11 +6,11 @@
 <div class="lobby-container" id="estimation-lobby" data-invite-room="@inviteRoom">
     <div class="lobby-card">
         <div class="lobby-header text-center" style="position:relative;">
-            <button class="btn btn-sm btn-outline-secondary" style="position:absolute;top:0;right:0;" onclick="openSettingsModal()" title="Settings">⚙️</button>
-            <a href="#" onclick="event.preventDefault(); openSettingsModal('about');" title="About Estimation Station" style="display:inline-block;">
+            <button class="btn btn-sm btn-outline-secondary" style="position:absolute;top:0;right:0;" data-action-click="open-settings-modal" title="Settings">⚙️</button>
+            <a href="#" data-action-click="open-settings-modal-2" title="About Estimation Station" style="display:inline-block;">
                 <img src="/images/estimationStation_logo.png" alt="Estimation Station Logo" class="img-fluid mb-2" style="max-width:180px;" />
             </a>
-            <h1 class="lobby-title" style="cursor:pointer;" onclick="openSettingsModal('about')">EstimationStation</h1>
+            <h1 class="lobby-title" style="cursor:pointer;" data-action-click="open-settings-modal-3">EstimationStation</h1>
             <p class="lobby-subtitle">Collaborative Planning Poker for your team</p>
             @if (!string.IsNullOrWhiteSpace(inviteRoom))
             {
@@ -44,7 +44,7 @@
                 <div class="tab-content room-tab-content">
                     <div class="tab-pane fade show active" id="createPanel" role="tabpanel">
                         <input type="text" id="createRoomName" class="form-control mb-3" placeholder="Room name..." maxlength="50" />
-                        <button class="btn btn-primary w-100" id="createBtn" onclick="createRoom()">
+                        <button class="btn btn-primary w-100" id="createBtn" data-action-click="create-room">
                             ✨ Create Room
                         </button>
                     </div>
@@ -52,16 +52,16 @@
                         <input type="text" id="joinRoomName" class="form-control mb-2" placeholder="Room name..." maxlength="50" />
                         <div class="mb-3">
                             <a href="#" class="small text-muted text-decoration-none" id="join-pin-toggle"
-                               onclick="event.preventDefault();var w=document.getElementById('join-pin-wrap');w.classList.toggle('d-none');this.textContent=w.classList.contains('d-none')?'🔒 Room has a PIN?':'🔒 Hide PIN field';">
+                               data-action-click="contains">
                                 🔒 Room has a PIN?
                             </a>
                             <div id="join-pin-wrap" class="d-none mt-1">
                                 <input type="password" inputmode="numeric" id="joinPinInput" class="form-control form-control-sm"
                                        placeholder="Enter PIN (4–8 digits)" maxlength="8"
-                                       onkeydown="if(event.key==='Enter') joinRoom();" />
+                                       data-action-keydown="join-room" />
                             </div>
                         </div>
-                        <button class="btn btn-secondary w-100" id="joinBtn" onclick="joinRoom()">
+                        <button class="btn btn-secondary w-100" id="joinBtn" data-action-click="join-room-2">
                             🚪 Join Room
                         </button>
                     </div>
