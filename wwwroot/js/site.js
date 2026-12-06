@@ -306,7 +306,7 @@ function tabAllOff(tabId) {
 function tabResetDefaults(tabId) {
     if (!confirm('Reset this tab to defaults?')) return;
     var keysToRemove = {
-        'tab-visual':      ['es_cardFontSize','es_compactMode','es_showConfidence'],
+        'tab-visual':      ['es_cardFontSize','es_compactMode','es_showConfidence','es_liteMode'],
         'tab-audio':       ['es_allSoundsOff','es_timerAudio','es_ambientAudio','es_soundReceiveSettings','es_voiceSettings'],
         'tab-seasons':     Object.keys(localStorage).filter(function(k) { return k.startsWith('sea_') || k.startsWith('cel-seasonal') || k === 'es_seaFreq'; }),
         'tab-celebration': Object.keys(localStorage).filter(function(k) { return k.startsWith('es_celebration') || k.startsWith('cel-') && !k.startsWith('cel-seasonal'); }),
@@ -597,7 +597,22 @@ function loadTheme() {
     applyTheme(saved);
 }
 
-document.addEventListener('DOMContentLoaded', function() { loadTheme(); applyCardFontSize(); applyCompactMode(); });
+document.addEventListener('DOMContentLoaded', function() {
+    loadTheme();
+    applyCardFontSize();
+    applyCompactMode();
+    const lite = document.getElementById('mobile-lite-toggle');
+    if (lite) {
+        lite.addEventListener('change', () => localStorage.setItem('es_liteMode', lite.checked ? '1' : '0'));
+        document.getElementById('settingsModal')?.addEventListener('show.bs.modal', () => {
+            lite.checked = localStorage.getItem('es_liteMode') === '1';
+        });
+    }
+});
+
+function isMobileLiteMode() {
+    return matchMedia('(max-width: 600px)').matches && localStorage.getItem('es_liteMode') === '1';
+}
 
 function applyCompactMode() {
     var compact = localStorage.getItem('es_compactMode') === '1';

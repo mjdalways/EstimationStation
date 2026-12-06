@@ -23,6 +23,7 @@
         <div id="wgt-zone-L-top" class="wgt-dock-zone" title="Drop here to dock"></div>
         <div class="stories-panel" id="storiesPanel">
             <div id="sidebar-resize-handle" aria-hidden="true"></div>
+            <div id="stories-sheet-handle" class="stories-sheet-handle"></div>
             <div class="stories-collapse-header d-none d-md-flex" onclick="toggleStoriesPanel()" title="Collapse / expand stories panel">
                 <span class="scp-icon" id="storiesToggleIcon">⟨</span>
                 <span class="scp-label">📋 Stories</span>
@@ -437,7 +438,7 @@
             </div>
             <div class="modal-body py-2">
                 <div id="pinModalMsg" class="text-muted small mb-2" style="display:none;"></div>
-                <input id="pinInput" type="password" class="form-control form-control-sm"
+                <input id="pinInput" type="password" inputmode="numeric" class="form-control form-control-sm"
                        maxlength="8" placeholder="Enter PIN (blank to remove)"
                        onkeydown="if(event.key==='Enter') submitPin()">
             </div>
@@ -449,7 +450,7 @@
     </div>
 </div>
 
-<div id="storiesPanelBackdrop" onclick="_closeStoriesSheet()"></div>
+<div id="storiesPanelBackdrop"></div>
 
 @section Scripts {
 <script>

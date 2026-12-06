@@ -207,8 +207,10 @@ function triggerCelebration() {
             });
         }
     }
-    if (effective.enableConfetti)  triggerConfetti(effective);
-    if (effective.enableFireworks) triggerFireworks(effective);
+    if (!isMobileLiteMode()) {
+        if (effective.enableConfetti) triggerConfetti(effective);
+        if (effective.enableFireworks) triggerFireworks(effective);
+    }
     if (effective.enableBalloons)  triggerBalloons(effective);
 }
 
@@ -219,6 +221,7 @@ function triggerStreakCelebration(streak) {
     const s = getCelebrationSettings();
     if (!s.streakEnabled) return;
     _showStreakToast(streak);
+    if (isMobileLiteMode()) return;
     if (typeof confetti !== 'undefined') {
         const boost = Math.min(streak * 35, 250);
         confetti({ particleCount: boost, spread: 110, startVelocity: 45, origin: { x: 0.5, y: 0.35 },

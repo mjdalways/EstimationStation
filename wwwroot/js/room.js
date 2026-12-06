@@ -1915,6 +1915,20 @@ function _closeStoriesSheet() {
 (function() {
     var backdrop = document.getElementById('storiesPanelBackdrop');
     if (backdrop) backdrop.addEventListener('click', _closeStoriesSheet);
+    const handle = document.getElementById('stories-sheet-handle');
+    if (!handle) return;
+    let drag;
+    handle.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || !matchMedia('(max-width: 600px)').matches) return;
+        drag = { id: event.pointerId, y: event.clientY };
+        handle.setPointerCapture(event.pointerId);
+    });
+    handle.addEventListener('pointerup', event => {
+        if (drag?.id === event.pointerId && event.clientY - drag.y > 42) _closeStoriesSheet();
+        drag = null;
+    });
+    handle.addEventListener('pointercancel', () => { drag = null; });
+    matchMedia('(max-width: 600px)').addEventListener('change', _closeStoriesSheet);
 })();
 
 (function() {
@@ -3606,7 +3620,7 @@ function _qTryDesktopNotify(stats) {
 // ============================================================
 function _sequentialReveal(votes, stats) {
     const cs = typeof getCelebrationSettings === 'function' ? getCelebrationSettings() : {};
-    const useSuspense  = cs.suspenseReveal !== false;
+    const useSuspense  = cs.suspenseReveal !== false && !isMobileLiteMode();
     // N3: room-level setting takes precedence over per-client preference
     const useOrdering  = roomState.revealMajorityFirst !== false;
 

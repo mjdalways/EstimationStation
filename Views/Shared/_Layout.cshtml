@@ -570,6 +570,11 @@
                         <!-- W1/W2: Compact mode -->
                         <div class="mb-3">
                             <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="mobile-lite-toggle" />
+                                <label class="form-check-label" for="mobile-lite-toggle">Lite mode on phones</label>
+                                <div class="form-text">Skip confetti, fireworks and slot-machine reveals on narrow screens.</div>
+                            </div>
+                            <div class="form-check form-switch mb-2">
                                 <input class="form-check-input" type="checkbox" id="compact-mode-toggle"
                                     onchange="localStorage.setItem('es_compactMode',this.checked?'1':'0'); applyCompactMode();" />
                                 <label class="form-check-label" for="compact-mode-toggle">Compact participant cards</label>
@@ -1656,6 +1661,10 @@
 
                         <!-- Recent changes -->
                         <h6 class="fw-bold mb-2">📋 What's New</h6>
+                        <p class="mb-2"><strong>12/6/2026 (225)</strong></p>
+                        <ul class="mb-2">
+                            <li>On phones, swipe down on the Stories handle to dismiss the sheet, use larger vote targets, or turn on Lite mode under Visual settings.</li>
+                        </ul>
                         <p class="mb-2"><strong>12/6/2026 (224)</strong></p>
                         <ul class="mb-2">
                             <li>Look for Five Letters, Letter Hive and Four Groups in the games menu, and Quiz Countdown and Shark Approach in Timer Audio. Existing puzzle progress and saved audio choices carry over.</li>
