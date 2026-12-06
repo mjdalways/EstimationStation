@@ -1100,6 +1100,40 @@ public class PokerHub : Hub
         return sent;
     }
 
+    public async Task DrawRoomIcon(int color, int[] cells)
+    {
+        var room = GetSetupRoom();
+        if (color is < 0 or > 8 || cells is not { Length: > 0 and <= 64 }
+            || cells.Any(cell => cell is < 0 or >= 256)) throw new HubException("Invalid pixel stroke.");
+        if (RateLimited("drawIcon", TimeSpan.FromMilliseconds(35))) return;
+        int[] snapshot;
+        long version;
+        lock (room)
+        {
+            if (!room.Participants.Any(p => p.ConnectionId == Context.ConnectionId)) return;
+            if (room.RoomIconPixels is not { Length: 256 }) room.RoomIconPixels = new int[256];
+            foreach (var cell in cells) room.RoomIconPixels[cell] = color;
+            snapshot = room.RoomIconPixels.ToArray();
+            version = ++room.RoomIconDesignVersion;
+            _roomService.SaveRoom(room);
+        }
+        await Clients.Group(room.Name).SendAsync("RoomIconDesignUpdated", snapshot, version);
+    }
+
+    public async Task ClearRoomIconDesign()
+    {
+        var room = GetSetupRoom();
+        long version;
+        lock (room)
+        {
+            EnsureSetupHost(room);
+            room.RoomIconPixels = null;
+            version = ++room.RoomIconDesignVersion;
+            _roomService.SaveRoom(room);
+        }
+        await Clients.Group(room.Name).SendAsync("RoomIconDesignUpdated", (int[]?)null, version);
+    }
+
     public async Task AddStory(string title)
     {
         var roomName = _roomService.GetRoomForConnection(Context.ConnectionId);
@@ -6030,6 +6064,8 @@ public class PokerHub : Hub
                 petEnabled = room.PetEnabled,
                 planningOnly = room.PlanningOnly,
                 reflectionBoardCode = room.ReflectionBoardCode,
+                roomIconPixels = room.RoomIconPixels?.ToArray(),
+                roomIconDesignVersion = room.RoomIconDesignVersion,
                 roomPushKey = _roomPush.PublicKey,
                 roomPushSubscribed = room.PushSubscriptions.Any(s => s.BrowserKeyHash == RoomPushBrowserKey(room, requestingConnectionId)),
                 pet = PetPayload(room),

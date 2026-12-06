@@ -43,6 +43,8 @@ public class Room
     // AP1: room identity icon — either an emoji glyph or a data: URL image. Shown in the
     // navbar + browser tab. Host-set, broadcast to everyone.
     public string? RoomIcon { get; set; }
+    public int[]? RoomIconPixels { get; set; }
+    public long RoomIconDesignVersion { get; set; }
     // Room Scene: per-chair position overrides (JSON map idx -> {x,z}) when chairs are
     // dragged off their default ring. Whole-map sync, like the furniture layout.
     public string? ChairPositionsJson { get; set; }

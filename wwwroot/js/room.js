@@ -679,6 +679,7 @@ async function initSignalR() {
 // ============================================================
 function registerHandlers() {
     connection.on('PlanningOnlyUpdated', _applyPlanningOnly);
+    connection.on('RoomIconDesignUpdated', (pixels, version) => window.RoomIconDesigner?.load(pixels, version));
     connection.on('ReflectionBoardUpdated', _applyReflectionBoard);
     connection.on('RoomState', (state) => {
         _openRoomMediaSession();
@@ -800,6 +801,7 @@ function registerHandlers() {
         if (window.Leaderboard && Leaderboard.loadState) Leaderboard.loadState(state);
         _applyDailyBadges(state.dailyBadges || {});
         _applyRoomIcon(state.roomIcon || null);
+        window.RoomIconDesigner?.load(state.roomIconPixels, state.roomIconDesignVersion, true);
 
         // ---- Feature 11 -------------------------------------------------------------
         // P1: the whole point — history now arrives with the state, so Hall of Fame and

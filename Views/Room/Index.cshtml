@@ -14,6 +14,7 @@
     </span>
     <button class="btn btn-sm btn-outline-info" data-action-click="copy-invite-link" title="Copy room invite link">🔗 Invite</button>
     <a class="btn btn-sm btn-outline-info" asp-route="room-join-card" asp-route-roomName="@Model.RoomName" target="_blank" rel="noopener">Print QR card</a>
+    <button type="button" class="btn btn-sm btn-outline-light" id="designRoomIcon">Design icon</button>
     <button class="btn btn-sm btn-outline-light" data-action-click="prompt-rename" title="Change display name">✏️</button>
     <button class="btn btn-sm btn-outline-warning" data-action-click="leave-room">🚪 Leave</button>
 </div>
@@ -645,6 +646,7 @@
 <script src="~/js/room.js" asp-append-version="true"></script>
 <script src="~/js/room-setup.js" asp-append-version="true"></script>
 <script src="~/js/room-push.js" asp-append-version="true"></script>
+<script src="~/js/room-icon-designer.js" asp-append-version="true"></script>
 <!-- Three.js r0.184.0 ES modules — served locally; addons resolve via the import map.
      The ! opt-out keeps ImportMapTagHelper (net10 MVC) from stripping the type attribute. -->
 <!script type="importmap" nonce="@((string?)Context.Items["ScriptNonce"])">
