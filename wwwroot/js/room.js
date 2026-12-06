@@ -219,19 +219,46 @@ window.RoomSceneNet = {
 // session (host role, chair) after a reconnect; someone else using the same display name can't.
 var _participantKeyMem = null;
 function _participantKey() {
+    if (_participantKeyMem) return _participantKeyMem;
     try {
         var k = localStorage.getItem('es_participantKey');
         if (!k) {
             k = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
                 : Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+            _participantKeyMem = k;
             localStorage.setItem('es_participantKey', k);
         }
         return k;
     } catch (e) {
-        if (!_participantKeyMem) _participantKeyMem = String(Math.random()).slice(2) + Date.now();
+        if (!_participantKeyMem && window.crypto) {
+            _participantKeyMem = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+        }
         return _participantKeyMem;
     }
 }
+
+let _mediaSessionConnection;
+function _openRoomMediaSession() {
+    const connectionId = myConnectionId;
+    if (_mediaSessionConnection === connectionId && window.roomMediaReady) return;
+    _mediaSessionConnection = connectionId;
+    const url = '/api/rooms/' + encodeURIComponent(ROOM_CONFIG.roomName) + '/window-media/session';
+    window.roomMediaReady = fetch(url, {
+        method: 'POST',
+        headers: { 'X-Room-Connection': connectionId, 'X-Room-Browser': _participantKey() || '' }
+    }).then(response => response.ok).catch(() => false).then(authorized => {
+        if (!authorized && _mediaSessionConnection === connectionId) _mediaSessionConnection = null;
+        return authorized;
+    });
+}
+
+window.roomMediaFetch = async function (suffix = '', options = {}) {
+    if (connection?.state === signalR.HubConnectionState.Connected) _openRoomMediaSession();
+    await window.roomMediaReady;
+    return fetch('/api/rooms/' + encodeURIComponent(ROOM_CONFIG.roomName) + '/window-media' + suffix, {
+        ...options, headers: { ...options.headers, 'X-Room-Connection': myConnectionId }
+    });
+};
 
 // AP1: room identity icon. Host sets; everyone applies to the navbar badge + favicon.
 window.setRoomIcon = function (icon) {
@@ -649,6 +676,7 @@ async function initSignalR() {
 // ============================================================
 function registerHandlers() {
     connection.on('RoomState', (state) => {
+        _openRoomMediaSession();
         // P3 (Feature9): rooms are in-memory server-side — a restart during an outage
         // recreates an EMPTY room on rejoin. Heuristic: we just came back from a real
         // outage and the fresh snapshot has only me where the room previously had others.

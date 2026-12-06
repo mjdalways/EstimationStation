@@ -446,7 +446,9 @@ window.THREE = THREE;
     }
 
     // ── Room geometry ─────────────────────────────────────────
+    var _windowBuildVersion = 0;
     function _buildRoom() {
+        _windowBuildVersion++;
         var pal = PAL[_cfg.preset] || PAL.conference;
         _winAnims = [];   // dropped meshes from any previous build are no longer animated
         // Dispose any live GIF textures from the previous build.
@@ -544,7 +546,16 @@ window.THREE = THREE;
             // backdrop's zb, which is set back for depth) — at zb the image/video
             // plane is much smaller than the frame opening from an angle, so the
             // void behind the frame was visible around its edges.
-            _buildCustomWindowMedia(_src, _mime, OW, OH, cy, zWall + 0.01);
+            if (_cfg.windowMediaId && window.roomMediaReady) {
+                var buildVersion = _windowBuildVersion;
+                window.roomMediaReady.then(function () {
+                    if (_scene && buildVersion === _windowBuildVersion) {
+                        _buildCustomWindowMedia(_src, _mime, OW, OH, cy, zWall + 0.01);
+                    }
+                });
+            } else {
+                _buildCustomWindowMedia(_src, _mime, OW, OH, cy, zWall + 0.01);
+            }
         } else {
             // Large sky backdrop, wider/taller than the opening so the view reads as open sky.
             var sky = new THREE.Mesh(new THREE.PlaneGeometry(OW * 1.8, OH * 2.4),

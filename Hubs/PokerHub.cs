@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.SignalR;
 using EstimationStation.Models;
 using EstimationStation.Services;
 using EstimationStation.Data;
@@ -92,19 +92,6 @@ public class PokerHub : Hub
 
         var room = _roomService.GetOrCreateRoom(roomName);
 
-        // PIN check — skip for the very first joiner (they set the PIN after joining).
-        // Known/accepted tradeoff (review B9): once a room empties (last participant leaves)
-        // or the server restarts, the next joiner is treated as "first" and bypasses the PIN,
-        // becoming host. Rooms are ephemeral and PIN is a casual deterrent, not an auth
-        // boundary, so this is intentional rather than enforcing the PIN unconditionally.
-        if (room.Participants.Count > 0 && room.Pin != null && room.Pin != pin)
-        {
-            await Clients.Caller.SendAsync("Error", "PIN_REQUIRED");
-            return;
-        }
-
-        _roomService.MapConnection(Context.ConnectionId, roomName);
-
         // Cap display name length server-side (client maxlength is advisory only)
         userName = string.IsNullOrWhiteSpace(userName) ? "Anonymous" : userName.Trim();
         if (userName.Length > 50) userName = userName[..50];
@@ -120,70 +107,82 @@ public class PokerHub : Hub
         bool hostReclaimed = false;
         var staleConnectionIds = new List<string>();
         var reKeyedChairs = new List<(int Idx, string? Color)>();
-        lock (room)
+        if (!TryJoin())
         {
-            bool midVote = !room.VotesRevealed && room.Participants.Any(p => !p.IsObserver && p.Vote != null);
-            participant.IsGhost = room.GhostModeEnabled && midVote;
+            await Clients.Caller.SendAsync("Error", "PIN_REQUIRED");
+            return;
+        }
 
-            // Reconcile a previous session for the same display name (e.g. closing and
-            // reopening a tab): carry the old session's avatar over to the new connection,
-            // re-key its chair claim and host status, and drop the stale entry — otherwise
-            // a doppelganger lingers (with a non-interactive chair claim) until SignalR's
-            // disconnect detection eventually catches up.
-            // Only the same browser (matching participant key) may take over a name's old
-            // session. Someone else using a taken name is renamed instead, so knowing a
-            // display name never gives away the host role.
-            bool IsMine(Participant p) => participantKey != null && p.Key == participantKey;
-            if (room.Participants.Any(p => p.Name == userName && p.ConnectionId != Context.ConnectionId && !IsMine(p)))
+        bool TryJoin()
+        {
+            lock (room)
             {
-                string baseName = userName.Length > 44 ? userName[..44] : userName;
-                for (int n = 2; ; n++)
+                if (room.Pin != null && room.Pin != pin) return false;
+                _roomService.MapConnection(Context.ConnectionId, roomName);
+                bool midVote = !room.VotesRevealed && room.Participants.Any(p => !p.IsObserver && p.Vote != null);
+                participant.IsGhost = room.GhostModeEnabled && midVote;
+
+                // Reconcile a previous session for the same display name (e.g. closing and
+                // reopening a tab): carry the old session's avatar over to the new connection,
+                // re-key its chair claim and host status, and drop the stale entry — otherwise
+                // a doppelganger lingers (with a non-interactive chair claim) until SignalR's
+                // disconnect detection eventually catches up.
+                // Only the same browser (matching participant key) may take over a name's old
+                // session. Someone else using a taken name is renamed instead, so knowing a
+                // display name never gives away the host role.
+                bool IsMine(Participant p) => participantKey != null && p.Key == participantKey;
+                if (room.Participants.Any(p => p.Name == userName && p.ConnectionId != Context.ConnectionId && !IsMine(p)))
                 {
-                    var candidate = $"{baseName} ({n})";
-                    if (!room.Participants.Any(p => p.Name == candidate && p.ConnectionId != Context.ConnectionId && !IsMine(p)))
+                    string baseName = userName.Length > 44 ? userName[..44] : userName;
+                    for (int n = 2; ; n++)
                     {
-                        userName = candidate;
-                        participant.Name = candidate;
-                        break;
+                        var candidate = $"{baseName} ({n})";
+                        if (!room.Participants.Any(p => p.Name == candidate && p.ConnectionId != Context.ConnectionId && !IsMine(p)))
+                        {
+                            userName = candidate;
+                            participant.Name = candidate;
+                            break;
+                        }
                     }
                 }
-            }
 
-            foreach (var stale in room.Participants.Where(p => p.Name == userName && p.ConnectionId != Context.ConnectionId && IsMine(p)).ToList())
-            {
-                room.Participants.Remove(stale);
-                staleConnectionIds.Add(stale.ConnectionId);
-                if (!string.IsNullOrEmpty(stale.AvatarData)) participant.AvatarData = stale.AvatarData;
-
-                foreach (var kv in room.ChairClaims.Where(kv => kv.Value.ConnectionId == stale.ConnectionId).ToList())
+                foreach (var stale in room.Participants.Where(p => p.Name == userName && p.ConnectionId != Context.ConnectionId && IsMine(p)).ToList())
                 {
-                    room.ChairClaims[kv.Key] = new ChairClaim
+                    room.Participants.Remove(stale);
+                    staleConnectionIds.Add(stale.ConnectionId);
+                    if (!string.IsNullOrEmpty(stale.AvatarData)) participant.AvatarData = stale.AvatarData;
+
+                    foreach (var kv in room.ChairClaims.Where(kv => kv.Value.ConnectionId == stale.ConnectionId).ToList())
                     {
-                        ConnectionId = Context.ConnectionId,
-                        Name = userName,
-                        Color = kv.Value.Color
-                    };
-                    reKeyedChairs.Add((kv.Key, kv.Value.Color));
+                        room.ChairClaims[kv.Key] = new ChairClaim
+                        {
+                            ConnectionId = Context.ConnectionId,
+                            Name = userName,
+                            Color = kv.Value.Color
+                        };
+                        reKeyedChairs.Add((kv.Key, kv.Value.Color));
+                    }
+
+                    if (room.HostConnectionId == stale.ConnectionId)
+                    {
+                        room.HostConnectionId = Context.ConnectionId;
+                        hostReclaimed = true;
+                    }
                 }
 
-                if (room.HostConnectionId == stale.ConnectionId)
+                room.Participants.RemoveAll(p => p.ConnectionId == Context.ConnectionId);
+                room.Participants.Add(participant);
+                room.LastActivity = DateTime.UtcNow;
+
+                // AD1 — Set host to first joiner; also reclaim if the previous host is no longer present
+                bool hostPresent = !string.IsNullOrEmpty(room.HostConnectionId)
+                    && room.Participants.Any(p => p.ConnectionId == room.HostConnectionId);
+                if (!hostPresent)
                 {
                     room.HostConnectionId = Context.ConnectionId;
                     hostReclaimed = true;
                 }
-            }
-
-            room.Participants.RemoveAll(p => p.ConnectionId == Context.ConnectionId);
-            room.Participants.Add(participant);
-            room.LastActivity = DateTime.UtcNow;
-
-            // AD1 — Set host to first joiner; also reclaim if the previous host is no longer present
-            bool hostPresent = !string.IsNullOrEmpty(room.HostConnectionId)
-                && room.Participants.Any(p => p.ConnectionId == room.HostConnectionId);
-            if (!hostPresent)
-            {
-                room.HostConnectionId = Context.ConnectionId;
-                hostReclaimed = true;
+                return true;
             }
         }
 
