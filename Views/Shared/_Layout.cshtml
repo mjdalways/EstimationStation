@@ -1634,7 +1634,7 @@
                                 <tr><td><kbd>Esc</kbd></td><td>Exit walk mode</td></tr>
                             </tbody>
                         </table>
-                        <script>
+                        <script nonce="@((string?)Context.Items["ScriptNonce"])">
                         (function(){
                             function _updateWalkShortcutsTable() {
                                 if (!window.RoomScene || !RoomScene.getConfig) return;
@@ -3115,7 +3115,7 @@
                             <button type="button" id="rs-window-media-del" class="btn btn-sm btn-outline-danger mt-1 d-none" data-action-click="rs-window-media-delete" title="Delete the selected media from this room">🗑️ Delete selected</button>
                         </div>
                     </div>
-                    <script>
+                    <script nonce="@((string?)Context.Items["ScriptNonce"])">
                     window._rsWindowImageUpload = function(input){
                         var f = input.files && input.files[0]; if(!f) return;
                         var isVideo = /^video\/(mp4|webm)$/.test(f.type);
@@ -3365,7 +3365,7 @@
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-action-click="set-room-icon">Clear</button>
                 </div>
             </div>
-            <script>
+            <script nonce="@((string?)Context.Items["ScriptNonce"])">
             (function(){
                 var icons = ['🃏','🚀','🎯','🧠','☕','🌊','🎲','🏆','🔥','⚡','🦄','🐝','🍕','🛸','🎸','🌟','🧩','📈'];
                 var grid = document.getElementById('rs-icon-grid');
@@ -3479,7 +3479,7 @@
                 <div id="rs-keybinds" class="d-flex flex-wrap gap-2"></div>
                 <button type="button" class="btn btn-sm btn-link p-0 mt-2" data-action-click="rs-reset-key-binds">Reset to defaults</button>
             </div>
-            <script>
+            <script nonce="@((string?)Context.Items["ScriptNonce"])">
             (function(){
                 window._rsKeyActions = [['forward','Forward'],['back','Back'],['left','Left'],['right','Right'],['jump','Jump'],['crouch','Crouch'],['interact','Interact'],['walk','Toggle walk'],['camToggle','1st/3rd person']];
                 // Keys that are reserved by the page and will conflict with walk bindings.
@@ -3746,7 +3746,7 @@
        interrupt an animation mid-flight. It draws nothing until a room sends it a pet. *@
     <script src="~/js/pet.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
-    <script>
+    <script nonce="@((string?)Context.Items["ScriptNonce"])">
         // Register service worker for PWA
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW registration failed:', err));

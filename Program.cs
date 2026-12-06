@@ -3,6 +3,7 @@ using EstimationStation.Controllers;
 using EstimationStation.Hubs;
 using EstimationStation.Services;
 using System.Net;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.SignalR;
@@ -112,8 +113,13 @@ app.Use((ctx, next) =>
     ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
     ctx.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     ctx.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-    // Not a full script policy: the pages still have inline scripts and onclick handlers. This part needs no page changes.
-    ctx.Response.Headers["Content-Security-Policy"] = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'";
+    var nonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(18));
+    ctx.Items["ScriptNonce"] = nonce;
+    const string baseline = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src-attr 'none'";
+    var scriptPolicy = $"{baseline}; script-src 'self' 'nonce-{nonce}'; worker-src 'self'";
+    var enforceScripts = app.Configuration.GetValue<bool>("Security:EnforceScriptPolicy");
+    ctx.Response.Headers["Content-Security-Policy"] = enforceScripts ? scriptPolicy : baseline;
+    if (!enforceScripts) ctx.Response.Headers["Content-Security-Policy-Report-Only"] = scriptPolicy;
     return next(ctx);
 });
 app.UseAuthorization();

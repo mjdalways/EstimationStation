@@ -457,7 +457,7 @@
 <div id="storiesPanelBackdrop"></div>
 
 @section Scripts {
-<script>
+<script nonce="@((string?)Context.Items["ScriptNonce"])">
     const ROOM_CONFIG = {
         roomName: @Json.Serialize(Model.RoomName),
         playerName: @Json.Serialize(Model.PlayerName)
@@ -617,7 +617,7 @@
 <script src="~/js/room.js" asp-append-version="true"></script>
 <!-- Three.js r0.184.0 ES modules — served locally; addons resolve via the import map.
      The ! opt-out keeps ImportMapTagHelper (net10 MVC) from stripping the type attribute. -->
-<!script type="importmap">
+<!script type="importmap" nonce="@((string?)Context.Items["ScriptNonce"])">
 { "imports": {
     "three": "/lib/three/three.module.js",
     "three/addons/controls/OrbitControls.js": "/lib/three/OrbitControls.js",
@@ -626,7 +626,7 @@
     "three/addons/loaders/GLTFLoader.js": "/lib/three/GLTFLoader.js"
 } }
 </!script>
-<script>
+<script nonce="@((string?)Context.Items["ScriptNonce"])">
     // Lazy 3D (P7): the module graph (three.js + addons + models/textures) only loads
     // once the Room Scene panel is actually visible — room-scene.js calls _rs3dEnsure()
     // from _applyMode() when window.RS3D is missing and the panel isn't hidden.

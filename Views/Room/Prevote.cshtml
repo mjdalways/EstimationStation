@@ -44,7 +44,7 @@
 </div>
 
 @section Scripts {
-<script>
+<script nonce="@((string?)Context.Items["ScriptNonce"])">
 (function () {
     'use strict';
 
