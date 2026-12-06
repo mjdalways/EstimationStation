@@ -1661,6 +1661,10 @@
 
                         <!-- Recent changes -->
                         <h6 class="fw-bold mb-2">📋 What's New</h6>
+                        <p class="mb-2"><strong>12/6/2026 (227)</strong></p>
+                        <ul class="mb-2">
+                            <li>The lobby reuses its cached controls and waits for interaction before loading saved background audio.</li>
+                        </ul>
                         <p class="mb-2"><strong>12/6/2026 (226)</strong></p>
                         <ul class="mb-2">
                             <li>Hosts can switch the room to planning-only mode to hide the games, Room Scene and team pet for everyone.</li>
@@ -3743,7 +3747,19 @@
             navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW registration failed:', err));
         }
         // Restore ambient audio from saved settings
-        if (typeof applyAmbientFromSettings === 'function') applyAmbientFromSettings();
+        if (typeof applyAmbientFromSettings === 'function') {
+            if (window.ROOM_CONFIG) {
+                applyAmbientFromSettings();
+            } else {
+                const restoreLobbyAudio = () => {
+                    document.removeEventListener('pointerdown', restoreLobbyAudio);
+                    document.removeEventListener('keydown', restoreLobbyAudio);
+                    applyAmbientFromSettings();
+                };
+                document.addEventListener('pointerdown', restoreLobbyAudio);
+                document.addEventListener('keydown', restoreLobbyAudio);
+            }
+        }
         // Wraps test functions: applies body.test-mode so DOM effects render above modal (z-index > 1055)
         function runTest(fn) {
             document.body.classList.add('test-mode');
