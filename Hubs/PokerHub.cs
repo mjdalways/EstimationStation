@@ -904,6 +904,85 @@ public class PokerHub : Hub
         await Clients.Group(roomName).SendAsync("VibeUpdated", counts);
     }
 
+    public RoomSetup ExportRoomSetup()
+    {
+        var room = GetSetupRoom();
+        lock (room)
+        {
+            EnsureSetupHost(room);
+            var settings = new RoomSetupSettings(room.EstimateSet, room.CustomEstimates, room.TimerMode, room.AutoReveal,
+                room.RevealMajorityFirst, room.GhostModeEnabled, room.CountProxyVotes, room.PetEnabled, room.PlanningOnly);
+            var stories = room.Stories.Select(story => new RoomSetupStory(story.Title, story.Description, story.Notes,
+                story.JiraKey, story.JiraUrl, story.IssueType)).ToList();
+            return new RoomSetup(1, settings, stories);
+        }
+    }
+
+    public async Task<int> ImportRoomSetup(RoomSetup setup)
+    {
+        var room = GetSetupRoom();
+        if (setup is not { Version: 1, Settings: { } settings, Stories: { Count: <= 500 } stories }
+            || string.IsNullOrWhiteSpace(settings.EstimateSet) || !RoomService.EstimateSets.ContainsKey(settings.EstimateSet)
+            || settings.TimerMode is not ("auto" or "manual") || settings.CustomEstimates?.Length > 500
+            || stories.Any(s => s == null || string.IsNullOrWhiteSpace(s.Title) || s.Title.Length > 200
+                || s.Description?.Length > 5_000 || s.Notes?.Length > 2_000 || s.JiraKey?.Length > 80
+                || s.JiraUrl?.Length > 1_000 || s.IssueType?.Length > 80))
+            throw new HubException("This room setup file has an unsupported version or invalid values.");
+
+        string[] participants;
+        int added = 0;
+        lock (room)
+        {
+            EnsureSetupHost(room);
+            if (!room.VotesRevealed && room.Participants.Any(participant => participant.Vote != null))
+                throw new HubException("Finish or reset the current vote before importing room settings.");
+
+            var titles = room.Stories.Select(story => story.Title.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var story in stories)
+            {
+                var title = story.Title!.Trim();
+                if (!titles.Add(title)) continue;
+                var jiraUrl = Uri.TryCreate(story.JiraUrl, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps
+                    && url.UserInfo.Length == 0 && url.Host.EndsWith(".atlassian.net", StringComparison.OrdinalIgnoreCase)
+                    ? url.AbsoluteUri : null;
+                room.Stories.Add(new Story { Title = title, Description = story.Description, Notes = story.Notes,
+                    JiraKey = jiraUrl == null ? null : story.JiraKey, JiraUrl = jiraUrl, IssueType = story.IssueType });
+                added++;
+            }
+
+            room.EstimateSet = settings.EstimateSet.ToLowerInvariant();
+            room.CustomEstimates = settings.CustomEstimates;
+            if (room.TimerMode != settings.TimerMode)
+            {
+                room.TimerMode = settings.TimerMode;
+                room.ManualTimerElapsedMs = 0;
+                room.ManualTimerRunningSince = null;
+            }
+            room.AutoReveal = settings.AutoReveal;
+            room.RevealMajorityFirst = settings.RevealMajorityFirst;
+            room.GhostModeEnabled = settings.GhostMode;
+            room.CountProxyVotes = settings.CountProxyVotes;
+            room.PetEnabled = settings.PetEnabled;
+            room.PlanningOnly = settings.PlanningOnly;
+            participants = room.Participants.Select(participant => participant.ConnectionId).ToArray();
+            _roomService.SaveRoom(room);
+        }
+
+        await Task.WhenAll(participants.Select(id => Clients.Client(id).SendAsync("RoomState", BuildRoomState(room, id))));
+        return added;
+    }
+
+    private Room GetSetupRoom()
+    {
+        var name = _roomService.GetRoomForConnection(Context.ConnectionId);
+        return (name == null ? null : _roomService.GetRoom(name)) ?? throw new HubException("Join a room first.");
+    }
+
+    private void EnsureSetupHost(Room room)
+    {
+        if (room.HostConnectionId != Context.ConnectionId) throw new HubException("Only the room host can manage room setup.");
+    }
+
     public async Task AddStory(string title)
     {
         var roomName = _roomService.GetRoomForConnection(Context.ConnectionId);

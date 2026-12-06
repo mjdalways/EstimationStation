@@ -332,6 +332,7 @@
             </div>
             <!-- AD2: Host-only settings lock selector -->
             <div id="host-lock-section" data-host-only style="display:none;">
+                <button type="button" id="roomSetupButton" class="btn btn-sm btn-outline-primary mb-2">Room setup files</button>
                 <div class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" id="planningOnlyCheck" />
                     <label class="form-check-label" for="planningOnlyCheck">Planning-only room</label>
@@ -615,6 +616,7 @@
 <script src="~/js/room-scene-store.js" asp-append-version="true"></script>
 <script src="~/js/room-scene.js" asp-append-version="true"></script>
 <script src="~/js/room.js" asp-append-version="true"></script>
+<script src="~/js/room-setup.js" asp-append-version="true"></script>
 <!-- Three.js r0.184.0 ES modules — served locally; addons resolve via the import map.
      The ! opt-out keeps ImportMapTagHelper (net10 MVC) from stripping the type attribute. -->
 <!script type="importmap" nonce="@((string?)Context.Items["ScriptNonce"])">
