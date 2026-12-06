@@ -1,0 +1,345 @@
+<div class="tab-pane fade show active h-100" id="tab-theme" role="tabpanel">
+    <div class="d-flex h-100 overflow-hidden">
+
+        <!-- Left: controls -->
+        <div class="flex-fill overflow-auto p-3" style="min-width:0;">
+            <input type="hidden" id="ct-theme-id" />
+
+            <!-- Theme name + base + import/export -->
+            <div class="d-flex gap-2 mb-3 flex-wrap align-items-end">
+                <div class="flex-fill" style="min-width:140px;">
+                    <label class="ct-field-label" for="ct-theme-name">Theme Name</label>
+                    <input type="text" class="form-control form-control-sm" id="ct-theme-name" placeholder="My Awesome Theme" data-action-input="update-theme-preview" />
+                </div>
+                <div style="min-width:130px;">
+                    <label class="ct-field-label" for="ct-base-theme">Start from</label>
+                    <div class="input-group input-group-sm">
+                        <select id="ct-base-theme" class="form-select form-select-sm"></select>
+                        <button type="button" class="btn btn-outline-secondary" data-action-click="load-theme-preset-for-customization" title="Load">↺</button>
+                    </div>
+                </div>
+                <div class="d-flex gap-1">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action-click="export-custom-theme" title="Export JSON">⬇️</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action-click="import-custom-theme" title="Import JSON">⬆️</button>
+                    <button type="button" class="btn btn-sm btn-danger d-none" id="ct-delete-btn" data-action-click="delete-custom-theme" title="Delete theme">🗑️</button>
+                </div>
+            </div>
+
+            <!-- Page & Layout -->
+            <div class="mb-2">
+                <div class="ct-section-header" data-action-click="ct-toggle-section">
+                    <span>🖥️ Page &amp; Layout</span><em class="ct-section-chevron">▾</em>
+                </div>
+                <div id="sec-page" class="ct-section-body">
+                    <div class="ct-swatch-row">
+                        <div class="ct-swatch-item"><input type="color" id="ct-bg-primary" value="#f8f9fa" data-action-input="update-theme-preview" /><span>Page BG</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-bg-secondary" value="#ffffff" data-action-input="update-theme-preview" /><span>Panel BG</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-panel-bg" value="#ffffff" data-action-input="update-theme-preview" /><span>Side Panel</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-panel-border" value="#dee2e6" data-action-input="update-theme-preview" /><span>Panel Border</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-stats-bg" value="#e7f1ff" data-action-input="update-theme-preview" /><span>Stats Bar</span></div>
+                    </div>
+                    <div class="row g-2 mt-2">
+                        <div class="col-12">
+                            <label class="ct-field-label">Corner Roundness: <strong><span id="ct-radius-label">8</span>px</strong></label>
+                            <input type="range" class="form-range" id="ct-border-radius" min="0" max="24" value="8" data-action-input="update-theme-preview-2" />
+                        </div>
+                        <div class="col-12">
+                            <label class="ct-field-label" for="ct-shadow">Box Shadow</label>
+                            <input type="text" class="form-control form-control-sm" id="ct-shadow" value="0 2px 8px rgba(0,0,0,0.1)" data-action-input="update-theme-preview" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typography -->
+            <div class="mb-2">
+                <div class="ct-section-header" data-action-click="ct-toggle-section-2">
+                    <span>✍️ Typography</span><em class="ct-section-chevron">▾</em>
+                </div>
+                <div id="sec-type" class="ct-section-body">
+                    <div class="ct-swatch-row mb-2">
+                        <div class="ct-swatch-item"><input type="color" id="ct-text-primary" value="#212529" data-action-input="update-theme-preview" /><span>Primary</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-text-secondary" value="#6c757d" data-action-input="update-theme-preview" /><span>Secondary</span></div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label class="ct-field-label" for="ct-font-family">Body Font</label>
+                            <select class="form-select form-select-sm" id="ct-font-family" data-action-change="update-custom-font-preview">
+                                <optgroup label="System &amp; Defaults">
+                                    <option value="system-ui, sans-serif">System Default</option>
+                                    <option value="'Segoe UI', Arial, sans-serif">Segoe UI</option>
+                                    <option value="'Georgia', serif">Georgia</option>
+                                    <option value="'Courier New', monospace">Courier</option>
+                                    <option value="'Comic Sans MS', cursive">Comic Sans</option>
+                                    <option value="'Impact', sans-serif">Impact</option>
+                                    <option value="'Arial Black', sans-serif">Arial Black</option>
+                                </optgroup>
+                                <optgroup label="Standard &amp; Clean">
+                                    <option value="'Roboto', sans-serif">Roboto</option>
+                                    <option value="'Open Sans', sans-serif">Open Sans</option>
+                                    <option value="'Lato', sans-serif">Lato</option>
+                                    <option value="'Montserrat', sans-serif">Montserrat</option>
+                                    <option value="'Poppins', sans-serif">Poppins</option>
+                                    <option value="'Oswald', sans-serif">Oswald</option>
+                                </optgroup>
+                                <optgroup label="Elegant &amp; Serif">
+                                    <option value="'Playfair Display', serif">Playfair Display</option>
+                                    <option value="'Merriweather', serif">Merriweather</option>
+                                    <option value="'Cinzel', serif">Cinzel</option>
+                                    <option value="'Lora', serif">Lora</option>
+                                </optgroup>
+                                <optgroup label="Tech &amp; Pixel">
+                                    <option value="'Orbitron', sans-serif">Orbitron</option>
+                                    <option value="'Share Tech Mono', monospace">Share Tech Mono</option>
+                                    <option value="'Audiowide', sans-serif">Audiowide</option>
+                                    <option value="'Roboto Mono', monospace">Roboto Mono</option>
+                                    <option value="'VT323', monospace">VT323 (Terminal)</option>
+                                    <option value="'Press Start 2P', system-ui">Press Start 2P</option>
+                                    <option value="'Silkscreen', cursive">Silkscreen</option>
+                                </optgroup>
+                                <optgroup label="Playful">
+                                    <option value="'Comic Neue', cursive">Comic Neue</option>
+                                    <option value="'Fredoka', sans-serif">Fredoka</option>
+                                    <option value="'Chewy', cursive">Chewy</option>
+                                    <option value="'Luckiest Guy', cursive">Luckiest Guy</option>
+                                    <option value="'Bangers', cursive">Bangers</option>
+                                    <option value="'Lobster', cursive">Lobster</option>
+                                    <option value="'Rubik Bubbles', cursive">Rubik Bubbles</option>
+                                </optgroup>
+                                <optgroup label="Handwriting">
+                                    <option value="'Caveat', cursive">Caveat</option>
+                                    <option value="'Shadows Into Light', cursive">Shadows Into Light</option>
+                                    <option value="'Indie Flower', cursive">Indie Flower</option>
+                                    <option value="'Permanent Marker', cursive">Permanent Marker</option>
+                                    <option value="'Amatic SC', cursive">Amatic SC</option>
+                                    <option value="'Pacifico', cursive">Pacifico</option>
+                                    <option value="'Great Vibes', cursive">Great Vibes</option>
+                                </optgroup>
+                                <optgroup label="Colors &amp; Effects">
+                                    <option value="'Nabla', system-ui">Nabla</option>
+                                    <option value="'Bungee Spice', system-ui">Bungee Spice</option>
+                                    <option value="'Honk', system-ui">Honk!</option>
+                                    <option value="'Noto Color Emoji', sans-serif">Noto Color Emoji</option>
+                                    <option value="'Bungee Tint', system-ui">Bungee Tint</option>
+                                    <option value="'Foldit', system-ui">Foldit</option>
+                                    <option value="'Rocher', system-ui">Rocher</option>
+                                    <option value="'Danfo', system-ui">Danfo</option>
+                                    <option value="'Sixtyfour', system-ui">Sixtyfour</option>
+                                    <option value="'Tourney', system-ui">Tourney</option>
+                                </optgroup>
+                                <optgroup label="Holiday: Valentine's">
+                                    <option value="'Lovers Quarrel', cursive">Lovers Quarrel</option>
+                                    <option value="'Parisienne', cursive">Parisienne</option>
+                                    <option value="'Dancing Script', cursive">Dancing Script</option>
+                                </optgroup>
+                                <optgroup label="Holiday: Halloween">
+                                    <option value="'Creepster', cursive">Creepster</option>
+                                    <option value="'Nosifer', cursive">Nosifer</option>
+                                    <option value="'Butcherman', cursive">Butcherman</option>
+                                    <option value="'Eater', cursive">Eater</option>
+                                </optgroup>
+                                <optgroup label="Holiday: Christmas">
+                                    <option value="'Mountains of Christmas', cursive">Mountains of Christmas</option>
+                                    <option value="'Emilys Candy', cursive">Emilys Candy</option>
+                                    <option value="'Berkshire Swash', cursive">Berkshire Swash</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="ct-field-label" for="ct-heading-font">Heading Font (CSS value)</label>
+                            <input type="text" class="form-control form-control-sm" id="ct-heading-font" value="'Segoe UI', system-ui, sans-serif" data-action-input="update-theme-preview" />
+                        </div>
+                        <div class="col-12">
+                            <div id="ct-font-preview" class="border rounded p-2 mt-1" style="min-height:36px;font-size:0.85rem;">
+                                The quick brown fox jumps over 13 lazy dogs. 🎨
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navbar -->
+            <div class="mb-2">
+                <div class="ct-section-header" data-action-click="ct-toggle-section-3">
+                    <span>🔝 Navbar</span><em class="ct-section-chevron">▾</em>
+                </div>
+                <div id="sec-nav" class="ct-section-body">
+                    <div class="ct-swatch-row">
+                        <div class="ct-swatch-item"><input type="color" id="ct-navbar-bg" value="#343a40" data-action-input="update-theme-preview" /><span>Background</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-navbar-text" value="#ffffff" data-action-input="update-theme-preview" /><span>Text</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accent & Buttons -->
+            <div class="mb-2">
+                <div class="ct-section-header" data-action-click="ct-toggle-section-4">
+                    <span>🎨 Accent &amp; Buttons</span><em class="ct-section-chevron">▾</em>
+                </div>
+                <div id="sec-accent" class="ct-section-body">
+                    <div class="ct-swatch-row">
+                        <div class="ct-swatch-item"><input type="color" id="ct-accent" value="#0d6efd" data-action-input="update-theme-preview" /><span>Accent</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-accent-hover" value="#0b5ed7" data-action-input="update-theme-preview" /><span>Hover</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-btn-primary" value="#0d6efd" data-action-input="update-theme-preview" /><span>Primary Btn</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-btn-reveal" value="#198754" data-action-input="update-theme-preview" /><span>Reveal Btn</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-btn-reset" value="#ffc107" data-action-input="update-theme-preview" /><span>Reset Btn</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards -->
+            <div class="mb-2">
+                <div class="ct-section-header" data-action-click="ct-toggle-section-5">
+                    <span>🃏 Cards</span><em class="ct-section-chevron">▾</em>
+                </div>
+                <div id="sec-cards" class="ct-section-body">
+                    <div class="ct-swatch-row mb-2">
+                        <div class="ct-swatch-item"><input type="color" id="ct-card-bg" value="#ffffff" data-action-input="update-theme-preview" /><span>Card BG</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-card-hover" value="#e7f1ff" data-action-input="update-theme-preview" /><span>Hover BG</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-card-selected" value="#0d6efd" data-action-input="update-theme-preview" /><span>Selected</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-card-selected-text" value="#ffffff" data-action-input="update-theme-preview" /><span>Sel. Text</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-card-border" value="#dee2e6" data-action-input="update-theme-preview" /><span>Border</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-card-voted" value="#198754" data-action-input="update-theme-preview" /><span>Voted</span></div>
+                    </div>
+                    <!-- AK5: gradient builders for Card BG and Selected -->
+                    <div class="ct-grad-builders mb-2">
+                        <div class="mb-1">
+                            <label class="ct-field-label d-inline-flex align-items-center gap-1" style="cursor:pointer;">
+                                <input type="checkbox" id="ct-card-bg-grad-on" data-action-change="ct-toggle-grad-ui" /> Card BG gradient
+                            </label>
+                            <div id="ct-card-bg-grad-opts" class="align-items-center gap-1 flex-wrap mt-1" style="display:none;">
+                                <input type="color" id="ct-card-bg-grad-1" value="#ffffff" data-action-input="update-theme-preview" title="From color" />
+                                <input type="color" id="ct-card-bg-grad-2" value="#cccccc" data-action-input="update-theme-preview" title="To color" />
+                                <select id="ct-card-bg-grad-dir" class="form-select form-select-sm d-inline-block" style="width:auto;font-size:0.7rem;" data-action-change="update-theme-preview">
+                                    <option value="135deg">↘ Diagonal</option>
+                                    <option value="to right">→ Horizontal</option>
+                                    <option value="to bottom">↓ Vertical</option>
+                                    <option value="45deg">↗ Diagonal up</option>
+                                    <option value="circle">◍ Radial</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-1">
+                            <label class="ct-field-label d-inline-flex align-items-center gap-1" style="cursor:pointer;">
+                                <input type="checkbox" id="ct-card-selected-grad-on" data-action-change="ct-toggle-grad-ui-2" /> Selected gradient
+                            </label>
+                            <div id="ct-card-selected-grad-opts" class="align-items-center gap-1 flex-wrap mt-1" style="display:none;">
+                                <input type="color" id="ct-card-selected-grad-1" value="#0d6efd" data-action-input="update-theme-preview" title="From color" />
+                                <input type="color" id="ct-card-selected-grad-2" value="#6610f2" data-action-input="update-theme-preview" title="To color" />
+                                <select id="ct-card-selected-grad-dir" class="form-select form-select-sm d-inline-block" style="width:auto;font-size:0.7rem;" data-action-change="update-theme-preview">
+                                    <option value="135deg">↘ Diagonal</option>
+                                    <option value="to right">→ Horizontal</option>
+                                    <option value="to bottom">↓ Vertical</option>
+                                    <option value="45deg">↗ Diagonal up</option>
+                                    <option value="circle">◍ Radial</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p class="text-muted mb-0" style="font-size:0.68rem;">When on, the gradient overrides the solid Card BG / Selected color above.</p>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-8">
+                            <label class="ct-field-label">Border Width: <strong><span id="ct-border-width-label">1.5</span>px</strong></label>
+                            <input type="range" class="form-range" id="ct-card-border-width" min="0" max="8" step="0.5" value="1.5" data-action-input="update-theme-preview-3" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stories & Chat -->
+            <div class="mb-2">
+                <div class="ct-section-header" data-action-click="ct-toggle-section-6">
+                    <span>📋 Stories &amp; Chat</span><em class="ct-section-chevron">▾</em>
+                </div>
+                <div id="sec-stories" class="ct-section-body">
+                    <div class="ct-swatch-row">
+                        <div class="ct-swatch-item"><input type="color" id="ct-story-active" value="#cfe2ff" data-action-input="update-theme-preview" /><span>Active Story</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-story-completed" value="#d1e7dd" data-action-input="update-theme-preview" /><span>Completed</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-chat-bg" value="#f8f9fa" data-action-input="update-theme-preview" /><span>Chat BG</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-chat-bubble" value="#e9ecef" data-action-input="update-theme-preview" /><span>Chat Bubble</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-timer-color" value="#dc3545" data-action-input="update-theme-preview" /><span>Timer</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Celebration colors -->
+            <div class="mb-2">
+                <div class="ct-section-header" data-action-click="ct-toggle-section-7">
+                    <span>🎊 Celebration Colors</span><em class="ct-section-chevron">▾</em>
+                </div>
+                <div id="sec-ct-celebration" class="ct-section-body">
+                    <p class="small text-muted mb-2">Up to 6 confetti colors for this theme. Used when "Use theme colors" is on.</p>
+                    <div class="ct-swatch-row" id="ct-confetti-swatches">
+                        <div class="ct-swatch-item"><input type="color" class="ct-confetti-swatch" value="#0d6efd" data-action-input="sync-confetti-swatches-to-field" /><span>1</span></div>
+                        <div class="ct-swatch-item"><input type="color" class="ct-confetti-swatch" value="#198754" data-action-input="sync-confetti-swatches-to-field" /><span>2</span></div>
+                        <div class="ct-swatch-item"><input type="color" class="ct-confetti-swatch" value="#ffc107" data-action-input="sync-confetti-swatches-to-field" /><span>3</span></div>
+                        <div class="ct-swatch-item"><input type="color" class="ct-confetti-swatch" value="#dc3545" data-action-input="sync-confetti-swatches-to-field" /><span>4</span></div>
+                        <div class="ct-swatch-item"><input type="color" class="ct-confetti-swatch" value="#6f42c1" data-action-input="sync-confetti-swatches-to-field" /><span>5</span></div>
+                        <div class="ct-swatch-item"><input type="color" class="ct-confetti-swatch" value="#ffffff" data-action-input="sync-confetti-swatches-to-field" /><span>6</span></div>
+                    </div>
+                    <input type="hidden" id="ct-confetti-colors" />
+                </div>
+            </div>
+
+            <!-- Fun colors section (formerly "Events") -->
+            <div class="mb-2">
+                <div class="ct-section-header" data-action-click="ct-toggle-section-8">
+                    <span>🎉 Fun</span><em class="ct-section-chevron">▾</em>
+                </div>
+                <div id="sec-ct-events" class="ct-section-body">
+                    <div class="ct-swatch-row">
+                        <div class="ct-swatch-item"><input type="color" id="ct-lava-color-primary" value="#ff4500" data-action-input="update-theme-preview" /><span>🌋 Lava</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-lava-color-secondary" value="#ff6b00" data-action-input="update-theme-preview" /><span>🌋 Lava 2</span></div>
+                        <div class="ct-swatch-item"><input type="color" id="ct-shame-color" value="#dc3545" data-action-input="update-theme-preview" /><span>🎯 Shame</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Backs moved to Visual tab -->
+
+        </div><!-- end left controls -->
+
+        <!-- Right: live preview (desktop only) -->
+        <div class="border-start p-3 d-none d-lg-block" style="width:210px;flex-shrink:0;overflow-y:auto;">
+            <div class="fw-bold mb-2 small text-muted text-uppercase" style="letter-spacing:.05em;">Live Preview</div>
+            <div id="ct-live-preview">
+                <div class="ct-preview-navbar" id="pv-navbar"><span>🃏</span><span id="pv-brand" style="font-size:0.75rem;font-weight:700;">EstStation</span></div>
+                <div class="ct-preview-body" id="pv-body">
+                    <!-- AH12/AI6: Real compact poker-card and participant-badge specimens -->
+                    <div class="d-flex gap-1 align-items-center">
+                        <div class="poker-card" style="cursor:default;transform:none;" title="Unselected vote card">5</div>
+                        <div class="poker-card selected" style="transform:none;" title="Selected vote card">8</div>
+                    </div>
+                    <div class="d-flex flex-column gap-1">
+                        <div class="participant-badge" title="Participant — waiting">Alice <span class="vote-waiting">?</span></div>
+                        <div class="participant-badge voted" title="Participant — voted">Bob <span class="vote-hidden">✓</span></div>
+                    </div>
+                </div>
+                <div class="px-2 pb-2">
+                    <span class="ct-preview-btn" id="pv-btn-reveal">Reveal</span>
+                    <span class="ct-preview-btn" id="pv-btn-reset">Reset</span>
+                </div>
+                <div class="ct-preview-chat" id="pv-chat">
+                    <span style="font-weight:700;font-size:0.68rem;" id="pv-chat-author">Alice:</span>
+                    <span class="ct-preview-chat" id="pv-chat-bubble" style="display:inline-block;margin:0;"> Ready!</span>
+                </div>
+                <div class="px-2 pb-2 mt-1">
+                    <div style="border-radius:4px;padding:3px 7px;font-size:0.68rem;font-weight:600;margin-bottom:3px;" id="pv-story-active">User story A</div>
+                    <div style="border-radius:4px;padding:3px 7px;font-size:0.68rem;font-weight:600;opacity:0.75;" id="pv-story-done">User story B ✓</div>
+                </div>
+            </div>
+            <div class="mt-3 d-flex flex-column gap-2">
+                <button type="button" class="btn btn-sm btn-danger d-none w-100" id="ct-delete-btn-preview" data-action-click="delete-custom-theme">🗑️ Delete Theme</button>
+                <button type="button" class="btn btn-sm btn-primary w-100" data-action-click="save-custom-theme">💾 Save Theme</button>
+            </div>
+        </div><!-- end right preview -->
+
+    </div><!-- end d-flex theme tab -->
+
+    <!-- Mobile save/delete footer (shown only on small screens) -->
+    <div class="d-lg-none border-top p-2 d-flex gap-2 justify-content-end bg-body">
+        <button type="button" class="btn btn-sm btn-danger d-none" id="ct-delete-btn-mobile" data-action-click="delete-custom-theme">🗑️</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" data-action-click="cancel-custom-theme">Cancel</button>
+        <button type="button" class="btn btn-sm btn-primary" data-action-click="save-custom-theme">💾 Save Theme</button>
+    </div>
+</div><!-- end tab-theme -->

@@ -2,6 +2,8 @@
 // EstimationStation - Room Client
 // ============================================================
 
+const escHtml = EstimationDom.escapeMarkup;
+
 let connection = null;
 let myConnectionId = null;
 let isObserver = false;
@@ -1919,12 +1921,18 @@ function _openStoriesSheet() {
     var backdrop = document.getElementById('storiesPanelBackdrop');
     if (panel) panel.classList.add('mobile-visible');
     if (backdrop) backdrop.classList.add('visible');
+    var button = document.getElementById('mobileStoriesBtn');
+    button?.classList.add('active');
+    button?.setAttribute('aria-expanded', 'true');
 }
 function _closeStoriesSheet() {
     var panel = document.getElementById('storiesPanel');
     var backdrop = document.getElementById('storiesPanelBackdrop');
     if (panel) panel.classList.remove('mobile-visible');
     if (backdrop) backdrop.classList.remove('visible');
+    var button = document.getElementById('mobileStoriesBtn');
+    button?.classList.remove('active');
+    button?.setAttribute('aria-expanded', 'false');
 }
 
 (function() {
@@ -3292,7 +3300,6 @@ function _acUpdateAnalogHands(container, now, tz, styleData) {
 // ============================================================
 // Helpers
 // ============================================================
-const escHtml = EstimationDom.escapeMarkup;
 
 // ============================================================
 // Vibe Check

@@ -1,0 +1,121 @@
+<div class="tab-pane fade h-100 overflow-auto p-3" id="tab-seasons" role="tabpanel">
+    <!-- AA1: Active season status bar -->
+    <div id="sea-status-bar" class="d-none mb-2 px-3 py-1 rounded small fw-semibold text-center" style="background:var(--accent,#5b8dee);color:#fff;"></div>
+    <!-- Master toggle + bulk actions -->
+    <div class="d-flex align-items-center flex-wrap gap-2 mb-3 p-2 border rounded bg-body-secondary">
+        <div class="form-check mb-0">
+            <input class="form-check-input" type="checkbox" id="cel-seasonal-theme" />
+            <label class="form-check-label fw-semibold" for="cel-seasonal-theme">🗓️ Seasonal Theme</label>
+        </div>
+        <div class="ms-auto d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action-click="sea-select-all" style="font-size:0.75rem;">✓ All</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action-click="sea-select-all-2" style="font-size:0.75rem;">✗ None</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action-click="tab-reset-defaults-3" style="font-size:0.75rem;">↩ Reset</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-action-click="run-test-20" style="font-size:0.75rem;">🧪 Cycle Test</button>
+        </div>
+    </div>
+
+    <!-- Season rows: each has toggle + name + date range + test button -->
+    <p class="small fw-semibold text-muted mb-1">🌿 Seasons</p>
+    <div class="mb-3">
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-deepwinter"><label for="cel-seasonal-deepwinter">🧊 Deep Winter</label><span>Jan 11–31</span><button data-action-click="run-test-21">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-spring"><label for="cel-seasonal-spring">🌸 Spring</label><span>Mar–May</span><button data-action-click="run-test-22">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-summer"><label for="cel-seasonal-summer">☀️ Summer</label><span>Jun–Aug</span><button data-action-click="run-test-23">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-autumn"><label for="cel-seasonal-autumn">🍂 Fall/Autumn</label><span>Sep–Nov</span><button data-action-click="run-test-24">▶</button></div>
+    </div>
+    <p class="small fw-semibold text-muted mb-1">🎉 Major Holidays</p>
+    <div class="mb-3">
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-newyear"><label for="cel-seasonal-newyear">🎆 New Year</label><span>Jan 1–10</span><button data-action-click="run-test-25">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-valentine"><label for="cel-seasonal-valentine">💘 Valentine's</label><span>Feb 12–16</span><button data-action-click="run-test-26">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-stpatricks"><label for="cel-seasonal-stpatricks">☘️ St Patrick's</label><span>Mar 15–18</span><button data-action-click="run-test-27">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-halloween"><label for="cel-seasonal-halloween">🎃 Halloween</label><span>Oct 20–31</span><button data-action-click="run-test-28">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-thanksgiving"><label for="cel-seasonal-thanksgiving">🦃 Thanksgiving</label><span>4th Thu Nov</span><button data-action-click="run-test-29">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-christmas"><label for="cel-seasonal-christmas">🎄 Christmas</label><span>Dec 1–25</span><button data-action-click="run-test-30">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-lunarnew"><label for="cel-seasonal-lunarnew">🧧 Lunar New Year</label><span>Variable</span><button data-action-click="run-test-31">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-diwali"><label for="cel-seasonal-diwali">🪔 Diwali</label><span>Variable</span><button data-action-click="run-test-32">▶</button></div>
+    </div>
+    <p class="small fw-semibold text-muted mb-1"><img src="https://flagcdn.com/us.svg" width="20" height="15" alt="USA" style="vertical-align:middle;margin-right:3px;"> USA Federal Holidays</p>
+    <div class="mb-3">
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-mlkday"><label for="cel-seasonal-mlkday">✊ MLK Day</label><span>3rd Mon Jan</span><button data-action-click="run-test-33">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-presidentsday"><label for="cel-seasonal-presidentsday">🎩 Presidents' Day</label><span>3rd Mon Feb</span><button data-action-click="run-test-34">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-memorialday"><label for="cel-seasonal-memorialday">🎖️ Memorial Day</label><span>Last Mon May</span><button data-action-click="run-test-35">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-juneteenth"><label for="cel-seasonal-juneteenth">🕊️ Juneteenth</label><span>Jun 19</span><button data-action-click="run-test-36">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-independence"><label for="cel-seasonal-independence"><img src="https://flagcdn.com/us.svg" width="20" height="15" alt="USA" style="vertical-align:middle;margin-right:3px;"> Independence Day</label><span>Jul 4</span><button data-action-click="run-test-37">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-laborday"><label for="cel-seasonal-laborday">💪 Labor Day</label><span>1st Mon Sep</span><button data-action-click="run-test-38">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-indigenousday"><label for="cel-seasonal-indigenousday">🪶 Indigenous Peoples' Day</label><span>2nd Mon Oct</span><button data-action-click="run-test-39">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-veteransday"><label for="cel-seasonal-veteransday">🎖️ Veterans Day</label><span>Nov 11</span><button data-action-click="run-test-40">▶</button></div>
+    </div>
+    <p class="small fw-semibold text-muted mb-1">💐 Family</p>
+    <div class="mb-3">
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-motheringsunday"><label for="cel-seasonal-motheringsunday">💐 Mothering Sunday <span class="text-muted">(UK)</span></label><span>Easter −21</span><button data-action-click="run-test-41">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-mothersday"><label for="cel-seasonal-mothersday">🌷 Mother's Day <span class="text-muted">(US)</span></label><span>2nd Sun May</span><button data-action-click="run-test-42">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-fathersday"><label for="cel-seasonal-fathersday">👔 Father's Day <span class="text-muted">(US)</span></label><span>3rd Sun Jun</span><button data-action-click="run-test-43">▶</button></div>
+    </div>
+    <p class="small fw-semibold text-muted mb-1"><img src="https://flagcdn.com/gb.svg" width="20" height="15" alt="UK" style="vertical-align:middle;margin-right:3px;"> British</p>
+    <div class="mb-3">
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-pancakeday"><label for="cel-seasonal-pancakeday">🥞 Pancake Day</label><span>Easter −47</span><button data-action-click="run-test-44">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-bonfirenight"><label for="cel-seasonal-bonfirenight">🎆 Bonfire Night</label><span>Nov 5</span><button data-action-click="run-test-45">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-boxingday"><label for="cel-seasonal-boxingday">🎁 Boxing Day</label><span>Dec 26</span><button data-action-click="run-test-46">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-remembrance"><label for="cel-seasonal-remembrance">🌺 Remembrance Day</label><span>Nov 11</span><button data-action-click="run-test-47">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-augbankholiday"><label for="cel-seasonal-augbankholiday">🧳 Aug Bank Holiday</label><span>Last Mon Aug</span><button data-action-click="run-test-48">▶</button></div>
+    </div>
+    <p class="small fw-semibold text-muted mb-1">🌍 Global &amp; Cultural</p>
+    <div class="mb-3">
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-pride"><label for="cel-seasonal-pride">🌈 Pride</label><span>Jun 1–30</span><button data-action-click="run-test-49">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-holi"><label for="cel-seasonal-holi">🎨 Holi</label><span>Mar (lunar)</span><button data-action-click="run-test-50">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-hanami"><label for="cel-seasonal-hanami">🌸 Hanami</label><span>Mar 20–Apr 10</span><button data-action-click="run-test-51">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-ramadan"><label for="cel-seasonal-ramadan">🌙 Ramadan/Eid</label><span>Variable</span><button data-action-click="run-test-52">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-midautumn"><label for="cel-seasonal-midautumn">🥮 Mid-Autumn</label><span>Sep–Oct (lunar)</span><button data-action-click="run-test-53">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-tanabata"><label for="cel-seasonal-tanabata">🎋 Tanabata</label><span>Jul 7</span><button data-action-click="run-test-54">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-bastille"><label for="cel-seasonal-bastille">🗼 Bastille Day</label><span>Jul 14</span><button data-action-click="run-test-55">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-earthday"><label for="cel-seasonal-earthday">🌍 Earth Day</label><span>Apr 22</span><button data-action-click="run-test-56">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-mayday"><label for="cel-seasonal-mayday">🌺 May Day</label><span>May 1</span><button data-action-click="run-test-57">▶</button></div>
+    </div>
+    <p class="small fw-semibold text-muted mb-1">🎭 Niche / Pop Culture</p>
+    <div class="mb-3">
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-awards"><label for="cel-seasonal-awards">🏆 Awards Season</label><span>Jan–Mar</span><button data-action-click="run-test-58">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-piday"><label for="cel-seasonal-piday">🥧 Pi Day</label><span>Mar 14</span><button data-action-click="run-test-59">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-aprilfools"><label for="cel-seasonal-aprilfools">🃏 April Fools</label><span>Apr 1</span><button data-action-click="run-test-60">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-starwarsday"><label for="cel-seasonal-starwarsday">⚔️ Star Wars Day</label><span>May 4</span><button data-action-click="run-test-61">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-oceanweek"><label for="cel-seasonal-oceanweek">🐠 Ocean Week</label><span>Jun 8–15</span><button data-action-click="run-test-62">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-solstice"><label for="cel-seasonal-solstice">☀️ Summer Solstice</label><span>Jun 20–22</span><button data-action-click="run-test-63">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-spaceweek"><label for="cel-seasonal-spaceweek">🚀 Space Week</label><span>Oct 4–10</span><button data-action-click="run-test-64">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-backtoschool"><label for="cel-seasonal-backtoschool">🎒 Back to School</label><span>Sep 1–10</span><button data-action-click="run-test-65">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-oktoberfest"><label for="cel-seasonal-oktoberfest">🍺 Oktoberfest</label><span>Sep 15–Oct 1</span><button data-action-click="run-test-66">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-dayofthedead"><label for="cel-seasonal-dayofthedead">💀 Day of the Dead</label><span>Nov 1–2</span><button data-action-click="run-test-67">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-wintersolstice"><label for="cel-seasonal-wintersolstice">❄️ Winter Solstice</label><span>Dec 21</span><button data-action-click="run-test-68">▶</button></div>
+        <div class="sea-row"><input class="form-check-input sea-check" type="checkbox" id="cel-seasonal-endofyear"><label for="cel-seasonal-endofyear">⏰ End of Year</label><span>Dec 27–30</span><button data-action-click="run-test-69">▶</button></div>
+    </div>
+
+    <!-- AM4/AM5: user/disabled events panel + reset-all -->
+    <div id="sea-user-events" class="mb-2"></div>
+    <div class="mb-2">
+        <button type="button" class="btn btn-sm btn-outline-danger" data-action-click="sea-reset-all-customisations" style="font-size:0.75rem;">↩ Reset all customisations</button>
+        <span class="text-muted ms-2" style="font-size:0.7rem;">Removes custom events, re-enables disabled built-ins, clears action overrides.</span>
+    </div>
+
+    <!-- AA8: Frequency sliders -->
+    <div class="border-top pt-3 mb-3">
+        <p class="small fw-semibold text-muted mb-2">⏱️ Animation Frequency</p>
+        <div class="d-flex flex-wrap gap-3 align-items-center" style="font-size:0.82rem;">
+            <label class="d-flex align-items-center gap-2">Min interval
+                <input type="number" id="seaFreqMin" class="form-control form-control-sm" min="5" max="300" step="1" style="width:65px;" value="22">s
+            </label>
+            <label class="d-flex align-items-center gap-2">Max interval
+                <input type="number" id="seaFreqMax" class="form-control form-control-sm" min="5" max="600" step="1" style="width:65px;" value="55">s
+            </label>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action-click="save-sea-freq">Apply</button>
+        </div>
+    </div>
+
+    <!-- AA10: Export / Import -->
+    <div class="border-top pt-2 mb-3 d-flex gap-2 flex-wrap align-items-center">
+        <span class="small text-muted me-1">Config:</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action-click="export-seasonal-config">⬇️ Export</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action-click="import-seasonal-config">⬆️ Import</button>
+    </div>
+
+    <div class="border-top pt-2 d-flex gap-2 justify-content-end">
+        <button type="button" class="btn btn-sm btn-primary" data-action-click="save-celebration-settings-from-form">💾 Save</button>
+    </div>
+</div><!-- end tab-seasons -->

@@ -460,7 +460,13 @@
 
 <!-- Mobile Bottom Navigation Bar -->
 <nav class="mobile-bottom-nav d-lg-none" id="mobileBottomNav">
-    <button class="mobile-nav-btn" data-action-click="toggle-mobile-panel" id="mobileControlsBtn">
+    <button type="button" class="mobile-nav-btn" data-action-click="toggle-mobile-stories" id="mobileStoriesBtn"
+            aria-controls="storiesPanel" aria-expanded="false">
+        <span class="mobile-nav-icon">📋</span>
+        <span class="mobile-nav-label">Stories</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-action-click="toggle-mobile-panel" id="mobileControlsBtn"
+            aria-expanded="false">
         <span class="mobile-nav-icon">⚙️</span>
         <span class="mobile-nav-label">Controls</span>
     </button>
@@ -504,14 +510,15 @@
 
     // Mobile panel toggling
     function toggleMobilePanel(panel) {
-        const panels = {
-            controls: { el: document.querySelector('.controls-panel'), btn: document.getElementById('mobileControlsBtn') }
-        };
-        const target = panels[panel];
-        if (!target) return;
-        const isVisible = target.el.classList.contains('mobile-visible');
-        Object.values(panels).forEach(p => { p.el.classList.remove('mobile-visible'); if (p.btn) p.btn.classList.remove('active'); });
-        if (!isVisible) { target.el.classList.add('mobile-visible'); if (target.btn) target.btn.classList.add('active'); }
+        const controls = document.querySelector('.controls-panel');
+        const controlsButton = document.getElementById('mobileControlsBtn');
+        const showControls = panel === 'controls' && !controls.classList.contains('mobile-visible');
+        const showStories = panel === 'stories' && !document.getElementById('storiesPanel').classList.contains('mobile-visible');
+        controls.classList.toggle('mobile-visible', showControls);
+        controlsButton.classList.toggle('active', showControls);
+        controlsButton.setAttribute('aria-expanded', String(showControls));
+        if (showStories) _openStoriesSheet();
+        else _closeStoriesSheet();
     }
 
     function scrollToCards() {
@@ -670,7 +677,7 @@
     // Manual cache-bust constant — bump when room-scene-3d.js (or its module-graph
     // dependencies under /lib/three/) changes; asp-append-version can't run inside
     // a dynamic import() specifier.
-    window._RS3D_VERSION = 'scene-quality-1';
+    window._RS3D_VERSION = 'reduced-textures-1';
     window._rs3dEnsure = (function () {
         var p = null;
         return function () {

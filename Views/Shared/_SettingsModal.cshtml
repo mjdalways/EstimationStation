@@ -1,0 +1,91 @@
+<!-- ============================================================
+     Unified Settings Modal
+     Tabs: 🎨 Theme | 🎉 Celebration | 👤 Profile | ℹ️ About
+     ============================================================ -->
+<div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable settings-modal-dialog">
+        <div class="modal-content h-100">
+
+            <!-- Header -->
+            <div class="modal-header py-2 border-bottom">
+                <h5 class="modal-title fs-6 fw-bold" id="settingsModalLabel">⚙️ Settings</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <!-- Z3: Global controls bar -->
+            <div class="d-flex align-items-center flex-wrap gap-2 px-3 py-1 border-bottom bg-body-secondary" id="settings-global-bar" style="font-size:0.72rem;">
+                <button class="btn btn-outline-danger btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="settings-all-off">🔇 All Off</button>
+                <button class="btn btn-outline-success btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="settings-all-on">✨ All On</button>
+                <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="settings-reset-all">↩ Reset All</button>
+                <div class="input-group input-group-sm ms-1" style="width:175px;max-width:35%;">
+                    <span class="input-group-text" style="font-size:0.72rem;padding:1px 6px;">🔍</span>
+                    <input type="search" id="settings-search" class="form-control" placeholder="Search…" data-action-input="filter-settings" style="font-size:0.72rem;">
+                </div>
+                <span id="settings-search-results" class="small"></span>
+                <div class="ms-auto d-flex gap-1">
+                    <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="export-all-settings">📤 Export</button>
+                    <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="import-all-settings">📥 Import</button>
+                </div>
+            </div>
+
+            <!-- Tab nav -->
+            <ul class="nav nav-tabs settings-tabs px-3 pt-2 border-bottom-0" id="settingsTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active settings-tab-btn" id="tab-theme-btn" data-bs-toggle="tab" data-bs-target="#tab-theme" type="button" role="tab">🎨 <span class="tab-label">Theme</span></button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link settings-tab-btn" id="tab-visual-btn" data-bs-toggle="tab" data-bs-target="#tab-visual" type="button" role="tab">👁️ <span class="tab-label">Visual</span></button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link settings-tab-btn" id="tab-celebration-btn" data-bs-toggle="tab" data-bs-target="#tab-celebration" type="button" role="tab">🎉 <span class="tab-label">Fun</span></button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link settings-tab-btn" id="tab-audio-btn" data-bs-toggle="tab" data-bs-target="#tab-audio" type="button" role="tab">🔊 <span class="tab-label">Audio</span></button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link settings-tab-btn" id="tab-seasons-btn" data-bs-toggle="tab" data-bs-target="#tab-seasons" type="button" role="tab">🗓️ <span class="tab-label">Events</span></button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link settings-tab-btn" id="tab-profile-btn" data-bs-toggle="tab" data-bs-target="#tab-profile" type="button" role="tab">👤 <span class="tab-label">Profile</span></button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link settings-tab-btn" id="tab-jira-btn" data-bs-toggle="tab" data-bs-target="#tab-jira" type="button" role="tab">🔗 <span class="tab-label">Jira</span></button>
+                </li>
+                <li class="nav-item" role="presentation" id="tab-room-li" style="display:none;">
+                    <button class="nav-link settings-tab-btn" id="tab-room-btn" data-bs-toggle="tab" data-bs-target="#tab-room" type="button" role="tab">🏠 <span class="tab-label">Room</span></button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link settings-tab-btn" id="tab-other-btn" data-bs-toggle="tab" data-bs-target="#tab-other" type="button" role="tab">⚙️ <span class="tab-label">Other</span></button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link settings-tab-btn" id="tab-about-btn" data-bs-toggle="tab" data-bs-target="#tab-about" type="button" role="tab">ℹ️ <span class="tab-label">About</span></button>
+                </li>
+            </ul>
+
+            <!-- Tab content -->
+            <div class="tab-content flex-fill overflow-hidden" id="settingsTabContent">
+
+                <partial name="~/Views/Shared/Settings/_Theme.cshtml" />
+
+                <partial name="~/Views/Shared/Settings/_Visual.cshtml" />
+
+                <partial name="~/Views/Shared/Settings/_Fun.cshtml" />
+
+                <partial name="~/Views/Shared/Settings/_Events.cshtml" />
+
+                <partial name="~/Views/Shared/Settings/_Audio.cshtml" />
+
+                <partial name="~/Views/Shared/Settings/_Profile.cshtml" />
+
+                <partial name="~/Views/Shared/Settings/_About.cshtml" />
+
+                <partial name="~/Views/Shared/Settings/_Jira.cshtml" />
+
+                <partial name="~/Views/Shared/Settings/_Other.cshtml" />
+
+                <partial name="~/Views/Shared/Settings/_Room.cshtml" />
+
+            </div><!-- end tab-content -->
+        </div>
+    </div>
+</div><!-- end settingsModal -->

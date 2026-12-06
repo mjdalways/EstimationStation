@@ -6,7 +6,7 @@ using WebPush;
 
 namespace EstimationStation.Services;
 
-public sealed partial class RoomPushService(IConfiguration configuration)
+public sealed partial class RoomPushService(IConfiguration configuration, IHttpClientFactory clients)
 {
     [GeneratedRegex("^[A-Za-z0-9_-]+$", RegexOptions.CultureInvariant)]
     private static partial Regex Base64UrlCharacters();
@@ -36,7 +36,8 @@ public sealed partial class RoomPushService(IConfiguration configuration)
     public async Task<(int Sent, string[] Expired)> NotifyAsync(string room, RoomPushSubscription[] subscribers, CancellationToken cancellationToken)
     {
         var vapid = Vapid() ?? throw new InvalidOperationException("Browser push is not configured.");
-        using var client = new WebPushClient(new HttpClientHandler { AllowAutoRedirect = false });
+        using var transport = clients.CreateClient("room-push");
+        using var client = new WebPushClient(transport);
         int sent = 0;
         var expired = new System.Collections.Concurrent.ConcurrentBag<string>();
         var message = JsonSerializer.Serialize(new { room });

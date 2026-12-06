@@ -43,8 +43,10 @@ builder.Services.AddRateLimiter(o =>
             path.StartsWithSegments("/api") ? (write ? 20 : 600) :
             path.StartsWithSegments("/pokerhub") && write ? 120 : null;
         if (limit is null) return System.Threading.RateLimiting.RateLimitPartition.GetNoLimiter("none");
+        var client = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var bucket = path.StartsWithSegments("/pokerhub") ? "hub" : write ? "api-write" : "api-read";
         return System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
-            (ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown") + (write ? ":w" : ":r"),
+            client + ":" + bucket,
             _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = limit.Value, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
     });
 });
@@ -58,6 +60,13 @@ builder.Services.AddHttpClient("github-issues", client =>
     client.Timeout = TimeSpan.FromSeconds(15);
     client.MaxResponseContentBufferSize = 8 * 1024 * 1024;
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+// The path and query are credentials. Keep request logging off for this client.
+builder.Services.AddHttpClient("results-webhooks", client => client.Timeout = TimeSpan.FromSeconds(12))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+    .RemoveAllLoggers();
+builder.Services.AddHttpClient("room-push")
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+    .RemoveAllLoggers();
 builder.Services.AddTransient<GitHubIssueService>();
 builder.Services.AddSingleton<ResultsWebhookService>();
 builder.Services.AddSingleton<RoomPushService>();

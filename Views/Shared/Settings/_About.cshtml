@@ -1,0 +1,93 @@
+<div class="tab-pane fade h-100 overflow-auto p-3" id="tab-about" role="tabpanel">
+
+    <!-- Logo & tagline -->
+    <div class="text-center mb-4">
+        <img src="/images/estimationStation_logo.png" alt="Estimation Station Logo" class="img-fluid mb-3" style="max-width:220px;" />
+        <h4 class="fw-bold mb-1">Estimation Station by mjdalways</h4>
+        <p class="text-muted mb-3" style="max-width:480px;margin:0 auto;">A real-time Planning Poker tool for agile teams. Run story point estimation sessions, reveal votes together, and keep your sprint planning focused and fun.</p>
+        <ul class="list-unstyled text-muted small mb-0" style="max-width:420px;margin:0 auto;text-align:left;">
+            <li>🃏 Vote with classic Fibonacci, T-shirt sizes, or custom decks</li>
+            <li>🎉 Celebrations, animations, and seasonal themes to keep things lively</li>
+            <li>🔗 Jira integration to pull in and estimate tickets directly</li>
+            <li>🎨 Fully customizable themes with a live preview editor</li>
+            <li>📊 Vote distribution, team temperature meter, and streak bonuses</li>
+            <li>💬 Built-in chat and emoji reactions during sessions</li>
+        </ul>
+    </div>
+    <hr class="mb-4" />
+
+    <!-- Keyboard shortcuts -->
+    <h6 class="fw-bold mb-2">⌨️ Keyboard Shortcuts</h6>
+    <table class="table table-sm table-borderless mb-2" style="max-width:360px;">
+        <tbody>
+            <tr><td><kbd>Space</kbd> / <kbd>Enter</kbd></td><td>Reveal votes</td></tr>
+            <tr><td><kbd>R</kbd></td><td>Reset votes</td></tr>
+            <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Select vote card by position</td></tr>
+            <tr><td><kbd>0</kbd></td><td>Select ☕ (skip/coffee) card</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Unselect vote / close modal</td></tr>
+            <tr><td><kbd>N</kbd></td><td>Focus "Add story" input</td></tr>
+            <tr><td><kbd>F</kbd></td><td>Toggle full-screen presentation mode</td></tr>
+            <tr><td><kbd>?</kbd></td><td>Open this shortcuts help</td></tr>
+        </tbody>
+    </table>
+    <h6 class="fw-semibold mb-1" style="font-size:0.82rem;">🚶 Walk Mode (3D Room)</h6>
+    <p class="text-muted mb-1" style="font-size:0.70rem;">Keys shown are your current bindings — change them in ⚙️ Room → Walk controls.</p>
+    <table class="table table-sm table-borderless mb-4" id="kb-walk-shortcuts" style="max-width:360px;">
+        <tbody>
+            <tr><td id="kb-walk-toggle"><kbd>T</kbd></td><td>Enter / exit walk mode</td></tr>
+            <tr><td id="kb-walk-forward"><kbd>↑</kbd></td><td>Walk forward</td></tr>
+            <tr><td id="kb-walk-back"><kbd>↓</kbd></td><td>Walk backward</td></tr>
+            <tr><td id="kb-walk-left"><kbd>←</kbd></td><td>Strafe left</td></tr>
+            <tr><td id="kb-walk-right"><kbd>→</kbd></td><td>Strafe right</td></tr>
+            <tr><td id="kb-walk-jump"><kbd>Alt</kbd></td><td>Jump</td></tr>
+            <tr><td id="kb-walk-crouch"><kbd>Ctrl</kbd></td><td>Crouch</td></tr>
+            <tr><td id="kb-walk-interact"><kbd>E</kbd></td><td>Interact (sit in chair / open whiteboard / play jukebox)</td></tr>
+            <tr><td><kbd>Drag</kbd></td><td>Look around (in walk mode)</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Exit walk mode</td></tr>
+        </tbody>
+    </table>
+    <script nonce="@((string?)Context.Items["ScriptNonce"])">
+    (function(){
+        function _updateWalkShortcutsTable() {
+            if (!window.RoomScene || !RoomScene.getConfig) return;
+            var kb = (RoomScene.getConfig().keyBindings) || {};
+            var lbl = window._rsKeyLabel || function(c){ return c; };
+            var map = { 'kb-walk-toggle':'walk','kb-walk-forward':'forward','kb-walk-back':'back',
+                'kb-walk-left':'left','kb-walk-right':'right','kb-walk-jump':'jump',
+                'kb-walk-crouch':'crouch','kb-walk-interact':'interact' };
+            Object.keys(map).forEach(function(id){
+                var el = document.getElementById(id);
+                if (el) el.innerHTML = '<kbd>' + lbl(kb[map[id]] || '—') + '</kbd>';
+            });
+        }
+        // Update table whenever the about tab is shown or the modal opens.
+        document.addEventListener('DOMContentLoaded', function() {
+            var aboutBtn = document.getElementById('tab-about-btn');
+            if (aboutBtn) aboutBtn.addEventListener('shown.bs.tab', _updateWalkShortcutsTable);
+            _updateWalkShortcutsTable();
+        });
+        // Expose so openSettingsModal can trigger a refresh.
+        window._updateWalkShortcutsTable = _updateWalkShortcutsTable;
+    }());
+    </script>
+
+    <partial name="~/Views/Shared/Settings/_WhatsNew.cshtml" />
+
+    <!-- Open source credits -->
+    <h6 class="fw-bold mb-2 mt-4">📦 Open Source Credits</h6>
+    <p class="small text-muted mb-2">EstimationStation is built on these fine open source projects:</p>
+    <table class="table table-sm table-borderless mb-2" style="max-width:520px;font-size:0.82rem;">
+        <thead><tr class="text-muted"><th>Library / Service</th><th>License</th><th>Author</th></tr></thead>
+        <tbody>
+            <tr><td><a href="https://dicebear.com" target="_blank" rel="noopener">DiceBear</a> styles</td><td>CC BY 4.0 / CC0</td><td>Various designers</td></tr>
+            <tr><td><a href="https://robohash.org" target="_blank" rel="noopener">RoboHash</a></td><td>CC BY 4.0</td><td>Colin Davis</td></tr>
+            <tr><td><a href="https://unavatar.io" target="_blank" rel="noopener">Unavatar</a></td><td>MIT</td><td>Kiko Beats</td></tr>
+            <tr><td><a href="https://github.com/catdad/canvas-confetti" target="_blank" rel="noopener">canvas-confetti</a></td><td>ISC</td><td>Kiril Vatev</td></tr>
+            <tr><td><a href="https://github.com/crashmax-dev/fireworks-js" target="_blank" rel="noopener">fireworks-js</a></td><td>MIT</td><td>Crashmax</td></tr>
+            <tr><td><a href="https://getbootstrap.com" target="_blank" rel="noopener">Bootstrap 5</a></td><td>MIT</td><td>The Bootstrap Authors</td></tr>
+            <tr><td><a href="https://jquery.com" target="_blank" rel="noopener">jQuery</a></td><td>MIT</td><td>The jQuery Foundation</td></tr>
+            <tr><td><a href="https://dotnet.microsoft.com/apps/aspnet/signalr" target="_blank" rel="noopener">SignalR</a></td><td>MIT</td><td>Microsoft</td></tr>
+        </tbody>
+    </table>
+    <p class="small text-muted">DiceBear styles used: adventurer (Lisa Wischofsky), bottts (Pablo Stanley), croodles (Hannah Langford), fun-emoji (Davis Uche), open-peeps &amp; pixel-art (Pablo Stanley / Plastic Jam), thumbs (DiceBear), micah (Micah Lanier). Full details in <code>OPEN-SOURCE-CREDITS.txt</code>.</p>
+</div><!-- end tab-about -->

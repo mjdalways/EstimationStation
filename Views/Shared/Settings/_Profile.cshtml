@@ -1,0 +1,99 @@
+<div class="tab-pane fade h-100 overflow-auto p-3" id="tab-profile" role="tabpanel">
+    <div class="row g-3" style="max-width:460px;">
+        <div class="col-12">
+            <label class="form-label fw-semibold" for="profile-display-name">Display Name</label>
+            <div class="input-group">
+                <input type="text" class="form-control" id="profile-display-name" placeholder="Your name" maxlength="50" />
+                <button class="btn btn-primary" data-action-click="save-profile-name">Save</button>
+            </div>
+            <div class="form-text">Changes your name in the current room immediately.</div>
+        </div>
+        <div class="col-12">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="profile-observer-mode" data-action-change="on-profile-observer-change" />
+                <label class="form-check-label fw-semibold" for="profile-observer-mode">Observer Mode</label>
+            </div>
+            <div class="form-text">Observers can see voting but cannot cast votes.</div>
+        </div>
+        <div class="col-12 mt-2">
+            <label class="form-label fw-semibold">Avatar</label>
+            <div id="avatar-preview-wrap" class="mb-2"></div>
+
+            <!-- Source selection — btn-check group for clear selected/unselected contrast -->
+            <div class="btn-group btn-group-sm flex-wrap mb-2" role="group" aria-label="Avatar source">
+                <input type="radio" class="btn-check" name="avatar-source" id="avatar-src-initials" value="initials" checked data-action-change="on-avatar-source-change" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="avatar-src-initials">Initials</label>
+
+                <input type="radio" class="btn-check" name="avatar-source" id="avatar-src-dicebear" value="dicebear" data-action-change="on-avatar-source-change" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="avatar-src-dicebear">DiceBear</label>
+
+                <input type="radio" class="btn-check" name="avatar-source" id="avatar-src-robohash" value="robohash" data-action-change="on-avatar-source-change" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="avatar-src-robohash">RoboHash</label>
+
+                <input type="radio" class="btn-check" name="avatar-source" id="avatar-src-unavatar" value="unavatar" data-action-change="on-avatar-source-change" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="avatar-src-unavatar">Social</label>
+
+                <input type="radio" class="btn-check" name="avatar-source" id="avatar-src-upload" value="upload" data-action-change="on-avatar-source-change" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="avatar-src-upload">Upload</label>
+            </div>
+
+            <!-- DiceBear style grid -->
+            <div id="avatar-dicebear-panel" class="mb-2" style="display:none;">
+                <div class="avatar-style-grid" id="avatar-dicebear-grid"></div>
+            </div>
+
+            <!-- RoboHash set buttons -->
+            <div id="avatar-robohash-panel" class="mb-2" style="display:none;">
+                <div class="d-flex flex-wrap gap-2" id="avatar-robohash-grid"></div>
+            </div>
+
+            <!-- Social (Unavatar) -->
+            <div id="avatar-unavatar-panel" class="mb-2" style="display:none;">
+                <div class="d-flex gap-2 mb-1">
+                    <select class="form-select form-select-sm" id="avatar-unavatar-service" data-action-change="update-avatar-preview" style="max-width:130px;">
+                        <option value="github">GitHub</option>
+                        <option value="twitter">Twitter/X</option>
+                        <option value="instagram">Instagram</option>
+                        <option value="youtube">YouTube</option>
+                    </select>
+                    <input type="text" class="form-control form-control-sm" id="avatar-unavatar-handle" maxlength="64" placeholder="username" data-action-input="update-avatar-preview" />
+                </div>
+                <div class="form-text">Loads your social profile photo.</div>
+            </div>
+
+            <!-- Photo upload -->
+            <div id="avatar-upload-panel" class="mb-2" style="display:none;">
+                <label class="form-label small mb-1">Choose a photo (cropped &amp; resized to 128×128)</label>
+                <input type="file" class="form-control form-control-sm" id="avatar-upload-input" accept="image/*" data-action-change="on-avatar-file-change">
+                <div id="avatar-upload-error" class="form-text text-danger" style="display:none;"></div>
+            </div>
+
+            <!-- Seed (hidden for Social / Upload) -->
+            <div id="avatar-seed-wrap" class="mb-2">
+                <label class="form-label small mb-1" for="avatar-seed">Seed <span class="text-muted">(leave blank to use your name)</span></label>
+                <div class="d-flex align-items-center gap-1">
+                    <input type="text" class="form-control form-control-sm" id="avatar-seed" maxlength="64" placeholder="e.g. lucky-cat" data-action-input="update-avatar-preview" style="flex:1;" />
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action-click="randomize-avatar-seed" title="Randomize seed">🎲</button>
+                </div>
+            </div>
+
+            <!-- AH11: Avatar background — shared across all sources -->
+            <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+                <div class="form-check form-switch form-check-inline mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="avatar-bg-enable" data-action-change="update-avatar-preview" />
+                    <label class="form-check-label small" for="avatar-bg-enable">Background color</label>
+                </div>
+                <input type="color" id="avatar-bg-color" value="#6366f1"
+                       class="form-control form-control-color form-control-sm" style="width:36px;height:26px;"
+                       data-action-input="update-avatar-preview-2"
+                       title="Pick avatar background color" />
+                <span class="text-muted small">(circle color for Initials; wrapper bg for RoboHash/Social)</span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary btn-sm" data-action-click="save-avatar-from-form">Save Avatar</button>
+                <button class="btn btn-outline-secondary btn-sm" data-action-click="reset-avatar-settings">Reset</button>
+            </div>
+        </div>
+    </div>
+</div><!-- end tab-profile -->

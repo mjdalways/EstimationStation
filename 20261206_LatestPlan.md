@@ -2,7 +2,7 @@
 
 Status as of December 6, 2026. This consolidates the project plans, implementation records, and portfolio reviews in `EstimationStation` and `../Docs`. Status reflects the local checkout and documented history. The installed IONOS build and live backup coverage remain unverified.
 
-All 26 implementation items are complete in local Git. EstimationStation compiled with zero warnings and errors after restoring from the public NuGet feed. No tests or browser checks ran during implementation. Neither repository was pushed or deployed as part of this work.
+All 26 implementation items are complete in local Git. EstimationStation compiled with zero warnings and errors after restoring from the public NuGet feed. The later regression pass adds automated coverage for that checklist and the mobile lobby, reduced textures, and shared Razor partials. Neither repository was pushed or deployed as part of this work.
 
 ## Current state
 
@@ -18,7 +18,7 @@ Before the 26-item implementation, the build 221 checkout passed all 17 hub test
 
 ## December implementation checklist
 
-This queue covers 26 security and functionality changes. Privacy, accessibility, and testing work are outside the current implementation scope.
+This queue covers the 26 security and functionality implementation changes. The subsequent regression work is recorded below.
 
 1. [x] Room media authorization (`de0d719`)
 2. [x] Publish exclusions for runtime data (`a6dc7cc`)
@@ -47,19 +47,31 @@ This queue covers 26 security and functionality changes. Privacy, accessibility,
 25. [x] AlwaysPuzzled (`b5a2eaa` in EstimationStation, `6e3d3aa` in AlwaysPuzzled). The solo companion consumes the eight-game daily feed and saves progress in the browser. Its original offline puzzles remain available. [Daily feed](Controllers/DailyPuzzlesController.cs), [Companion game pack](../AlwaysPuzzled/wwwroot/daily-pack.js)
 26. [x] GitHub Issues import (`fdd5d85`)
 
+## December 6 regression coverage
+
+The local .NET and headless Edge run passed all 66 cases with no failures or skips. The Windows folder publish check also passed.
+
+| Checks | Automated coverage |
+|---|---|
+| Security and release | Room media authorization, Windows reserved names, trusted proxies, request limits and independent API and SignalR quotas, nonce enforcement, escaped story titles, protected layout edits, and Windows publish contents. [HTTP tests](EstimationStation.Tests/HttpRegressionTests.cs), [Publish check](EstimationStation.Tests/Verify-Publish.ps1) |
+| Browser and Room Scene | Phone-sized Create and Join forms, PIN invites and recent rooms, mobile Stories and voting, enforced CSP with the Razor partials, deferred audio, renamed games and timer themes, avatar and seasonal cropping, 2D and 3D layout edit mode, model and texture loading, and browser-saved room presets. [Browser tests](EstimationStation.Tests/BrowserRegressionTests.cs) |
+| Shared room workflows | Timers, reconnect and late join, seats, planning-only rooms, room setup import and export, collaborative icons, battle outcomes, CSV export, absentee voting, retros, standups, and file and media cleanup with restart recovery. [Room tests](EstimationStation.Tests/RoomWorkflowTests.cs), [Persistence tests](EstimationStation.Tests/PersistenceRegressionTests.cs) |
+| Integrations | Printable QR cards, GitHub issue import, Slack and Teams request payloads, encrypted Web Push delivery requests, ReflectionStation links, and the eight-game AlwaysPuzzled feed, progress storage, and UTC rollover. Outbound service requests use local test responses. [Integration tests](EstimationStation.Tests/IntegrationRegressionTests.cs), [Browser tests](EstimationStation.Tests/BrowserRegressionTests.cs) |
+
+Restore from the public feed with `dotnet restore EstimationStation.Tests/EstimationStation.Tests.csproj --source https://api.nuget.org/v3/index.json`. Run the suite with `dotnet test EstimationStation.Tests/EstimationStation.Tests.csproj --no-restore`. The browser tests use installed Edge on Windows, or Playwright Chromium when Edge is unavailable. Set `ESTIMATION_TEST_BROWSER_CHANNEL` to select a different installed Playwright channel. The AlwaysPuzzled browser test reads the sibling checkout. Run the Windows publish check with `./EstimationStation.Tests/Verify-Publish.ps1`.
+
 ## Review findings and follow-ups
 
 ### 1. Verify the live backup and the publish package
 
 - **ESTIMA-3 / 4 / 30.** Confirm that the scheduled server backup covers both `rooms` and `_assets`, record the last successful run, and restore a room JSON file and its media together in a scratch environment. The portfolio tracker marks AlwaysBackedUp as built inside AlwaysWorking, with nightly scheduling and restore. It gives no EstimationStation-specific run or restore evidence. Keep the existing IONOS data paths until a migration is approved. [Site review](../Docs/Reviewed/Docs/site-estimationstation.html#first), [Backup tracker](../Docs/progress/progress.json#L478)
-- The project excludes `rooms`, `_assets`, and `Backups` from publish output and rejects packages containing those paths. The folder profile excludes `App_Data`. Confirm which build IONOS serves and preserve the live data folders during any upload. [Project file](EstimationStation.csproj), [Folder publish profile](Properties/PublishProfiles/FolderProfile.pubxml), [November handoff](../Docs/SessionChanges20261104.md)
-- **Group K is implemented in source.** It uses atomic JSON writes, periodic saving and an hourly cleanup service with a 30-day cutoff, which supersedes the draft's seven-day TTL. Verify expiry, room and media cleanup, and restart recovery with disposable data. Include scenes and ceremony history in the restart check. [Original K plan](plans/FEATURE-PLAN-6.0-K.md), [Room repository](Services/FileRoomRepository.cs), [Persistence service](Services/RoomPersistenceService.cs), [Cleanup service](Services/RoomCleanupService.cs)
+- The local Windows folder publish check verifies that `rooms`, `_assets`, `Backups`, and `App_Data` are excluded. Confirm which build IONOS serves and preserve the live data folders during any upload. [Publish check](EstimationStation.Tests/Verify-Publish.ps1), [Folder publish profile](Properties/PublishProfiles/FolderProfile.pubxml), [November handoff](../Docs/SessionChanges20261104.md)
+- **Group K is covered by automated tests.** The suite exercises the 30-day cutoff, room and media deletion, active and unsaved rooms, and restart recovery of scenes, stories, and retro history with disposable files. [Original K plan](plans/FEATURE-PLAN-6.0-K.md), [Persistence tests](EstimationStation.Tests/PersistenceRegressionTests.cs)
 
 ### 2. Deferred browser and multiplayer acceptance
 
-- Use a host and a second participant to check that changes propagate between the room sidebar, Settings → Other, and Timer & Clock. Cover automatic rounds with and without a story, shared manual start/pause/reset, switching modes, locked settings, a late join, and reconnect. Check battles with equal votes, equal distance from the average, and an underdog on either side. [Build 221 notes](Views/Shared/_Layout.cshtml#L1659), [Hub tests](EstimationStation.Tests/HubSecurityTests.cs)
-- Run the outstanding Feature 9 checks for connection loss and recovery, idle and blocked movement, camera collision, Walk exit and toolbar behavior, empty media, the polish cluster, and layout edit mode. Cover 2D and 3D, and check touch and gamepad on actual devices. Smoke-test November icon changes, same-browser rejoin and duplicate-name handling, and the settings lock in both clients. [Feature 9 acceptance criteria and test recipe](Feature9_Fable5.md), [November session log](../Docs/SessionChanges20261104.md)
-- Check the Ceremony Suite as an end-to-end flow. Estimate and export a session, join after a reveal, submit an absentee vote, and confirm retro phase visibility and stand-up timing across clients. Check the transition to a new UTC puzzle day. The implementation records describe the intended behavior and shipped deviations. [Ceremony Suite](../Docs/Reviewed/EstimationStation/Feature11_Fable5.md), [Daily game settings](../Docs/Reviewed/EstimationStation/Feature10_Fable5.md)
+- The automated checks exercise sidebar and Settings → Other timer mirroring, automatic rounds, manual start/pause/reset, late join, reconnect, layout locks, battle fairness, idle movement traffic, and orbit restoration after leaving Walk. The manual Feature 9 pass still covers blocked movement, camera behavior at walls and corners, the full toolbar interaction sequence, and touch and gamepad controls on actual devices. [Browser tests](EstimationStation.Tests/BrowserRegressionTests.cs), [Feature 9 acceptance criteria](Feature9_Fable5.md)
+- The automated ceremony checks cover CSV export, late join after reveal, absentee votes, retro visibility, shared stand-up timing, and the companion's UTC day transition. Live IONOS behavior, the production backup restore, and third-party delivery remain unverified. [Ceremony Suite](../Docs/Reviewed/EstimationStation/Feature11_Fable5.md)
 
 ### 3. Security and release follow-ups
 

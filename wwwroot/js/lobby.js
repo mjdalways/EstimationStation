@@ -1,105 +1,93 @@
-const inviteRoom = document.getElementById('estimation-lobby').dataset.inviteRoom || '';
+(function () {
+    const form = document.getElementById('lobby-form');
+    const playerName = document.getElementById('playerName');
+    const roomName = document.getElementById('lobby-room-name');
+    const joinMode = document.getElementById('join-mode');
+    const pin = document.getElementById('joinPinInput');
+    const pinField = document.getElementById('lobby-pin-field');
+    const submit = document.getElementById('lobby-submit');
 
-// C3: mirrors RoomService.NormalizeName (server-side canonical room key) so a PIN saved
-// here under the raw typed name is found by room.js, which reads it back under
-// ROOM_CONFIG.roomName — the already-normalized name the server hands the room page.
-function _normalizeRoomName(r) {
-    return (r || '').split('').filter(c => /^[\p{L}\p{Nd}_-]$/u.test(c)).join('').toLowerCase();
-}
-
-function _validateRoomName(room) {
-    const key = _normalizeRoomName(room);
-    if (!key || /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])$/.test(key)) {
-        alert('Choose a room name with letters or numbers that is not a reserved device name.');
-        return false;
+    // Match the server's canonical room key and the PIN storage key used by room.js.
+    function normalizeRoom(name) {
+        return name.split('').filter(character => /^[\p{L}\p{Nd}_-]$/u.test(character)).join('').toLowerCase();
     }
-    return true;
-}
 
-function createRoom() {
-    const name = document.getElementById('playerName').value.trim();
-    const room = document.getElementById('createRoomName').value.trim();
-    if (!name) { alert('Please enter your name.'); return; }
-    if (!room) { alert('Please enter a room name.'); return; }
-    if (!_validateRoomName(room)) return;
-    saveToLocalStorage(name, room);
-    window.location.href = `/room/${encodeURIComponent(room)}?name=${encodeURIComponent(name)}`;
-}
+    function recentRooms() {
+        try {
+            const rooms = JSON.parse(localStorage.getItem('es_recentRooms') || '[]');
+            return Array.isArray(rooms) ? rooms.filter(name => typeof name === 'string' && name.trim()) : [];
+        } catch { return []; }
+    }
 
-function joinRoom() {
-    const name = document.getElementById('playerName').value.trim();
-    const room = document.getElementById('joinRoomName').value.trim();
-    if (!name) { alert('Please enter your name.'); return; }
-    if (!room) { alert('Please enter a room name.'); return; }
-    if (!_validateRoomName(room)) return;
-    // F: save PIN to sessionStorage so room.js picks it up on JoinRoom
-    const pin = (document.getElementById('joinPinInput')?.value || '').trim();
-    if (pin) sessionStorage.setItem('es_roomPin_' + _normalizeRoomName(room), pin);
-    saveToLocalStorage(name, room);
-    window.location.href = `/room/${encodeURIComponent(room)}?name=${encodeURIComponent(name)}`;
-}
+    function applyMode() {
+        pin.disabled = pinField.hidden = !joinMode.checked;
+        submit.textContent = joinMode.checked ? 'Join room' : 'Create room';
+    }
 
-function saveToLocalStorage(name, room) {
-    localStorage.setItem('es_playerName', name);
-    let rooms = JSON.parse(localStorage.getItem('es_recentRooms') || '[]');
-    rooms = rooms.filter(r => r !== room);
-    rooms.unshift(room);
-    rooms = rooms.slice(0, 5);
-    localStorage.setItem('es_recentRooms', JSON.stringify(rooms));
-}
-
-// C6: rooms[] comes from localStorage — normally just names we ourselves saved, but it's
-// still attacker-controllable (shared machine, browser extension, imported settings), so
-// build these buttons via DOM APIs (textContent/dataset) instead of innerHTML string
-// concatenation — no escaping scheme to get wrong.
-function loadRecentRooms() {
-    const rooms = JSON.parse(localStorage.getItem('es_recentRooms') || '[]');
-    if (rooms.length === 0) return;
-    const section = document.getElementById('recentRoomsSection');
-    const list = document.getElementById('recentRoomsList');
-    section.style.display = 'block';
-    list.innerHTML = '';
-    rooms.forEach(r => {
-        const hasCachedPin = !!sessionStorage.getItem('es_roomPin_' + _normalizeRoomName(r));
-        const btn = document.createElement('button');
-        btn.className = 'recent-room-btn';
-        btn.title = (hasCachedPin ? 'PIN cached · ' : '') + r;
-        btn.addEventListener('click', () => quickJoin(r));
-        btn.append(document.createTextNode('🏠 ' + r));
-        if (hasCachedPin) {
-            const badge = document.createElement('span');
-            badge.className = 'badge bg-warning text-dark';
-            badge.style.fontSize = '0.6rem';
-            badge.textContent = '🔒';
-            btn.append(' ', badge);
+    function enterRoom(candidate, joining) {
+        const name = playerName.value.trim();
+        if (!name) {
+            playerName.setCustomValidity('Enter your name.');
+            playerName.reportValidity();
+            return;
         }
-        list.appendChild(btn);
-    });
-}
 
-function quickJoin(room) {
-    const name = document.getElementById('playerName').value.trim();
-    if (!name) { alert('Please enter your name first.'); return; }
-    if (!_validateRoomName(room)) return;
-    saveToLocalStorage(name, room);
-    window.location.href = `/room/${encodeURIComponent(room)}?name=${encodeURIComponent(name)}`;
-}
+        const room = normalizeRoom(candidate.trim());
+        if (!room || /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])$/.test(room)) {
+            roomName.setCustomValidity('Choose a room name with letters or numbers that is not a reserved device name.');
+            roomName.reportValidity();
+            return;
+        }
 
-// Keyboard shortcuts
-document.getElementById('createRoomName').addEventListener('keypress', e => { if (e.key === 'Enter') createRoom(); });
-document.getElementById('joinRoomName').addEventListener('keypress', e => { if (e.key === 'Enter') joinRoom(); });
+        try {
+            const enteredPin = pin.value.trim();
+            if (joining && enteredPin) sessionStorage.setItem('es_roomPin_' + room, enteredPin);
+        } catch { /* The room will prompt for its PIN if browser storage is unavailable. */ }
+        try {
+            localStorage.setItem('es_playerName', name);
+            const previous = recentRooms().filter(recent => normalizeRoom(recent) !== room);
+            localStorage.setItem('es_recentRooms', JSON.stringify([candidate.trim(), ...previous].slice(0, 5)));
+        } catch { /* Still enter the room if recent rooms cannot be saved. */ }
 
-// Load on page start
-const savedName = localStorage.getItem('es_playerName');
-if (savedName) document.getElementById('playerName').value = savedName;
-
-if (inviteRoom) {
-    document.getElementById('joinRoomName').value = inviteRoom;
-    const joinTab = document.getElementById('join-tab');
-    if (joinTab && typeof bootstrap !== 'undefined') {
-        bootstrap.Tab.getOrCreateInstance(joinTab).show();
+        window.location.href = `/room/${encodeURIComponent(candidate.trim())}?name=${encodeURIComponent(name)}`;
     }
-    document.getElementById('playerName').focus();
-}
 
-loadRecentRooms();
+    function showRecentRooms() {
+        const rooms = recentRooms();
+        if (!rooms.length) return;
+        const list = document.getElementById('recentRoomsList');
+        document.getElementById('recentRoomsSection').hidden = false;
+        for (const room of rooms) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'recent-room-btn';
+            button.textContent = room;
+            try {
+                if (sessionStorage.getItem('es_roomPin_' + normalizeRoom(room))) {
+                    button.append(' 🔒');
+                    button.title = 'PIN saved for this session';
+                }
+            } catch { /* The shortcut still works without storage. */ }
+            button.addEventListener('click', () => {
+                joinMode.checked = true;
+                applyMode();
+                roomName.value = room;
+                roomName.setCustomValidity('');
+                pin.value = '';
+                enterRoom(room, true);
+            });
+            list.append(button);
+        }
+    }
+
+    form.addEventListener('change', event => { if (event.target.name === 'room-mode') applyMode(); });
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        enterRoom(roomName.value, joinMode.checked);
+    });
+    playerName.addEventListener('input', () => playerName.setCustomValidity(''));
+    roomName.addEventListener('input', () => roomName.setCustomValidity(''));
+    try { playerName.value = localStorage.getItem('es_playerName') || ''; } catch { /* Storage is optional. */ }
+    applyMode();
+    showRecentRooms();
+})();

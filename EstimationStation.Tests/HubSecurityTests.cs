@@ -1,9 +1,14 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using EstimationStation.Hubs;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace EstimationStation.Tests;
@@ -30,28 +35,55 @@ public class RoomIconRuleTests
 /// <summary>Starts the real app in memory with rooms stored in a temp folder.</summary>
 public class HubFixture : WebApplicationFactory<Program>
 {
-    private readonly string _roomsDir = Path.Combine(Path.GetTempPath(), "es-tests-" + Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "es-tests-" + Guid.NewGuid().ToString("N"));
+    public string RoomsPath => Path.Combine(_root, "rooms");
 
-    protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        Directory.CreateDirectory(_roomsDir);
-        builder.UseSetting("RoomStoragePath", _roomsDir);
+        Directory.CreateDirectory(_root);
+        builder.UseSetting("RoomStoragePath", RoomsPath);
+        builder.UseSetting("SiteStats:DatabasePath", Path.Combine(_root, "stats.db"));
+        builder.UseSetting("Limits:NewRoomsPerIpPerHour", "1000");
+        builder.ConfigureTestServices(services => services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(_root, "keys"))));
     }
 
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        try { Directory.Delete(_roomsDir, true); } catch { /* best effort */ }
+        if (!disposing || !Directory.Exists(_root)) return;
+        var database = new SqliteConnectionStringBuilder
+        {
+            DataSource = Path.Combine(_root, "stats.db"),
+            DefaultTimeout = 15,
+            Pooling = true
+        };
+        using var connection = new SqliteConnection(database.ToString());
+        SqliteConnection.ClearPool(connection);
+        Directory.Delete(_root, recursive: true);
     }
 
-    public async Task<TestClient> Join(string room, string name, string? key)
+    public async Task<TestClient> Connect()
     {
         var c = new TestClient(this);
         await c.Conn.StartAsync();
         c.ConnectionId = c.Conn.ConnectionId!;
-        await c.Conn.InvokeAsync("JoinRoom", room, name, false, null, key);
-        await c.WaitFor("RoomState");
         return c;
+    }
+
+    public async Task<TestClient> Join(string room, string name, string? key, string? pin = null)
+    {
+        var client = await Connect();
+        try
+        {
+            await client.Conn.InvokeAsync("JoinRoom", room, name, false, pin, key);
+            await client.WaitFor("RoomState");
+            return client;
+        }
+        catch
+        {
+            await client.DisposeAsync();
+            throw;
+        }
     }
 }
 
@@ -71,7 +103,9 @@ public class TestClient : IAsyncDisposable
             .WithUrl(new Uri(f.Server.BaseAddress, "/pokerhub"), o =>
             {
                 o.HttpMessageHandlerFactory = _ => f.Server.CreateHandler();
-                o.Transports = HttpTransportType.LongPolling;
+                o.Transports = HttpTransportType.WebSockets;
+                o.WebSocketFactory = (context, cancellationToken) =>
+                    new(f.Server.CreateWebSocketClient().ConnectAsync(context.Uri, cancellationToken));
             })
             .Build();
         Conn.On<JsonElement>("RoomState", s => { State = s; _events.Enqueue("RoomState"); });

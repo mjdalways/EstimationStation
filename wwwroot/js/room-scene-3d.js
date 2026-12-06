@@ -369,33 +369,52 @@ window.THREE = THREE;
         concrete: { color: 0x8d9095, rough: 0.90, tex: 'concrete' }
     };
 
-    // Cached PBR texture loader for /textures/{name}/{color,normal,roughness}.jpg — shared
-    // across rebuilds so swapping materials at runtime never re-fetches or re-uploads a
-    // texture already on the GPU (avoids the leak a fresh TextureLoader per rebuild would
-    // cause). Falls back to the material's flat colour while loading or on error.
-    var _texCache = {};
-    var _texLoader = null;
-    function _loadTex(url, repeatX, repeatY) {
-        var key = url + '@' + repeatX + 'x' + repeatY;
-        if (_texCache[key]) return _texCache[key];
-        if (!_texLoader) _texLoader = new THREE.TextureLoader();
-        var tex = _texLoader.load(url, function () {
-            if (_renderer && _scene && _camera) _renderer.render(_scene, _camera);   // repaint once decoded
-        });
+    // Reuse material maps across rebuilds at the same texture quality.
+    const materialTextures = new Map();
+    const materialTextureLoader = new THREE.TextureLoader();
+    function _loadMaterialTexture(base, mapName, repeatX, repeatY) {
+        const originalUrl = base + mapName + '.jpg';
+        const reduced = _cfg.renderQuality === 'reduced';
+        const url = reduced ? base + mapName + '-reduced.webp' : originalUrl;
+        const key = url + '@' + repeatX + 'x' + repeatY;
+        const existing = materialTextures.get(key);
+        if (existing) return existing;
+
+        const repaint = () => {
+            if (materialTextures.get(key) === tex && _renderer && _scene && _camera) _renderer.render(_scene, _camera);
+        };
+        const onError = reduced ? () => {
+            if (materialTextures.get(key) !== tex) return;
+            materialTextureLoader.load(originalUrl, fallback => {
+                if (materialTextures.get(key) === tex) {
+                    tex.image = fallback.image;
+                    tex.needsUpdate = true;
+                    repaint();
+                }
+                fallback.dispose();
+            });
+        } : undefined;
+        const tex = materialTextureLoader.load(url, repaint, undefined, onError);
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.repeat.set(repeatX, repeatY);
-        _texCache[key] = tex;
+        materialTextures.set(key, tex);
         return tex;
     }
+
+    function _disposeMaterialTextures() {
+        materialTextures.forEach(texture => texture.dispose());
+        materialTextures.clear();
+    }
+
     // Apply a named PBR set (color/normal/roughness maps) from wwwroot/textures/{name}/ to
     // a MeshStandardMaterial. repeatX/repeatY tile the maps across the surface.
     function _applyMaterialMaps(mat, name, repeatX, repeatY) {
         var base = '/textures/' + name + '/';
-        var map = _loadTex(base + 'color.jpg', repeatX, repeatY);
+        var map = _loadMaterialTexture(base, 'color', repeatX, repeatY);
         map.colorSpace = THREE.SRGBColorSpace;   // colour map only — normal/roughness stay linear
         mat.map = map;
-        mat.normalMap = _loadTex(base + 'normal.jpg', repeatX, repeatY);
-        mat.roughnessMap = _loadTex(base + 'roughness.jpg', repeatX, repeatY);
+        mat.normalMap = _loadMaterialTexture(base, 'normal', repeatX, repeatY);
+        mat.roughnessMap = _loadMaterialTexture(base, 'roughness', repeatX, repeatY);
         mat.needsUpdate = true;
     }
 
@@ -5313,6 +5332,7 @@ window.THREE = THREE;
         if (_ro)     { _ro.disconnect(); _ro = null; }
         if (_animId) { cancelAnimationFrame(_animId); _animId = null; }
         _disposeRoomShadows();
+        _disposeMaterialTextures();
         _clearRobots();
         _clearFurniture();
         if (_container) {
@@ -5416,6 +5436,7 @@ window.THREE = THREE;
         // Remove everything from scene (lights, room geo, table, furniture)
         _disposeRoomShadows();
         while (_scene.children.length > 0) { _scene.remove(_scene.children[0]); }
+        if ((previousQuality === 'reduced') !== (_cfg.renderQuality === 'reduced')) _disposeMaterialTextures();
         _furnitureObjs = []; // groups already removed above
         _resetSelection();   // _selRing was just removed with the scene; clear stale refs
         // Rebuild scene content (camera / renderer / controls untouched)
@@ -5575,6 +5596,10 @@ window.THREE = THREE;
         // automated UI checks to find scene objects on screen and inspect input state.
         __debug: {
             input: function () { return { mode: Input.mode, suppress: Input.suppressClick, walk: !!_walk, walkTo: _walkToActive }; },
+            orbitFrame: function () {
+                if (!_camera || !_controls) return null;
+                return _camera.position.toArray().concat(_controls.target.toArray());
+            },
             worldToScreen: function (x, y, z) {
                 if (!_camera || !_renderer) return null;
                 var v = new THREE.Vector3(x, y || 0, z).project(_camera);

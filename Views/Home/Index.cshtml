@@ -1,79 +1,55 @@
 @{
     ViewData["Title"] = "Lobby";
     var inviteRoom = ViewData["InviteRoom"] as string;
+    var isInvite = !string.IsNullOrWhiteSpace(inviteRoom);
 }
 
-<div class="lobby-container" id="estimation-lobby" data-invite-room="@inviteRoom">
+<div class="lobby-container">
     <div class="lobby-card">
-        <div class="lobby-header text-center" style="position:relative;">
-            <button class="btn btn-sm btn-outline-secondary" style="position:absolute;top:0;right:0;" data-action-click="open-settings-modal" title="Settings">⚙️</button>
-            <a href="#" data-action-click="open-settings-modal-2" title="About Estimation Station" style="display:inline-block;">
-                <img src="/images/estimationStation_logo.png" alt="Estimation Station Logo" class="img-fluid mb-2" style="max-width:180px;" />
+        <header class="lobby-header">
+            <button type="button" class="btn btn-sm btn-outline-secondary lobby-settings" data-action-click="open-settings-modal" aria-label="Settings" title="Settings">⚙</button>
+            <a href="#" data-action-click="open-settings-modal-2" title="About Estimation Station">
+                <img class="lobby-logo" src="/images/estimationStation_logo.png" alt="About Estimation Station" />
             </a>
-            <h1 class="lobby-title" style="cursor:pointer;" data-action-click="open-settings-modal-3">EstimationStation</h1>
-            <p class="lobby-subtitle">Collaborative Planning Poker for your team</p>
-            @if (!string.IsNullOrWhiteSpace(inviteRoom))
+            <h1 class="lobby-title">Estimation Station</h1>
+            @if (isInvite)
             {
-                <div class="alert alert-info py-2 mt-2 mb-0" role="alert">
-                    🔗 You've been invited to join room <strong>@inviteRoom</strong>. Enter your name to continue.
-                </div>
+                <p class="lobby-subtitle mb-0">You’re invited to <strong>@inviteRoom</strong>.</p>
             }
-        </div>
+            else
+            {
+                <p class="lobby-subtitle mb-0">Planning poker for your team.</p>
+            }
+        </header>
 
-        <div class="lobby-body">
-            <!-- Player Name -->
-            <div class="form-section">
-                <label class="form-label" for="playerName">Your Name</label>
-                <input type="text" id="playerName" class="form-control form-control-lg" placeholder="Enter your name..." maxlength="50" />
+        <form id="lobby-form" class="lobby-form">
+            <fieldset class="lobby-room-mode">
+                <legend class="visually-hidden">Room action</legend>
+                <input class="btn-check" type="radio" name="room-mode" id="create-mode" value="create" checked="@(!isInvite)" />
+                <label class="btn btn-outline-primary" for="create-mode">Create</label>
+                <input class="btn-check" type="radio" name="room-mode" id="join-mode" value="join" checked="@isInvite" />
+                <label class="btn btn-outline-primary" for="join-mode">Join</label>
+            </fieldset>
+            <div>
+                <label class="form-label" for="playerName">Your name</label>
+                <input type="text" id="playerName" class="form-control" autocomplete="nickname" maxlength="50" required />
             </div>
+            <div>
+                <label class="form-label" for="lobby-room-name">Room name</label>
+                <input type="text" id="lobby-room-name" class="form-control" value="@inviteRoom" maxlength="50" required />
+            </div>
+            <div id="lobby-pin-field" hidden="@(!isInvite)">
+                <label class="form-label" for="joinPinInput">Room PIN <span class="text-muted small">(if required)</span></label>
+                <input type="password" id="joinPinInput" class="form-control" inputmode="numeric"
+                       autocomplete="off" maxlength="8" disabled="@(!isInvite)" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="lobby-submit">@(isInvite ? "Join room" : "Create room")</button>
+        </form>
 
-            <!-- Create / Join Tabs -->
-            <div class="room-tabs-section">
-                <ul class="nav nav-tabs room-nav-tabs" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="create-tab" data-bs-toggle="tab" data-bs-target="#createPanel" type="button" role="tab">
-                            ✨ Create Room
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="join-tab" data-bs-toggle="tab" data-bs-target="#joinPanel" type="button" role="tab">
-                            🚪 Join Room
-                        </button>
-                    </li>
-                </ul>
-                <div class="tab-content room-tab-content">
-                    <div class="tab-pane fade show active" id="createPanel" role="tabpanel">
-                        <input type="text" id="createRoomName" class="form-control mb-3" placeholder="Room name..." maxlength="50" />
-                        <button class="btn btn-primary w-100" id="createBtn" data-action-click="create-room">
-                            ✨ Create Room
-                        </button>
-                    </div>
-                    <div class="tab-pane fade" id="joinPanel" role="tabpanel">
-                        <input type="text" id="joinRoomName" class="form-control mb-2" placeholder="Room name..." maxlength="50" />
-                        <div class="mb-3">
-                            <a href="#" class="small text-muted text-decoration-none" id="join-pin-toggle"
-                               data-action-click="contains">
-                                🔒 Room has a PIN?
-                            </a>
-                            <div id="join-pin-wrap" class="d-none mt-1">
-                                <input type="password" inputmode="numeric" id="joinPinInput" class="form-control form-control-sm"
-                                       placeholder="Enter PIN (4–8 digits)" maxlength="8"
-                                       data-action-keydown="join-room" />
-                            </div>
-                        </div>
-                        <button class="btn btn-secondary w-100" id="joinBtn" data-action-click="join-room-2">
-                            🚪 Join Room
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Recent Rooms -->
-            <div id="recentRoomsSection" class="mt-3" style="display:none;">
-                <label class="form-label">Recent Rooms</label>
-                <div id="recentRoomsList" class="recent-rooms-list"></div>
-            </div>
-        </div>
+        <section class="mt-3" id="recentRoomsSection" hidden>
+            <h2 class="form-label">Recent rooms</h2>
+            <div id="recentRoomsList" class="recent-rooms-list"></div>
+        </section>
     </div>
 </div>
 

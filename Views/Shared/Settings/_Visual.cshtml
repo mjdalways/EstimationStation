@@ -1,0 +1,251 @@
+<div class="tab-pane fade h-100 overflow-auto p-3" id="tab-visual" role="tabpanel">
+    <!-- Z2: Bulk controls -->
+    <div class="d-flex gap-1 mb-3">
+        <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="tab-all-on">✓ All</button>
+        <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="tab-all-off">✗ None</button>
+        <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="tab-reset-defaults">↩ Reset</button>
+    </div>
+
+    <!-- W3: Live Preview -->
+    <div class="p-3 mb-3" style="background:var(--bg3,#f8f9fa);border-radius:10px;border:1px solid var(--border,#dee2e6);height:205px;overflow:visible;">
+        <div class="text-muted small mb-2 fw-bold">Live Preview</div>
+        <div class="d-flex gap-3 align-items-start" style="flex-wrap:nowrap;">
+            <div>
+                <div class="text-muted small mb-1">Unselected</div>
+                <div class="poker-card" id="live-preview-vote-card" style="pointer-events:none;transform:none;">5</div>
+            </div>
+            <div>
+                <div class="text-muted small mb-1">Selected</div>
+                <div class="poker-card selected" style="pointer-events:none;transform:none;">5</div>
+            </div>
+            <div id="preview-participants-container" class="d-flex gap-2">
+                <div style="width:90px;">
+                    <div class="text-muted small mb-1">Participant</div>
+                    <div class="participant-badge" id="live-preview-badge" style="pointer-events:none;">
+                        <div class="avatar-wrapper" style="--av-size:32px;">
+                            <div class="av-initials" style="background:var(--accent,#5b8dee);">A</div>
+                        </div>
+                        <span class="participant-name">Alex</span>
+                        <span class="vote-waiting">?</span>
+                    </div>
+                </div>
+                <div style="width:90px;">
+                    <div class="text-muted small mb-1">Revealed</div>
+                    <div class="participant-badge voted" id="live-preview-revealed" style="pointer-events:none;">
+                        <div class="avatar-wrapper av-voted" style="--av-size:32px;">
+                            <div class="av-initials" style="background:var(--accent,#5b8dee);">A</div>
+                        </div>
+                        <span class="participant-name">Alex</span>
+                        <span class="participant-vote">5</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- W1/W2: Card Font Size -->
+    <div class="mb-3">
+        <label class="form-label small fw-bold mb-1">Card font size: <strong><span id="card-font-size-label">1.25</span>rem</strong> <span class="text-muted" style="font-size:0.72rem;">· Small 0.7 · Normal 1.25 · Large 2.0</span></label>
+        <input type="range" class="form-range" id="card-font-size-slider" min="0.7" max="2.0" step="0.1" value="1.25"
+            data-action-input="set-item" />
+    </div>
+
+    <!-- W1/W2: Compact mode -->
+    <div class="mb-3">
+        <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="mobile-lite-toggle" />
+            <label class="form-check-label" for="mobile-lite-toggle">Lite mode on phones</label>
+            <div class="form-text">Skip confetti, fireworks and slot-machine reveals on narrow screens.</div>
+        </div>
+        <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="compact-mode-toggle"
+                data-action-change="apply-compact-mode" />
+            <label class="form-check-label" for="compact-mode-toggle">Compact participant cards</label>
+        </div>
+        <div class="d-flex gap-2 p-2" style="background:rgba(128,128,128,0.08);border-radius:6px;max-width:280px;">
+            <div id="cmp-preview-normal" class="cmp-mode-cell">
+                <div class="text-muted small mb-1">Normal <span class="cmp-active-badge">✓ active</span></div>
+                <div style="padding:0.4rem 0.6rem;border:1px solid var(--panel-border,#ccc);border-radius:6px;font-size:0.8rem;min-width:60px;text-align:center;background:var(--bg-secondary,#fff);">
+                    <div style="font-size:0.75rem;font-weight:600;">Alice</div><div>?</div>
+                </div>
+            </div>
+            <div id="cmp-preview-compact" class="cmp-mode-cell">
+                <div class="text-muted small mb-1">Compact <span class="cmp-active-badge">✓ active</span></div>
+                <div style="padding:0.25rem 0.4rem;border:1px solid var(--panel-border,#ccc);border-radius:6px;font-size:0.7rem;min-width:48px;text-align:center;background:var(--bg-secondary,#fff);">
+                    <div style="font-size:0.65rem;font-weight:600;">Alice</div><div>?</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- W4: Confidence Indicator toggle -->
+    <div class="mb-3">
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="show-confidence-toggle" checked
+                data-action-change="set-item-2" />
+            <label class="form-check-label" for="show-confidence-toggle">Show "How confident are you?" prompt after voting</label>
+        </div>
+    </div>
+
+    <!-- X1/X2: Vote animation toggles -->
+    <hr class="my-2">
+    <div class="mb-1 fw-bold small">🃏 Voting Animations</div>
+    <div class="mb-2">
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="flip-on-vote-toggle" checked
+                   data-action-change="set-item-3" />
+            <label class="form-check-label small" for="flip-on-vote-toggle">Flip your badge when casting a vote</label>
+        </div>
+    </div>
+    <div class="mb-3">
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="change-vote-hint-toggle" checked
+                   data-action-change="toggle" />
+            <label class="form-check-label small" for="change-vote-hint-toggle">Show ↩ Change hint on your badge when you hover it after voting</label>
+        </div>
+    </div>
+
+    <!-- Card Back Design -->
+    <hr class="my-2">
+    <div class="mb-1 fw-bold small">🃏 Participant Card Backs</div>
+    <div class="d-flex gap-3 align-items-start flex-wrap mb-2">
+        <div>
+            <label class="form-label small mb-1" for="cardBackSelect">Style when voted (face-down)</label>
+            <select class="form-select form-select-sm" id="cardBackSelect" data-action-change="set-card-back-design" style="width:auto;">
+                <option value="default">Default</option>
+                <option value="baize">🟢 Baize (green felt)</option>
+                <option value="space">🌌 Deep Space</option>
+                <option value="retro">🃏 Retro Diamonds</option>
+                <option value="seasonal">🍂 Seasonal</option>
+                <option value="checker">⬛ Checkerboard</option>
+                <option value="stripes">↗ Diagonal Stripes</option>
+                <option value="solid">🎨 Solid Color</option>
+                <option value="gradient">🌈 Gradient</option>
+                <option value="customimage">🖼️ Custom Image</option>
+            </select>
+            <!-- Y2: solid color picker -->
+            <div id="cb-solid-opts" class="mt-2 d-flex align-items-center gap-2 small" style="display:none!important;">
+                <label class="mb-0">Color</label>
+                <input type="color" id="cb-solid-color" value="#6366f1"
+                       data-action-input="set-cb-solid-color"
+                       style="width:36px;height:22px;padding:1px;border:none;cursor:pointer;vertical-align:middle;" />
+            </div>
+            <!-- Y2: gradient pickers -->
+            <div id="cb-gradient-opts" class="mt-2 d-flex flex-wrap align-items-center gap-2 small" style="display:none!important;">
+                <label class="mb-0">From</label>
+                <input type="color" id="cb-grad-a" value="#6366f1" data-action-input="apply-cb-gradient"
+                       style="width:36px;height:22px;padding:1px;border:none;cursor:pointer;vertical-align:middle;" />
+                <label class="mb-0">To</label>
+                <input type="color" id="cb-grad-b" value="#ec4899" data-action-input="apply-cb-gradient"
+                       style="width:36px;height:22px;padding:1px;border:none;cursor:pointer;vertical-align:middle;" />
+                <select id="cb-grad-dir" class="form-select form-select-sm d-inline-block" style="width:120px;" data-action-change="apply-cb-gradient">
+                    <option value="135deg">↘ Diagonal</option>
+                    <option value="180deg">↓ Vertical</option>
+                    <option value="90deg">→ Horizontal</option>
+                    <option value="45deg">↗ Anti-diag</option>
+                </select>
+            </div>
+            <!-- Y3: image import -->
+            <div id="cb-image-opts" class="mt-2 small" style="display:none!important;">
+                <input type="file" id="cb-image-file" class="form-control form-control-sm mb-1"
+                       accept="image/*" data-action-change="handle-card-back-image" />
+                <button class="btn btn-outline-secondary btn-sm py-0" data-action-click="clear-card-back-image">✕ Clear image</button>
+                <div class="text-muted mt-1" style="font-size:0.68rem;">Crop an image to fit the card.</div>
+            </div>
+            <p class="text-muted mt-1 mb-0" style="font-size:0.72rem;">Voted badges show this design until votes are revealed.</p>
+        </div>
+        <div>
+            <div class="text-muted small mb-1">Preview</div>
+            <div class="d-flex gap-2 align-items-center">
+                <div>
+                    <div class="text-muted" style="font-size:0.65rem;text-align:center;">Front</div>
+                    <div class="poker-card selected" style="pointer-events:none;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;">5</div>
+                </div>
+                <div style="font-size:1.2rem;opacity:0.4;">⇌</div>
+                <div>
+                    <div class="text-muted" style="font-size:0.65rem;text-align:center;">Back</div>
+                    <div class="participant-badge voted" id="card-back-preview" style="pointer-events:none;display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:90px;border-radius:var(--border-radius,8px);border:2px solid var(--card-border,#dee2e6);">?</div>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm align-self-end" data-action-click="preview-flip" title="Test flip animation">🔄 Flip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Y1 + AJ + AK4: Vote Picker Card Style (animation, speed, preview all unified) -->
+    <hr class="my-2">
+    <div class="mb-1 fw-bold small">🎴 Vote Picker Card Style</div>
+    <div class="d-flex gap-3 align-items-start flex-wrap">
+        <div>
+            <label class="form-label small mb-1" for="voteCardBackSelect">Background on unselected cards</label>
+            <select class="form-select form-select-sm" id="voteCardBackSelect" data-action-change="set-vote-card-back-design" style="width:auto;">
+                <option value="default">Default (theme colors)</option>
+                <option value="baize">🟢 Baize (green felt)</option>
+                <option value="space">🌌 Deep Space</option>
+                <option value="retro">🃏 Retro Diamonds</option>
+                <option value="seasonal">🍂 Seasonal</option>
+                <option value="checker">⬛ Checkerboard</option>
+                <option value="stripes">↗ Diagonal Stripes</option>
+                <option value="solid">🎨 Solid Color</option>
+            </select>
+            <div id="vcb-solid-opts" class="mt-2 d-flex align-items-center gap-2 small" style="display:none!important;">
+                <label class="mb-0">Color</label>
+                <input type="color" id="vcb-solid-color" value="#6366f1"
+                       data-action-input="set-vcb-solid-color"
+                       style="width:36px;height:22px;padding:1px;border:none;cursor:pointer;vertical-align:middle;" />
+            </div>
+            <!-- AJ: animation selector + per-animation sound -->
+            <div class="mt-2">
+                <label class="form-label small mb-1" for="card-anim-style-select">Animation on vote</label>
+                <select class="form-select form-select-sm" id="card-anim-style-select" style="width:auto;"
+                        data-action-change="sync-card-anim-sound-select">
+                    <option value="flip">🔄 Flip</option>
+                    <option value="tardis">🚀 TARDIS</option>
+                    <option value="hide">⬇️ Hide &amp; reveal</option>
+                    <option value="run-away">💨 Run-away</option>
+                    <option value="fly-away">🚁 Fly-away</option>
+                    <option value="explode">💥 Explode</option>
+                    <option value="bubble">🫧 Bubble pop</option>
+                    <option value="shatter">✨ Shatter &amp; glow</option>
+                    <option value="warp">🔥 Warp</option>
+                    <option value="burst">🎆 Particle burst</option>
+                    <option value="fly-spin">🌪️ Fly &amp; spin</option>
+                    <option value="glass-stretch">🪟 Stretch &amp; snap</option>
+                    <option value="none">✋ None</option>
+                </select>
+                <div class="mt-1 d-flex align-items-center gap-2">
+                    <label class="form-label small mb-0 text-muted" for="card-anim-sound-select">Sound</label>
+                    <select class="form-select form-select-sm" id="card-anim-sound-select" style="width:auto;"
+                            data-action-change="set-card-anim-sound">
+                        <option value="none">🔇 None</option>
+                        <option value="tardis">🌀 TARDIS</option>
+                        <option value="tick">🔔 Tick</option>
+                        <option value="whoosh">💨 Whoosh</option>
+                        <option value="pop">🫧 Pop</option>
+                        <option value="shatter">✨ Shatter</option>
+                        <option value="rumble">💥 Rumble</option>
+                        <option value="spring">🪀 Spring</option>
+                        <option value="buzz">⚡ Buzz</option>
+                    </select>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1"
+                            data-action-click="play-card-anim-sound"
+                            title="Test sound">🔊</button>
+                </div>
+            </div>
+            <!-- AK4: Flip speed / animation duration -->
+            <div class="mt-2">
+                <label class="form-label small mb-1" for="flipDurationSlider">Animation speed <span id="flipDurationVal" class="text-muted">0.60s</span></label>
+                <input type="range" class="form-range" id="flipDurationSlider" min="200" max="5000" step="50" value="600"
+                       data-action-input="set-flip-duration" style="max-width:200px;" />
+                <p class="text-muted mt-0 mb-0" style="font-size:0.72rem;">Controls the duration of all vote animations above.</p>
+            </div>
+        </div>
+        <div>
+            <div class="text-muted small mb-1">Preview</div>
+            <div class="poker-card" id="vote-card-preview" style="pointer-events:none;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;" data-value="">5</div>
+            <div class="mt-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action-click="apply-card-anim" title="Preview chosen animation">▶ Preview</button>
+            </div>
+        </div>
+    </div>
+
+</div><!-- end tab-visual -->

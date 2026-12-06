@@ -2,13 +2,8 @@ using System.Net.Http.Json;
 
 namespace EstimationStation.Services;
 
-public sealed class ResultsWebhookService
+public sealed class ResultsWebhookService(IHttpClientFactory clients)
 {
-    private static readonly HttpClient Client = new(new HttpClientHandler { AllowAutoRedirect = false })
-    {
-        Timeout = TimeSpan.FromSeconds(12)
-    };
-
     public async Task<int> PostAsync(string provider, string webhook, string roomName, string results, CancellationToken cancellationToken)
     {
         if (webhook.Length > 2_000 || !Uri.TryCreate(webhook, UriKind.Absolute, out var destination)
@@ -43,7 +38,8 @@ public sealed class ResultsWebhookService
             };
 
         using var request = new HttpRequestMessage(HttpMethod.Post, destination) { Content = JsonContent.Create(body) };
-        using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        using var client = clients.CreateClient("results-webhooks");
+        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         return (int)response.StatusCode;
     }
 

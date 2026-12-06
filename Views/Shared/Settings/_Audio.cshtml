@@ -1,0 +1,189 @@
+<div class="tab-pane fade h-100 overflow-auto p-3" id="tab-audio" role="tabpanel">
+
+    <!-- Z2: Bulk controls -->
+    <div class="d-flex gap-1 mb-2">
+        <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="tab-all-on-3">✓ All</button>
+        <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="tab-all-off-3">✗ None</button>
+        <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="tab-reset-defaults-4">↩ Reset</button>
+    </div>
+
+    <!-- Master mute -->
+    <div class="d-flex align-items-center gap-3 p-2 border rounded mb-2 bg-body-secondary">
+        <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" id="audio-all-off" data-action-change="save-all-sounds-off">
+            <label class="form-check-label fw-semibold small" for="audio-all-off">🔇 Mute all sounds</label>
+        </div>
+        <span class="text-muted small ms-auto">Overrides all settings below</span>
+    </div>
+
+    <!-- N5: On-join sound prompt default -->
+    <div class="d-flex align-items-center gap-2 p-2 border rounded mb-3 flex-wrap">
+        <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="sound-default-enable" data-action-change="on-sound-default-enable-change" />
+            <label class="form-check-label small" for="sound-default-enable">🔔 Always use on join:</label>
+        </div>
+        <select id="sound-default-select" class="form-select form-select-sm ms-1" style="width:auto;display:none;" data-action-change="on-sound-default-select-change">
+            <option value="all">🔊 All sounds</option>
+            <option value="local">🎵 My sounds only</option>
+            <option value="broadcast">📻 Received only</option>
+            <option value="none">🔇 No sounds</option>
+        </select>
+        <span id="sound-default-off-hint" class="text-muted small ms-1">prompt will appear on each join</span>
+    </div>
+
+    <!-- N4: Ambient Audio (collapsible) -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2">
+        <span class="flex-grow-1 d-flex align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#sec-audio-ambient">
+            <h6 class="text-muted mb-0 me-auto">🎵 Ambient Audio</h6>
+        </span>
+    </div>
+    <div class="collapse show" id="sec-audio-ambient">
+        <div class="d-flex align-items-center gap-2 mb-2 small">
+            <label for="ambient-source" class="text-nowrap">Sound</label>
+            <select id="ambient-source" class="form-select form-select-sm" data-action-change="save-ambient-from-form">
+                <option value="none">🔇 Off</option>
+                <option value="lofi">🎵 Lo-Fi</option>
+                <option value="rain">🌧️ Rain</option>
+                <option value="cafe">☕ Café</option>
+            </select>
+        </div>
+        <div class="d-flex align-items-center gap-2 mb-3 small">
+            <label for="ambient-volume" class="text-nowrap">Volume</label>
+            <input type="range" id="ambient-volume" min="0" max="1" step="0.05" style="width:90px;"
+                   data-action-input="save-ambient-from-form-2">
+            <span id="ambient-vol-label">30%</span>
+        </div>
+    </div>
+
+    <!-- N4: Timer Audio (collapsible) -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2 mt-2">
+        <span class="flex-grow-1 d-flex align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#sec-audio-timer">
+            <h6 class="text-muted mb-0 me-auto">🎵 Timer Audio</h6>
+        </span>
+        <button type="button" class="btn btn-outline-secondary" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-70">🧪 Test</button>
+    </div>
+    <div class="collapse show" id="sec-audio-timer">
+        <div class="row g-1 align-items-center mb-1">
+            <div class="col-auto"><label class="col-form-label col-form-label-sm" for="timer-audio-theme">Theme</label></div>
+            <div class="col">
+                <select id="timer-audio-theme" class="form-select form-select-sm"
+                        data-action-change="save-timer-audio-from-form">
+                    <option value="jeopardy">🎵 Quiz Countdown</option>
+                    <option value="jaws">🦈 Shark Approach</option>
+                    <option value="ticking">⏰ Ticking Clock</option>
+                    <option value="silent">🔇 Silent</option>
+                    <option value="custom">📁 Custom Upload</option>
+                </select>
+            </div>
+        </div>
+        <div class="row g-1 align-items-center mb-1">
+            <div class="col-auto"><label class="col-form-label col-form-label-sm" for="timer-audio-trigger">Start at</label></div>
+            <div class="col">
+                <input type="range" id="timer-audio-trigger" class="form-range" min="5" max="30" step="1" value="10"
+                       data-action-input="save-timer-audio-from-form-2">
+            </div>
+            <div class="col-auto"><span id="timer-audio-trigger-val" class="badge bg-secondary">10s</span></div>
+        </div>
+        <div id="timer-audio-custom-wrap" class="mb-3" style="display:none;">
+            <label class="form-label form-label-sm mb-1">Audio file (max 10s / 800 KB)</label>
+            <input type="file" id="timer-audio-file" class="form-control form-control-sm" accept="audio/*"
+                   data-action-change="handle-timer-audio-upload">
+            <div id="timer-audio-custom-label" class="text-muted" style="font-size:0.7rem;">No file chosen</div>
+        </div>
+    </div>
+
+    <!-- N4: Soundboard (collapsible) -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2 mt-2">
+        <span class="flex-grow-1 d-flex align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#sec-audio-soundboard">
+            <h6 class="text-muted mb-0 me-auto">🔊 Soundboard</h6>
+        </span>
+        <button type="button" class="btn btn-outline-secondary" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-71">🧪 Test</button>
+    </div>
+    <div class="collapse show" id="sec-audio-soundboard">
+        <div class="form-check form-switch mb-1">
+            <input class="form-check-input" type="checkbox" id="sound-receive-enabled" checked data-action-change="save-sound-receive-settings">
+            <label class="form-check-label small" for="sound-receive-enabled">Receive broadcast sounds from other players</label>
+        </div>
+        <div id="sound-subtitle-wrap" style="display:none;">
+            <div class="form-check form-switch mb-2 ms-3">
+                <input class="form-check-input" type="checkbox" id="sound-show-subtitle" checked data-action-change="save-sound-receive-settings">
+                <label class="form-check-label small" for="sound-show-subtitle">Show subtitle banner instead (muted)</label>
+            </div>
+        </div>
+        <div class="mt-2">
+            <p class="small fw-semibold mb-1">🎵 Custom sounds <span class="text-muted fw-normal">(max 5s / ~600KB each, up to 3)</span></p>
+            <div id="custom-sounds-list"></div>
+            <button type="button" id="custom-sound-add-btn" class="btn btn-outline-secondary btn-sm mt-2" style="font-size:0.75rem;" data-action-click="add-custom-sound-slot">+ Add custom sound</button>
+        </div>
+    </div>
+
+    <!-- N4: Voice-Activated Reveal (collapsible) -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2 mt-2">
+        <span class="flex-grow-1 d-flex align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#sec-audio-voice">
+            <h6 class="text-muted mb-0 me-auto">🎤 Voice-Activated Reveal</h6>
+        </span>
+        <button type="button" class="btn btn-outline-secondary" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-72">🧪 Test</button>
+    </div>
+    <div class="collapse show" id="sec-audio-voice">
+        <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="voice-enabled" data-action-change="save-voice-from-form">
+            <label class="form-check-label small" for="voice-enabled">Reveal votes by voice command</label>
+        </div>
+        <div id="voice-options-wrap">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <label class="form-label mb-0 small" for="voice-phrase">Trigger phrase</label>
+                <input type="text" class="form-control form-control-sm" id="voice-phrase" maxlength="40" placeholder="reveal" style="max-width:160px;" data-action-input="save-voice-from-form">
+            </div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <label class="form-label mb-0 small" for="voice-lang">Language</label>
+                <select class="form-select form-select-sm" id="voice-lang" style="max-width:160px;" data-action-change="save-voice-from-form">
+                    <option value="en-US">English (US)</option>
+                    <option value="en-GB">English (UK)</option>
+                    <option value="fr-FR">French</option>
+                    <option value="de-DE">German</option>
+                    <option value="es-ES">Spanish</option>
+                    <option value="ja-JP">Japanese</option>
+                </select>
+            </div>
+            <p class="small text-muted mb-0">Requires microphone permission. Works in Chrome/Edge.</p>
+            <div class="mt-2">
+                <span id="voice-mic-indicator-modal" style="display:none;" class="badge bg-danger">
+                    🎤
+                    <span class="voice-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                    Listening
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q1: Vote Cast Tick (collapsible) -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2 mt-2">
+        <span class="flex-grow-1 d-flex align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#sec-audio-votetick">
+            <h6 class="text-muted mb-0 me-auto">🖱️ Vote Interaction</h6>
+        </span>
+    </div>
+    <div class="collapse show" id="sec-audio-votetick">
+        <div class="form-check form-switch mb-1">
+            <input class="form-check-input" type="checkbox" id="vote-tick-enabled"
+                   data-action-change="set-item-4">
+            <label class="form-check-label small" for="vote-tick-enabled">Play a soft tick when casting a vote</label>
+        </div>
+        <p class="text-muted small mb-3">A brief 440 Hz sine tone on each vote cast. Very subtle.</p>
+    </div>
+
+    <!-- Q2: Desktop Notification on Reveal (collapsible) -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2 mt-2">
+        <span class="flex-grow-1 d-flex align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#sec-audio-desktopnotify">
+            <h6 class="text-muted mb-0 me-auto">🔔 Desktop Notifications</h6>
+        </span>
+    </div>
+    <div class="collapse show" id="sec-audio-desktopnotify">
+        <div class="form-check form-switch mb-1">
+            <input class="form-check-input" type="checkbox" id="desktop-notify-enabled"
+                   data-action-change="q-request-notify-permission">
+            <label class="form-check-label small" for="desktop-notify-enabled">Notify me when votes are revealed (background tab)</label>
+        </div>
+        <p class="text-muted small mb-3">Fires a browser notification when you're in another tab and votes are revealed. Requires notification permission. Works in Chrome/Edge/Firefox.</p>
+    </div>
+
+</div><!-- end tab-audio -->

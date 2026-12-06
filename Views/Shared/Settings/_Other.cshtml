@@ -1,0 +1,238 @@
+<div class="tab-pane fade h-100 overflow-auto p-3" id="tab-other" role="tabpanel">
+
+    <!-- Room settings: synced copies of the room sidebar's ⚙️ Settings + Estimate Set,
+         built by room.js (_roomMirrorBuild). Stays hidden outside a room. -->
+    <div id="room-settings-block" hidden>
+        <div class="d-flex align-items-center border-bottom pb-1 mb-2">
+            <h6 class="text-muted mb-0 me-auto">🏠 Room settings</h6>
+        </div>
+        <div id="room-settings-mount" class="mb-3"></div>
+    </div>
+
+    <!-- P1: Keyboard Shortcuts -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#kb-shortcuts-section">
+        ⌨️ Keyboard Shortcuts <span class="settings-section-chevron">▾</span>
+    </div>
+    <div id="kb-shortcuts-section" class="collapse show">
+        <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="kb-shortcuts-toggle"
+                   data-action-change="toggle-kb-shortcuts">
+            <label class="form-check-label small" for="kb-shortcuts-toggle">Show shortcut legend below voting cards</label>
+        </div>
+        <p class="small text-muted mb-3">
+            <kbd>1</kbd>–<kbd>9</kbd> select nth card &nbsp;·&nbsp;
+            <kbd>C</kbd> ☕ &nbsp;·&nbsp; <kbd>Q</kbd> ? &nbsp;·&nbsp; <kbd>−</kbd> skip vote &nbsp;·&nbsp;
+            <kbd>,</kbd>/<kbd>←</kbd> prev &nbsp;·&nbsp; <kbd>.</kbd>/<kbd>→</kbd> next &nbsp;·&nbsp;
+            <kbd>Space</kbd>/<kbd>Enter</kbd> reveal &nbsp;·&nbsp;
+            <kbd>R</kbd> reset &nbsp;·&nbsp; <kbd>F</kbd> fullscreen
+        </p>
+    </div>
+
+    <!-- P2: Emoji Reactions -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#reaction-section">
+        💬 Emoji Reactions <span class="settings-section-chevron">▾</span>
+    </div>
+    <div id="reaction-section" class="collapse show mb-3">
+        <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="reaction-enabled-toggle"
+                   data-action-change="save-reaction-settings">
+            <label class="form-check-label small" for="reaction-enabled-toggle">Show emoji reaction bar in room</label>
+        </div>
+        <div class="mb-1 small">Reaction palette (up to 8, space-separated):</div>
+        <div class="input-group input-group-sm" style="max-width:280px;">
+            <input type="text" id="reaction-palette-input" class="form-control"
+                   style="font-size:1rem;" placeholder="👍 👏 🎉 😂 ❤️ 🔥 😮 💡"
+                   data-picker-target
+                   data-action-input="save-reaction-settings-2">
+        </div>
+        <div id="reaction-preview-row" class="mt-2 d-flex flex-wrap gap-1" style="min-height:26px;" title="Preview of your reaction bar"></div>
+        <p class="small text-muted mt-1 mb-0">Click a reaction during estimation to broadcast it — floats up from your participant badge. Rate-limited to 1 per 2 seconds.</p>
+    </div>
+
+    <!-- AC3/AC4: Timer & Clock settings -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2">
+        <h6 class="text-muted mb-0 me-auto">⏱️ Timer &amp; Clock</h6>
+    </div>
+    <div class="form-check form-switch mb-1">
+        <input class="form-check-input" type="checkbox" id="tc-show-timer" data-action-change="save-timer-clock-settings">
+        <label class="form-check-label small" for="tc-show-timer">Show count-up timer</label>
+    </div>
+    <!-- Room-level count-up timer mode: filled in by room.js with a synced copy of the
+         sidebar control (empty outside a room) -->
+    <div class="ms-4 small" id="tc-timer-mode-mount"></div>
+    <!-- AK6: count-up timer style -->
+    <div class="mb-2 ms-4 d-flex flex-wrap gap-3 align-items-center small">
+        <label>Color <input type="color" id="tc-timer-color" value="#6c757d" data-action-input="save-timer-style-settings" data-action-change="save-timer-style-settings" style="width:36px;height:22px;padding:1px;border:none;cursor:pointer;vertical-align:middle;"></label>
+        <label>Size <input type="number" id="tc-timer-size" value="13" min="10" max="28" style="width:55px;" class="form-control form-control-sm d-inline-block" data-action-change="save-timer-style-settings">px</label>
+        <label>Font <select id="tc-timer-font" class="form-select form-select-sm d-inline-block" style="width:120px;" data-action-change="save-timer-style-settings">
+            <option value="">Default</option>
+            <option value="system-ui, sans-serif">Sans-serif</option>
+            <option value="Georgia, serif">Serif</option>
+            <option value="'Courier New', monospace">Monospace</option>
+        </select></label>
+        <span id="tc-timer-preview" class="border rounded px-2 py-1">⏱ 02:45</span>
+    </div>
+    <div class="form-check form-switch mb-2">
+        <input class="form-check-input" type="checkbox" id="tc-show-clock" data-action-change="save-timer-clock-settings">
+        <label class="form-check-label small" for="tc-show-clock">Show clock</label>
+    </div>
+    <div class="mb-2 d-flex align-items-center gap-2 small">
+        <label class="text-nowrap" for="tc-timezone">Timezone</label>
+        <select id="tc-timezone" class="form-select form-select-sm" style="max-width:230px;" data-action-change="save-timer-clock-settings">
+            <option value="">Local (browser)</option>
+            <optgroup label="Americas">
+                <option value="America/New_York">New York (ET)</option>
+                <option value="America/Chicago">Chicago (CT)</option>
+                <option value="America/Denver">Denver (MT)</option>
+                <option value="America/Los_Angeles">Los Angeles (PT)</option>
+                <option value="America/Toronto">Toronto (ET)</option>
+                <option value="America/Vancouver">Vancouver (PT)</option>
+                <option value="America/Sao_Paulo">São Paulo (BRT)</option>
+            </optgroup>
+            <optgroup label="Europe">
+                <option value="Europe/London">London (GMT/BST)</option>
+                <option value="Europe/Paris">Paris (CET)</option>
+                <option value="Europe/Berlin">Berlin (CET)</option>
+                <option value="Europe/Amsterdam">Amsterdam (CET)</option>
+                <option value="Europe/Stockholm">Stockholm (CET)</option>
+                <option value="Europe/Warsaw">Warsaw (CET)</option>
+                <option value="Europe/Athens">Athens (EET)</option>
+                <option value="Europe/Istanbul">Istanbul (TRT)</option>
+                <option value="Europe/Moscow">Moscow (MSK)</option>
+            </optgroup>
+            <optgroup label="Africa / Middle East">
+                <option value="Africa/Cairo">Cairo (EET)</option>
+                <option value="Africa/Johannesburg">Johannesburg (SAST)</option>
+                <option value="Asia/Dubai">Dubai (GST)</option>
+            </optgroup>
+            <optgroup label="Asia">
+                <option value="Asia/Karachi">Karachi (PKT)</option>
+                <option value="Asia/Kolkata">Mumbai/Kolkata (IST)</option>
+                <option value="Asia/Dhaka">Dhaka (BST)</option>
+                <option value="Asia/Bangkok">Bangkok (ICT)</option>
+                <option value="Asia/Singapore">Singapore (SGT)</option>
+                <option value="Asia/Hong_Kong">Hong Kong (HKT)</option>
+                <option value="Asia/Shanghai">Shanghai (CST)</option>
+                <option value="Asia/Tokyo">Tokyo (JST)</option>
+                <option value="Asia/Seoul">Seoul (KST)</option>
+            </optgroup>
+            <optgroup label="Pacific / Oceania">
+                <option value="Australia/Sydney">Sydney (AEST)</option>
+                <option value="Australia/Melbourne">Melbourne (AEST)</option>
+                <option value="Australia/Perth">Perth (AWST)</option>
+                <option value="Pacific/Auckland">Auckland (NZST)</option>
+                <option value="Pacific/Honolulu">Honolulu (HST)</option>
+            </optgroup>
+            <optgroup label="UTC">
+                <option value="UTC">UTC</option>
+            </optgroup>
+        </select>
+    </div>
+    <div class="mb-2 small">
+        <span class="me-3">Mode</span>
+        <label class="me-3"><input type="radio" name="tc-mode" value="digital" data-action-change="save-timer-clock-settings-2"> Digital</label>
+        <label><input type="radio" name="tc-mode" value="analog" data-action-change="save-timer-clock-settings-3"> Analog</label>
+    </div>
+    <div class="mb-2 small d-flex flex-wrap gap-3 align-items-center">
+        <label>Background <input type="color" id="tc-bg-color" value="#ffffff" data-action-input="save-timer-clock-settings" data-action-change="save-timer-clock-settings" style="width:36px;height:22px;padding:1px;border:none;cursor:pointer;vertical-align:middle;"></label>
+        <label><input type="checkbox" id="tc-bg-transparent" checked data-action-change="save-timer-clock-settings"> Transparent</label>
+    </div>
+    <div id="tc-digital-opts" class="mb-3 flex-wrap gap-3 align-items-center small" style="display:flex;">
+        <label>Color <input type="color" id="tc-color" value="#6c757d" data-action-input="save-timer-clock-settings" data-action-change="save-timer-clock-settings" style="width:36px;height:22px;padding:1px;border:none;cursor:pointer;vertical-align:middle;"></label>
+        <label>Size <input type="number" id="tc-font-size" value="13" min="10" max="22" style="width:50px;" class="form-control form-control-sm d-inline-block" data-action-change="save-timer-clock-settings">px</label>
+        <label>Font <select id="tc-font-family" class="form-select form-select-sm d-inline-block" style="width:130px;" data-action-change="save-timer-clock-settings"><option value="monospace">Monospace</option><option value="Consolas, monospace">Consolas</option><option value="'Courier New', monospace">Courier New</option><option value="'Cascadia Code', monospace">Cascadia Code</option></select></label>
+        <label><input type="checkbox" id="tc-24h" checked data-action-change="save-timer-clock-settings"> 24-hour</label>
+    </div>
+    <div id="tc-analog-opts" class="mb-3 small" style="display:none;">
+        <div class="d-flex flex-wrap gap-3 align-items-center mb-2">
+            <label>Face <select id="tc-face" class="form-select form-select-sm d-inline-block" style="width:100px;" data-action-change="save-timer-clock-settings"><option value="minimal">Minimal</option><option value="classic">Classic</option><option value="filled">Filled</option></select></label>
+            <label>Size <input type="number" id="tc-analog-size" value="52" min="30" max="120" style="width:55px;" class="form-control form-control-sm d-inline-block" data-action-change="save-timer-clock-settings">px</label>
+            <label>Hour <input type="color" id="tc-hour-color" value="#212529" data-action-input="save-timer-clock-settings" data-action-change="save-timer-clock-settings" style="width:36px;height:22px;padding:1px;border:none;cursor:pointer;vertical-align:middle;"></label>
+            <label>Min <input type="color" id="tc-min-color" value="#495057" data-action-input="save-timer-clock-settings" data-action-change="save-timer-clock-settings" style="width:36px;height:22px;padding:1px;border:none;cursor:pointer;vertical-align:middle;"></label>
+            <label>Sec <input type="color" id="tc-sec-color" value="#dc3545" data-action-input="save-timer-clock-settings" data-action-change="save-timer-clock-settings" style="width:36px;height:22px;padding:1px;border:none;cursor:pointer;vertical-align:middle;"></label>
+            <label>Numbers <select id="tc-number-style" class="form-select form-select-sm d-inline-block" style="width:110px;" data-action-change="save-timer-clock-settings"><option value="none">None</option><option value="digits">1–12</option><option value="roman">Roman</option><option value="ticks">Ticks</option></select></label>
+        </div>
+        <div class="mt-1" style="font-size:0.72rem;">
+            <div class="d-flex align-items-center gap-2 mb-1"><span style="width:40px;">Hour</span>
+                <select id="tc-hand-hour-style" class="form-select form-select-sm d-inline-block" style="width:80px;" data-action-change="save-timer-clock-settings"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="arrow">Arrow</option></select>
+                <label>W <input type="number" id="tc-hand-hour-width" value="5" min="1" max="8" step="0.5" style="width:52px;" class="form-control form-control-sm d-inline-block" data-action-change="save-timer-clock-settings"></label>
+                <label>Len <input type="number" id="tc-hand-hour-length" value="50" min="30" max="100" step="5" style="width:56px;" class="form-control form-control-sm d-inline-block" data-action-change="save-timer-clock-settings">%</label>
+            </div>
+            <div class="d-flex align-items-center gap-2 mb-1"><span style="width:40px;">Min</span>
+                <select id="tc-hand-min-style" class="form-select form-select-sm d-inline-block" style="width:80px;" data-action-change="save-timer-clock-settings"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="arrow">Arrow</option></select>
+                <label>W <input type="number" id="tc-hand-min-width" value="3" min="1" max="8" step="0.5" style="width:52px;" class="form-control form-control-sm d-inline-block" data-action-change="save-timer-clock-settings"></label>
+                <label>Len <input type="number" id="tc-hand-min-length" value="77" min="30" max="100" step="5" style="width:56px;" class="form-control form-control-sm d-inline-block" data-action-change="save-timer-clock-settings">%</label>
+            </div>
+            <div class="d-flex align-items-center gap-2"><span style="width:40px;">Sec</span>
+                <select id="tc-hand-sec-style" class="form-select form-select-sm d-inline-block" style="width:80px;" data-action-change="save-timer-clock-settings"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="arrow">Arrow</option></select>
+                <label>W <input type="number" id="tc-hand-sec-width" value="1.5" min="0.5" max="6" step="0.5" style="width:52px;" class="form-control form-control-sm d-inline-block" data-action-change="save-timer-clock-settings"></label>
+                <label>Len <input type="number" id="tc-hand-sec-length" value="86" min="30" max="100" step="5" style="width:56px;" class="form-control form-control-sm d-inline-block" data-action-change="save-timer-clock-settings">%</label>
+            </div>
+        </div>
+    </div>
+    <!-- Clock preview -->
+    <div class="mb-3 small d-flex align-items-center gap-3">
+        <span class="text-muted">Preview:</span>
+        <span id="tc-clock-preview" class="border rounded px-2 py-1 d-inline-flex align-items-center justify-content-center" style="min-width:70px;min-height:58px;background:var(--bg-secondary,#f8f9fa);">🕐</span>
+    </div>
+
+    <!-- Mobile Animations -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2 mt-3">
+        <h6 class="text-muted mb-0 me-auto">📱 Mobile</h6>
+    </div>
+    <div class="form-check form-check-sm mb-2">
+        <input class="form-check-input" type="checkbox" id="cel-mobile-animations"
+               data-action-change="save-celebration-settings-from-form">
+        <label class="form-check-label small" for="cel-mobile-animations">
+            Enable animations on mobile (may affect performance)
+        </label>
+    </div>
+
+    <!-- AE10: Panel / Widget manager -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2">
+        <h6 class="text-muted mb-0 me-auto">🪟 Panels</h6>
+        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 me-1" style="font-size:0.7rem;"
+                data-action-click="wgt-bring-into-view" title="Clamp all floating panels back inside the visible viewport">📐 Bring into view</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:0.7rem;"
+                data-action-click="wgt-reset-all" title="Dock all panels back to their home positions and make them all visible">↩ Reset all</button>
+    </div>
+    <p class="small text-muted mb-2">Use the dropdown next to each panel below to move it to any zone, float it, or hide it. ↺ resets a single panel. The preview diagram shows the current layout at a glance — click any panel chip to jump to its row.</p>
+
+    <!-- Layout presets -->
+    <div class="d-flex align-items-center gap-1 mb-2 flex-wrap">
+        <span class="small text-muted me-1">Presets:</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:0.68rem;"
+                data-action-click="wgt-apply-preset" title="All panels at home positions">🏠 Default</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:0.68rem;"
+                data-action-click="wgt-apply-preset-2" title="Minimal UI for voting — hide controls, vibe, chat; collapse stories">🃏 Focus Voting</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:0.68rem;"
+                data-action-click="wgt-apply-preset-3" title="Facilitator mode: voting hidden, participants promoted to centre-top, stories &amp; controls expanded">🎮 Facilitator</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:0.68rem;"
+                data-action-click="wgt-apply-preset-4" title="Chat in bottom strip, controls collapsed">💬 Chat Focus</button>
+    </div>
+
+    <div class="form-check form-switch mb-1">
+        <input class="form-check-input" type="checkbox" id="wgt-lock-toggle"
+               data-action-change="wgt-set-locked">
+        <label class="form-check-label small" for="wgt-lock-toggle">
+            🔒 Lock layout (prevent accidental drags and floats)
+        </label>
+    </div>
+    <div class="form-check form-switch mb-2">
+        <input class="form-check-input" type="checkbox" id="wgt-infinite-canvas-toggle"
+               data-action-change="wgt-set-infinite-canvas">
+        <label class="form-check-label small" for="wgt-infinite-canvas-toggle">
+            Allow panels to scroll off-screen (infinite canvas with scrollbars)
+        </label>
+    </div>
+    <div id="wgt-settings-list" class="mb-3"></div>
+
+    <!-- PWA / App Install -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2 mt-3">
+        <h6 class="text-muted mb-0 me-auto">📲 App Install</h6>
+    </div>
+    <p class="small text-muted mb-2">Add Estimation Station to your home screen for a full-screen, offline-capable experience.</p>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-action-click="install-app">📲 Add to Home Screen</button>
+    <p class="small text-muted mt-2 mb-0">Button only appears when your browser supports installation.</p>
+
+</div><!-- end tab-other -->

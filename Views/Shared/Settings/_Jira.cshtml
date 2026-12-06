@@ -1,0 +1,44 @@
+<div class="tab-pane fade h-100 overflow-auto p-3" id="tab-jira" role="tabpanel">
+    <p class="small text-muted mb-3">Connect to Jira Cloud to import backlog items as stories. Credentials are stored in your browser only and never saved on the server.</p>
+
+    <div style="max-width:480px;">
+        <div class="mb-2">
+            <label class="form-label small fw-semibold mb-1">Jira domain</label>
+            <input type="text" id="jiraDomain" class="form-control form-control-sm"
+                   placeholder="yourcompany.atlassian.net" autocomplete="off" />
+            <div class="form-text">e.g. <code>myteam.atlassian.net</code> — no https://</div>
+        </div>
+        <div class="mb-2">
+            <label class="form-label small fw-semibold mb-1">Email</label>
+            <input type="email" id="jiraEmail" class="form-control form-control-sm"
+                   placeholder="you@company.com" autocomplete="username" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label small fw-semibold mb-1">API token
+                <a href="https://id.atlassian.com/manage-profile/security/api-tokens"
+                   target="_blank" rel="noopener" class="ms-1 small">(generate one)</a>
+            </label>
+            <input type="password" id="jiraToken" class="form-control form-control-sm"
+                   placeholder="••••••••••••••••" autocomplete="current-password" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label small fw-semibold mb-1">Default JQL</label>
+            <input type="text" id="jiraJql" class="form-control form-control-sm"
+                   placeholder="project = MYPROJ AND sprint in openSprints() ORDER BY rank" />
+            <div class="form-text">Import imports up to 50 issues.</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label small fw-semibold mb-1">Story Points Field ID <small class="text-muted">(write-back only)</small></label>
+            <input type="text" id="jiraFieldId" class="form-control form-control-sm"
+                   placeholder="customfield_10016" />
+            <div class="form-text" style="font-size:0.68rem;">
+                Classic: <code>customfield_10016</code> · Next-gen: <code>customfield_10028</code>. Find it in Project Settings → Fields.
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-primary" data-action-click="save-jira-settings">💾 Save</button>
+            <button class="btn btn-sm btn-outline-secondary" data-action-click="clear-jira-settings">🗑️ Clear</button>
+        </div>
+        <div id="jiraSettingsStatus" class="small mt-2"></div>
+    </div>
+</div><!-- end tab-jira -->

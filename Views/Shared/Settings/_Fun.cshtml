@@ -1,0 +1,390 @@
+<div class="tab-pane fade h-100 overflow-auto p-3" id="tab-celebration" role="tabpanel">
+    <!-- Z2: Bulk controls -->
+    <div class="d-flex gap-1 mb-2">
+        <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="tab-all-on-2">✓ All</button>
+        <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="tab-all-off-2">✗ None</button>
+        <button class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="tab-reset-defaults-2">↩ Reset</button>
+    </div>
+    <!-- Enable / Disable toggles -->
+    <div class="d-flex gap-4 mb-3 flex-wrap">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="cel-enable-confetti" />
+            <label class="form-check-label fw-semibold" for="cel-enable-confetti">🎊 Confetti</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="cel-enable-fireworks" />
+            <label class="form-check-label fw-semibold" for="cel-enable-fireworks">🎆 Fireworks</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="cel-enable-balloons" />
+            <label class="form-check-label fw-semibold" for="cel-enable-balloons">🎈 Balloons</label>
+        </div>
+        <div class="form-check d-flex align-items-center gap-2">
+            <input class="form-check-input flex-shrink-0" type="checkbox" id="cel-streak-enabled" />
+            <label class="form-check-label fw-semibold" for="cel-streak-enabled">🔥 Streak Bonus</label>
+            <button type="button" class="btn btn-outline-secondary ms-auto" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test">🧪 Test</button>
+        </div>
+        <div class="form-check d-flex align-items-center gap-2">
+            <input class="form-check-input flex-shrink-0" type="checkbox" id="cel-lava-enabled" data-action-change="get-element-by-id" />
+            <label class="form-check-label fw-semibold" for="cel-lava-enabled">🌋 Floor is Lava</label>
+            <button type="button" id="lava-test-btn" class="btn btn-outline-secondary ms-auto" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="toggle-lava-test">🧪 Test</button>
+        </div>
+        <div class="form-check d-flex align-items-center gap-2">
+            <input class="form-check-input flex-shrink-0" type="checkbox" id="cel-poker-reveal" />
+            <label class="form-check-label fw-semibold" for="cel-poker-reveal">🃏 Poker Hand Reveal (sequential flip)</label>
+            <button type="button" class="btn btn-outline-secondary ms-auto" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-2">🧪 Test</button>
+        </div>
+        <div class="ms-3 ps-1 border-start border-secondary" style="border-width:2px!important;">
+            <div class="d-flex align-items-center gap-2 mb-2 ms-1">
+                <label class="small text-muted" style="min-width:70px;">Flip gap</label>
+                <input type="range" id="cel-flip-gap" class="form-range" min="100" max="1000" step="10" style="max-width:130px;" data-action-input="get-element-by-id-2" />
+                <span id="cel-flip-gap-val" class="small text-muted" style="min-width:36px;">380ms</span>
+            </div>
+            <div class="form-check d-flex align-items-center gap-2 mb-1">
+                <input class="form-check-input flex-shrink-0" type="checkbox" id="cel-suspense-reveal" />
+                <label class="form-check-label" for="cel-suspense-reveal">🎰 Slot machine effect (numbers cycle before landing)</label>
+                <button type="button" class="btn btn-outline-secondary ms-auto" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-3">🧪 Test</button>
+            </div>
+            <div class="d-flex align-items-center gap-2 mb-1 ms-1">
+                <label class="small text-muted" style="min-width:44px;">Speed</label>
+                <select id="cel-suspense-speed" class="form-select form-select-sm" style="max-width:130px;">
+                    <option value="fast">Fast (0.5s)</option>
+                    <option value="normal">Normal (0.8s)</option>
+                    <option value="dramatic">Dramatic (1.3s)</option>
+                </select>
+            </div>
+            <div class="form-check d-flex align-items-center gap-2 mb-1">
+                <input class="form-check-input flex-shrink-0" type="checkbox" id="cel-suspense-ordering" />
+                <label class="form-check-label" for="cel-suspense-ordering">🎯 Reveal majority first, outlier card last</label>
+            </div>
+            <div class="form-check d-flex align-items-center gap-2">
+                <input class="form-check-input flex-shrink-0" type="checkbox" id="cel-consensus-supernova" />
+                <label class="form-check-label" for="cel-consensus-supernova">✨ Consensus supernova (full-screen burst on 100% agreement)</label>
+                <button type="button" class="btn btn-outline-secondary ms-auto" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-4">🧪 Test</button>
+            </div>
+        </div>
+        <div class="form-check d-flex align-items-center gap-2">
+            <input class="form-check-input flex-shrink-0" type="checkbox" id="cel-speed-badges" />
+            <label class="form-check-label fw-semibold" for="cel-speed-badges">⚡ Speed Badges (first / last to vote)</label>
+            <button type="button" class="btn btn-outline-secondary ms-auto" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-5">🧪 Test</button>
+        </div>
+        <div class="form-check d-flex align-items-center gap-2">
+            <input class="form-check-input flex-shrink-0" type="checkbox" id="cel-hot-cold" />
+            <label class="form-check-label fw-semibold" for="cel-hot-cold">🌡️ Team Temperature meter</label>
+            <button type="button" class="btn btn-outline-secondary ms-auto" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-6">🧪 Test</button>
+        </div>
+        <div class="form-check d-flex align-items-center gap-2">
+            <input class="form-check-input flex-shrink-0" type="checkbox" id="cel-vote-dist" />
+            <label class="form-check-label fw-semibold" for="cel-vote-dist">📊 Vote Distribution bar</label>
+            <button type="button" class="btn btn-outline-secondary ms-auto" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-7">🧪 Test</button>
+        </div>
+        <div class="form-check d-flex align-items-center gap-2">
+            <input class="form-check-input flex-shrink-0" type="checkbox" id="cel-reveal-particles" data-action-change="get-element-by-id-3" />
+            <label class="form-check-label fw-semibold" for="cel-reveal-particles">✨ Card Reveal Particles</label>
+            <span data-action-mouseenter="preview-particles-at" title="Hover to preview" style="cursor:pointer;font-size:1.1rem;user-select:none;margin-left:4px;">🃏</span>
+            <button type="button" class="btn btn-outline-secondary ms-auto" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-8">🧪 Test</button>
+        </div>
+        <div id="cel-reveal-particles-sub" class="ms-4 mt-1 mb-2 d-flex flex-wrap gap-3 align-items-center small">
+            <label for="cel-reveal-particle-type" class="mb-0">Shape</label>
+            <select class="form-select form-select-sm d-inline-block" id="cel-reveal-particle-type" style="width:120px;"
+                    data-action-change="get-element-by-id-4">
+                <option value="star">⭐ Star</option>
+                <option value="circle">● Circle</option>
+                <option value="square">■ Square</option>
+                <option value="mixed">🎲 Mixed</option>
+                <option value="emoji">😊 Custom emoji</option>
+            </select>
+            <div id="cel-particle-emoji-wrap" style="display:none;">
+                <input type="text" id="cel-particle-emoji" class="form-control form-control-sm text-center"
+                       style="width:54px;font-size:1.2rem;" maxlength="4" placeholder="🎉"
+                       data-picker-target title="Pick an emoji for confetti particles" />
+            </div>
+            <label for="cel-reveal-particle-count" class="mb-0">Count</label>
+            <input type="number" class="form-control form-control-sm d-inline-block" id="cel-reveal-particle-count" min="1" max="99" value="8" style="width:60px;" />
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold">🗓️ Seasonal Theme</span>
+            <button type="button" class="btn btn-outline-secondary ms-auto" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="show">Configure →</button>
+        </div>
+    </div>
+
+    <!-- Floor is Lava sub-settings -->
+    <div id="cel-lava-sub" class="mb-3 p-2 border rounded" style="display:none;">
+        <h6 class="text-muted border-bottom pb-1 mb-2">🌋 Floor is Lava</h6>
+        <div class="row g-2">
+            <div class="col-6 col-md-4">
+                <label class="form-label small mb-1" for="cel-lava-duration">⏱ Countdown (s)</label>
+                <input type="number" class="form-control form-control-sm" id="cel-lava-duration" min="5" max="120" value="30" />
+            </div>
+            <div class="col-6 col-md-4 d-flex align-items-end gap-2">
+                <div>
+                    <label class="form-label small mb-1" for="cel-lava-color">🎨 Lava color</label>
+                    <input type="color" class="form-control form-control-color form-control-sm" id="cel-lava-color" value="#ff4500" title="Lava glow color" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Confetti -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#sec-confetti">
+        🎊 Confetti <span class="settings-section-chevron">▾</span>
+        <button type="button" class="btn btn-outline-secondary ms-2" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-9">🧪 Test</button>
+    </div>
+    <div class="collapse show" id="sec-confetti">
+    <div class="row g-2 mb-3">
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1" for="cel-confetti-type">Particle type</label>
+            <select id="cel-confetti-type" class="form-select form-select-sm" data-action-change="update-emoji-visibility">
+                <option value="default">Default</option>
+                <option value="stars">⭐ Stars</option>
+                <option value="hearts">❤️ Hearts</option>
+                <option value="snow">❄️ Snow</option>
+                <option value="emoji">😀 Custom Emoji</option>
+                <option value="christmasHoliday">🎄 Christmas</option>
+                <option value="halloweenHoliday">🎃 Halloween</option>
+                <option value="valentineHoliday">💕 Valentine's</option>
+            </select>
+        </div>
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1" for="cel-confetti-duration">Duration</label>
+            <div class="input-group input-group-sm">
+                <input type="number" id="cel-confetti-duration" class="form-control" min="1000" max="15000" step="500" value="4000" />
+                <span class="input-group-text">ms</span>
+            </div>
+        </div>
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1">Particles: <span id="cel-particles-val">150</span></label>
+            <input type="range" id="cel-confetti-particles" class="form-range" min="20" max="500" step="10" value="150" data-action-input="get-element-by-id-5" />
+        </div>
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1">Spread: <span id="cel-spread-val">70</span>°</label>
+            <input type="range" id="cel-confetti-spread" class="form-range" min="20" max="180" step="5" value="70" data-action-input="get-element-by-id-6" />
+        </div>
+        <div class="col-md-4 col-6 d-flex align-items-center">
+            <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" id="cel-confetti-use-theme" data-action-change="update-custom-colors-visibility" />
+                <label class="form-check-label small" for="cel-confetti-use-theme">Use theme colors</label>
+            </div>
+        </div>
+        <div id="cel-custom-colors-group" class="col-12" style="display:none;">
+            <label class="form-label small mb-1" for="cel-confetti-colors">Custom colors (hex, comma-separated)</label>
+            <input type="text" id="cel-confetti-colors" class="form-control form-control-sm" placeholder="#ff0000,#00cc00,#0000ff,#ffcc00,#ff00ff" />
+        </div>
+        <div id="cel-emoji-group" class="col-12" style="display:none;">
+            <label class="form-label small mb-1" for="cel-confetti-emojis">Custom emojis (comma-separated)</label>
+            <input type="text" id="cel-confetti-emojis" class="form-control form-control-sm" placeholder="🎉,🎊,✨,🎈" data-picker-target />
+        </div>
+    </div>
+
+    </div><!-- end sec-confetti -->
+
+    <!-- Fireworks -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#sec-fireworks">
+        🎆 Fireworks <span class="settings-section-chevron">▾</span>
+        <button type="button" class="btn btn-outline-secondary ms-2" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-10">🧪 Test</button>
+    </div>
+    <div class="collapse" id="sec-fireworks">
+    <div class="row g-2 mb-3">
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1" for="cel-fireworks-duration">Duration</label>
+            <div class="input-group input-group-sm">
+                <input type="number" id="cel-fireworks-duration" class="form-control" min="1000" max="30000" step="1000" value="5000" />
+                <span class="input-group-text">ms</span>
+            </div>
+        </div>
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1">Intensity: <span id="cel-intensity-val">30</span></label>
+            <input type="range" id="cel-fireworks-intensity" class="form-range" min="5" max="100" step="5" value="30" data-action-input="get-element-by-id-7" />
+        </div>
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1">Particles: <span id="cel-fw-particles-val">50</span></label>
+            <input type="range" id="cel-fireworks-particles" class="form-range" min="10" max="200" step="10" value="50" data-action-input="get-element-by-id-8" />
+        </div>
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1">Explosion: <span id="cel-explosion-val">5</span></label>
+            <input type="range" id="cel-fireworks-explosion" class="form-range" min="1" max="20" step="1" value="5" data-action-input="get-element-by-id-9" />
+        </div>
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1">Launch: <span id="cel-rockets-val">50%</span></label>
+            <input type="range" id="cel-fireworks-rockets" class="form-range" min="0" max="100" step="5" value="50" data-action-input="get-element-by-id-10" />
+        </div>
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1">Hue range</label>
+            <div class="d-flex gap-1 align-items-center">
+                <input type="number" id="cel-fireworks-hue-min" class="form-control form-control-sm" min="0" max="360" value="0" style="width:65px" />
+                <span class="small">–</span>
+                <input type="number" id="cel-fireworks-hue-max" class="form-control form-control-sm" min="0" max="360" value="360" style="width:65px" />
+            </div>
+        </div>
+    </div>
+
+    </div><!-- end sec-fireworks -->
+
+    <!-- Balloons -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#sec-balloons">
+        🎈 Balloons <span class="settings-section-chevron">▾</span>
+        <button type="button" class="btn btn-outline-secondary ms-2" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-11">🧪 Test</button>
+    </div>
+    <div class="collapse" id="sec-balloons">
+    <div class="row g-2 mb-3">
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1">Count: <span id="cel-balloon-count-val">10</span></label>
+            <input type="range" id="cel-balloon-count" class="form-range" min="1" max="30" step="1" value="10" data-action-input="get-element-by-id-11" />
+        </div>
+        <div class="col-md-4 col-6">
+            <label class="form-label small mb-1" for="cel-balloon-duration">Duration</label>
+            <div class="input-group input-group-sm">
+                <input type="number" id="cel-balloon-duration" class="form-control" min="2000" max="20000" step="1000" value="6000" />
+                <span class="input-group-text">ms</span>
+            </div>
+        </div>
+    </div>
+
+    </div><!-- end sec-balloons -->
+
+    <!-- Discussion Timer -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#sec-discussion">
+        ☕ Discussion Timer <span class="settings-section-chevron">▾</span>
+        <button type="button" class="btn btn-outline-secondary ms-2" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-12">🧪 Test</button>
+    </div>
+    <div class="collapse" id="sec-discussion">
+    <div class="form-check form-switch mb-2">
+        <input class="form-check-input" type="checkbox" id="disc-enabled" data-action-change="save-discussion-from-form">
+        <label class="form-check-label small" for="disc-enabled">Show discussion countdown on non-consensus reveal</label>
+    </div>
+    <div id="disc-options-wrap">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <label class="form-label mb-0 small" for="disc-duration">⏱ Duration (s)</label>
+            <input type="number" class="form-control form-control-sm" id="disc-duration" min="10" max="600" value="120" style="width:80px;" data-action-input="save-discussion-from-form">
+        </div>
+        <p class="small text-muted mb-0">When the timer expires, 🌋 Floor is Lava starts automatically (if enabled).</p>
+    </div>
+
+    </div><!-- end sec-discussion -->
+
+    <!-- Shame Spotlight -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#sec-shame">
+        🎯 Shame Spotlight <span class="settings-section-chevron">▾</span>
+        <button type="button" class="btn btn-outline-secondary ms-2" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-13">🧪 Test</button>
+    </div>
+    <div class="collapse" id="sec-shame">
+    <div class="form-check form-switch mb-2">
+        <input class="form-check-input" type="checkbox" id="shame-enabled" data-action-change="save-shame-from-form">
+        <label class="form-check-label small" for="shame-enabled">Spotlight the outlier voter on reveal</label>
+    </div>
+    <div id="shame-options-wrap">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <label class="form-label mb-0 small" for="shame-color">Color</label>
+            <input type="color" id="shame-color" value="#dc3545" class="form-control form-control-color form-control-sm" style="width:40px;height:28px;" data-action-input="save-shame-from-form">
+        </div>
+        <div class="input-group input-group-sm mb-2">
+            <span class="input-group-text small text-muted">{name}</span>
+            <input type="text" id="shame-message" class="form-control" placeholder="went rogue!" maxlength="60" data-action-input="save-shame-from-form">
+        </div>
+        <div id="shame-preview" class="mt-1 mb-1" style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+            <div id="shame-preview-badge" style="padding:5px 11px;border-radius:8px;border:2px solid #dee2e6;background:#fff;font-size:0.8rem;font-weight:600;box-shadow:0 0 0 3px #dc3545,0 0 18px #dc354580;white-space:nowrap;color:#333;transition:box-shadow 0.2s;">🎯 OutlierBob <span style="opacity:0.6;font-size:0.73rem;">13</span></div>
+            <div id="shame-preview-toast" style="padding:4px 11px;border-radius:8px;font-size:0.8rem;font-weight:600;background:#dc3545;color:#fff;white-space:nowrap;">🎯 OutlierBob went rogue!</div>
+        </div>
+    </div>
+
+    </div><!-- end sec-shame -->
+
+    <!-- Lone Wolf Counter-Spell -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#sec-counterspell">
+        🪄 Lone Wolf Counter-Spell <span class="settings-section-chevron">▾</span>
+        <button type="button" class="btn btn-outline-secondary ms-2" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-14">🧪 Test</button>
+    </div>
+    <div class="collapse" id="sec-counterspell">
+    <div class="form-check form-switch mb-2">
+        <input class="form-check-input" type="checkbox" id="cs-enabled" data-action-change="save-counter-spell-from-form">
+        <label class="form-check-label small" for="cs-enabled">Allow the outlier to cast a 🐔 Counter-Spell (once per session)</label>
+    </div>
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <label class="form-label mb-0 small" for="cs-duration">⏱ Duration (s)</label>
+        <input type="number" class="form-control form-control-sm" id="cs-duration" min="1" max="30" value="4" style="width:70px;" data-action-input="save-counter-spell-from-form">
+    </div>
+    <p class="small text-muted mb-0">After a non-consensus reveal the lone wolf sees a <strong>🐔 Cast Spell</strong> button. All other voters get a 🐔 overlay for the configured duration.</p>
+    </div><!-- end sec-counterspell -->
+
+    <!-- Confidence Indicator (test only — always on) -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2 mt-3">
+        <h6 class="text-muted mb-0 me-auto">⭐ Confidence Indicator</h6>
+        <button type="button" class="btn btn-outline-secondary" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-15">🧪 Test</button>
+    </div>
+    <p class="small text-muted mb-2">After casting a vote, a 1–5 star selector appears. Stars are revealed alongside votes.</p>
+
+    <!-- Session Analytics (test only — always on) -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2 mt-3">
+        <h6 class="text-muted mb-0 me-auto">📊 Session Analytics</h6>
+        <button type="button" class="btn btn-outline-secondary" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-16">🧪 Test</button>
+    </div>
+    <p class="small text-muted mb-2">After 2+ rounds a 📊 Analytics button appears. Shows rounds, consensus rate, best streak, velocity, and a bingo card.</p>
+
+    <!-- Decider Wheel (test only — room-only feature) -->
+    <div class="d-flex align-items-center border-bottom pb-1 mb-2 mt-3">
+        <h6 class="text-muted mb-0 me-auto">🎡 Decider Wheel</h6>
+        <button type="button" class="btn btn-outline-secondary" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-17">🧪 Test</button>
+    </div>
+    <p class="small text-muted mb-2">Canvas spinner that randomly picks a participant. Button in the Controls panel in-room.</p>
+
+    <!-- Avatar Battle -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#sec-battle">
+        ⚔️ Avatar Battle <span class="settings-section-chevron">▾</span>
+        <button type="button" class="btn btn-outline-secondary ms-2" style="font-size:0.68rem;padding:1px 7px;line-height:1.5;" data-action-click="run-test-18">🧪 Test</button>
+    </div>
+    <div class="collapse" id="sec-battle">
+    <div class="form-check form-switch mb-2">
+        <input class="form-check-input" type="checkbox" id="battle-enabled" data-action-change="save-battle-from-form">
+        <label class="form-check-label small" for="battle-enabled">Play a battle animation when votes are revealed</label>
+    </div>
+    <div id="battle-options-wrap">
+        <div class="row g-2 mb-2">
+            <div class="col-12">
+                <label class="form-label small mb-1">Speed</label>
+                <div class="ba-speed-btns">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-battle-speed="slow" data-action-click="set-battle-speed">🐢 Slow</button>
+                    <button type="button" class="btn btn-sm btn-primary" data-battle-speed="normal" data-action-click="set-battle-speed-2">▶ Normal</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-battle-speed="fast" data-action-click="set-battle-speed-3">⚡ Fast</button>
+                </div>
+            </div>
+            <div class="col-12">
+                <label class="form-label small mb-1">Rounds</label>
+                <div class="ba-speed-btns">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-battle-rounds="1" data-action-click="set-battle-rounds">1 — Quick</button>
+                    <button type="button" class="btn btn-sm btn-primary" data-battle-rounds="2" data-action-click="set-battle-rounds-2">2 — Normal</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-battle-rounds="3" data-action-click="set-battle-rounds-3">3 — Epic</button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small mb-1" for="battle-trigger">When to trigger</label>
+                <select id="battle-trigger" class="form-select form-select-sm" data-action-change="save-battle-from-form">
+                    <option value="outlier">Outlier voter present</option>
+                    <option value="always">Every reveal (≥ 2 voters)</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small mb-1" for="battle-outcome">Who wins</label>
+                <select id="battle-outcome" class="form-select form-select-sm" data-action-change="save-battle-from-form">
+                    <option value="majority">Majority voter</option>
+                    <option value="random">Random 🎲</option>
+                    <option value="higher">Higher vote wins</option>
+                    <option value="lower">Lower vote wins</option>
+                    <option value="chaos">Chaos — outlier wins</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label small mb-1">Auto-dismiss: <span id="battle-dismiss-val">3s</span></label>
+                <input type="range" id="battle-dismiss" class="form-range" min="1" max="10" step="1" value="3"
+                       data-action-input="save-battle-from-form-2" />
+            </div>
+        </div>
+    </div>
+    </div><!-- end sec-battle -->
+
+    <div class="d-flex gap-2 flex-wrap border-top pt-3">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action-click="reset-celebration-settings">↩ Reset defaults</button>
+        <button type="button" class="btn btn-sm btn-outline-success" data-action-click="run-test-19">🎉 Test All</button>
+        <button type="button" class="btn btn-sm btn-primary ms-auto" data-action-click="save-celebration-settings-from-form">💾 Save</button>
+    </div>
+</div><!-- end tab-celebration -->

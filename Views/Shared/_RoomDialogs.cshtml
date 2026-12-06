@@ -1,0 +1,141 @@
+<!-- ═══════════════════════════════════════════════════════
+     Battle Arena overlay (hidden until triggerBattle fires)
+     ═══════════════════════════════════════════════════════ -->
+<div id="battle-arena" style="display:none;" aria-hidden="true">
+    <div id="ba-stage">
+        <!-- Crowd -->
+        <div id="ba-crowd"></div>
+
+        <!-- HUD -->
+        <div id="ba-hud">
+            <div class="ba-fighter-hud">
+                <div class="ba-fighter-name" id="ba-name-left"></div>
+                <div class="ba-fighter-vote-badge" id="ba-vote-left"></div>
+                <div class="ba-hp-wrap"><div class="ba-hp-bar" id="ba-hp-left" style="width:100%"></div></div>
+            </div>
+            <div class="ba-hud-mid">
+                <div class="ba-hud-vs-icon">⚔️</div>
+                <div class="ba-round-label">Battle</div>
+            </div>
+            <div class="ba-fighter-hud ba-hud-right">
+                <div class="ba-fighter-name" id="ba-name-right"></div>
+                <div class="ba-fighter-vote-badge" id="ba-vote-right"></div>
+                <div class="ba-hp-wrap"><div class="ba-hp-bar" id="ba-hp-right" style="width:100%"></div></div>
+            </div>
+        </div>
+
+        <!-- Fighters -->
+        <div id="ba-fighters">
+            <div class="ba-fighter" id="ba-fighter-left"></div>
+            <div class="ba-fighter" id="ba-fighter-right"></div>
+        </div>
+
+        <!-- VS screen flash -->
+        <div id="ba-vs-screen">
+            <span class="ba-vs-text">VS</span>
+        </div>
+
+        <!-- Mid-battle announcements -->
+        <div id="ba-announcement">
+            <div id="ba-ann-text"></div>
+        </div>
+
+        <!-- Winner banner -->
+        <div id="ba-winner-banner">
+            <div class="ba-winner-name" id="ba-winner-name"></div>
+            <div class="ba-winner-label">Winner!</div>
+        </div>
+
+        <!-- Skip -->
+        <button id="ba-skip-btn" data-action-click="skip-battle">Skip ⏭</button>
+    </div>
+</div>
+
+<!-- Session Awards Modal -->
+<div class="modal fade" id="awardsModal" tabindex="-1" aria-labelledby="awardsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:460px;">
+        <div class="modal-content">
+            <div class="modal-header py-2 border-bottom">
+                <h5 class="modal-title fs-6 fw-bold" id="awardsModalLabel">🏆 Session Awards</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-3 px-4" id="awards-modal-content"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Session Analytics Modal -->
+<div class="modal fade" id="analyticsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width:500px;">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title fw-bold">📊 Session Analytics</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body py-3 px-4" id="analytics-modal-content" style="max-height:65vh;overflow-y:auto;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Season Animation Config Modal -->
+<div class="modal fade" id="seaConfigModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width:520px;">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title fw-bold" id="seaConfigModalLabel">⚙️ Season Config</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body py-3 px-3" id="seaConfigModalBody" style="max-height:65vh;overflow-y:auto;"></div>
+            <div class="modal-footer py-2 gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action-click="reset-season-config">↩ Reset defaults</button>
+                <button type="button" class="btn btn-primary btn-sm" data-action-click="save-season-config">💾 Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Decider Wheel Modal -->
+<div class="modal fade" id="deciderModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:420px;">
+        <div class="modal-content text-center">
+            <div class="modal-header py-2">
+                <h6 class="modal-title fw-bold">🎡 The Decider</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body py-4">
+                <div id="deciderWheel" style="width:280px;height:280px;margin:0 auto;position:relative;cursor:pointer;" data-action-click="spin-decider">
+                    <canvas id="deciderCanvas" width="280" height="280"></canvas>
+                </div>
+                <div id="deciderResult" style="font-size:1.4rem;font-weight:800;margin-top:16px;min-height:2rem;"></div>
+            </div>
+            <div class="modal-footer py-2 justify-content-center">
+                <button class="btn btn-primary" data-action-click="spin-decider">🎰 Spin</button>
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- N5: Sound Confirmation Modal -->
+<div class="modal fade" id="soundConfirmModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:400px;">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title fw-bold">🔊 Sound Preferences</h6>
+            </div>
+            <div class="modal-body py-3">
+                <p class="small mb-3">Sounds are configured for this room. How would you like to hear them this session?</p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary text-start" data-action-click="confirm-sound-choice"><b>🔊 All sounds</b> — hear your own and others' sounds</button>
+                    <button class="btn btn-outline-secondary text-start" data-action-click="confirm-sound-choice-2"><b>🎵 My sounds only</b> — local triggers, no received broadcasts</button>
+                    <button class="btn btn-outline-secondary text-start" data-action-click="confirm-sound-choice-3"><b>📻 Received only</b> — hear others' sounds, not your own</button>
+                    <button class="btn btn-outline-danger text-start" data-action-click="confirm-sound-choice-4"><b>🔇 No sounds</b> — mute all for this session</button>
+                </div>
+                <div class="form-check form-switch mt-3 pt-2 border-top">
+                    <input class="form-check-input" type="checkbox" role="switch" id="sound-choice-always" />
+                    <label class="form-check-label small text-muted" for="sound-choice-always">Always use this option (skip prompt in future)</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

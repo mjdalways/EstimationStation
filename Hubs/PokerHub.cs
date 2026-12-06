@@ -366,7 +366,11 @@ public class PokerHub : Hub
         if (roomName == null) return;
         var room = _roomService.GetRoom(roomName);
         if (room == null) return;
-        lock (room) { room.RoomLayoutJson = layoutJson; }
+        lock (room)
+        {
+            if (!CanChangeRoomSetting(room, Context.ConnectionId)) return;
+            room.RoomLayoutJson = layoutJson;
+        }
         _roomService.SaveRoom(room);
         // Originator already shows its own change live — only update the others.
         await Clients.OthersInGroup(roomName).SendAsync("RoomLayoutChanged", layoutJson);
@@ -498,7 +502,11 @@ public class PokerHub : Hub
         if (roomName == null) return;
         var room = _roomService.GetRoom(roomName);
         if (room == null) return;
-        lock (room) { room.ChairPositionsJson = json; }
+        lock (room)
+        {
+            if (!CanChangeRoomSetting(room, Context.ConnectionId)) return;
+            room.ChairPositionsJson = json;
+        }
         _roomService.SaveRoom(room);
         await Clients.OthersInGroup(roomName).SendAsync("ChairPositionsChanged", json);
     }
@@ -513,7 +521,11 @@ public class PokerHub : Hub
         if (roomName == null) return;
         var room = _roomService.GetRoom(roomName);
         if (room == null) return;
-        lock (room) { room.DecorPositionsJson = json; }
+        lock (room)
+        {
+            if (!CanChangeRoomSetting(room, Context.ConnectionId)) return;
+            room.DecorPositionsJson = json;
+        }
         _roomService.SaveRoom(room);
         await Clients.OthersInGroup(roomName).SendAsync("DecorPositionsChanged", json);
     }
