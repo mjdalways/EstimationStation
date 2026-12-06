@@ -21,6 +21,7 @@ public class PokerHub : Hub
     private readonly RoomCreationGuard _roomGuard;
     private readonly GitHubIssueService _gitHubIssues;
     private readonly ResultsWebhookService _resultsWebhook;
+    private readonly RoomPushService _roomPush;
 
     // AD3 — Pending setting-change requests for "ask" lock mode
     private static readonly ConcurrentDictionary<string, PendingSettingRequest> _pendingRequests = new();
@@ -45,11 +46,12 @@ public class PokerHub : Hub
     public PokerHub(RoomService roomService, JiraService jiraService, LeaveRequestStore leaveStore, WordListService wordList, CrosswordGenerator crosswordGen,
         WordSearchGenerator wordSearchGen, SpellingBeeGenerator spellingBeeGen, JumbleGenerator jumbleGen,
         ConnectionsGenerator connectionsGen, RoomCreationGuard roomGuard, GitHubIssueService gitHubIssues,
-        ResultsWebhookService resultsWebhook)
+        ResultsWebhookService resultsWebhook, RoomPushService roomPush)
     {
         _roomGuard = roomGuard;
         _gitHubIssues = gitHubIssues;
         _resultsWebhook = resultsWebhook;
+        _roomPush = roomPush;
         _connectionsGen = connectionsGen;
         _roomService = roomService;
         _jiraService = jiraService;
@@ -1045,6 +1047,57 @@ public class PokerHub : Hub
         catch (ArgumentException error) { throw new HubException(error.Message); }
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException)
         { throw new HubException("Could not reach the selected webhook."); }
+    }
+
+    public void UpdateRoomPush(string? endpoint, string? publicKey, string? auth)
+    {
+        var room = GetSetupRoom();
+        if (endpoint != null && (_roomPush.PublicKey == null || !RoomPushService.IsValid(endpoint, publicKey, auth)))
+            throw new HubException("This browser push endpoint is not supported.");
+        lock (room)
+        {
+            var key = RoomPushBrowserKey(room, Context.ConnectionId) ?? throw new HubException("Join with a supported browser first.");
+            var subscriptions = room.PushSubscriptions;
+            if (endpoint != null && subscriptions.Count >= 100 && !subscriptions.Any(s => s.BrowserKeyHash == key || s.Endpoint == endpoint))
+                throw new HubException("This room has reached its notification subscription limit.");
+            subscriptions.RemoveAll(s => s.BrowserKeyHash == key || s.Endpoint == endpoint);
+            if (endpoint != null) subscriptions.Add(new RoomPushSubscription(key, endpoint, publicKey!, auth!));
+            _roomService.SaveRoom(room);
+        }
+    }
+
+    private static string? RoomPushBrowserKey(Room room, string connectionId)
+    {
+        var key = room.Participants.FirstOrDefault(p => p.ConnectionId == connectionId)?.Key;
+        return string.IsNullOrEmpty(key) ? null : Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(key)));
+    }
+
+    public async Task<int> NotifyRoomStarting()
+    {
+        var room = GetSetupRoom();
+        RoomPushSubscription[] subscriptions;
+        lock (room)
+        {
+            EnsureSetupHost(room);
+            if (_roomPush.PublicKey == null) throw new HubException("Browser push is not configured.");
+            if (room.LastRoomPushUtc > DateTime.UtcNow.AddMinutes(-10)) throw new HubException("A room notification can be sent every ten minutes.");
+            subscriptions = room.PushSubscriptions.ToArray();
+            if (subscriptions.Length == 0) return 0;
+            room.LastRoomPushUtc = DateTime.UtcNow;
+            _roomService.SaveRoom(room);
+        }
+
+        var (sent, expired) = await _roomPush.NotifyAsync(room.Name, subscriptions, Context.ConnectionAborted);
+        if (expired.Length != 0)
+        {
+            lock (room)
+            {
+                room.PushSubscriptions.RemoveAll(subscription => expired.Contains(subscription.Endpoint)
+                    && subscriptions.Contains(subscription));
+                _roomService.SaveRoom(room);
+            }
+        }
+        return sent;
     }
 
     public async Task AddStory(string title)
@@ -5977,6 +6030,8 @@ public class PokerHub : Hub
                 petEnabled = room.PetEnabled,
                 planningOnly = room.PlanningOnly,
                 reflectionBoardCode = room.ReflectionBoardCode,
+                roomPushKey = _roomPush.PublicKey,
+                roomPushSubscribed = room.PushSubscriptions.Any(s => s.BrowserKeyHash == RoomPushBrowserKey(room, requestingConnectionId)),
                 pet = PetPayload(room),
                 petSpecies = PetSpecies,
                 // Per-game setup state and the day's locked-in tunables, one entry per game in

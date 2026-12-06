@@ -316,6 +316,11 @@
 
         <div class="control-group" id="room-settings-section">
             <h6 class="control-title">⚙️ Settings</h6>
+            <div id="roomPushControls" class="mb-2" hidden>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-watch>Get room alerts</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-notify data-host-only style="display:none;">Notify that room is starting</button>
+                <div class="small" data-push-status></div>
+            </div>
             <div class="form-check mb-2" data-room-setting="autoReveal">
                 <input class="form-check-input" type="checkbox" id="autoRevealCheck" data-action-change="toggle-auto-reveal" />
                 <label class="form-check-label" for="autoRevealCheck">Auto-reveal <span class="badge-room-setting" title="Shared with all room participants">👥</span></label>
@@ -639,6 +644,7 @@
 <script src="~/js/room-scene.js" asp-append-version="true"></script>
 <script src="~/js/room.js" asp-append-version="true"></script>
 <script src="~/js/room-setup.js" asp-append-version="true"></script>
+<script src="~/js/room-push.js" asp-append-version="true"></script>
 <!-- Three.js r0.184.0 ES modules — served locally; addons resolve via the import map.
      The ! opt-out keeps ImportMapTagHelper (net10 MVC) from stripping the type attribute. -->
 <!script type="importmap" nonce="@((string?)Context.Items["ScriptNonce"])">

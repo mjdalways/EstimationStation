@@ -707,6 +707,7 @@ function registerHandlers() {
         roomState.isHost = state.isHost === true;
         _applyPlanningOnly(state.planningOnly === true);
         _applyReflectionBoard(state.reflectionBoardCode);
+        window.RoomPush?.configure(state.roomPushKey, state.roomPushSubscribed);
         roomState.hostConnectionId = state.hostConnectionId || null;
         roomState.settingsLockMode = state.settingsLockMode || 'none';
         roomState.leaveRequestTimeoutSeconds = state.leaveRequestTimeoutSeconds || 60;
@@ -3003,7 +3004,7 @@ function _acSyncTimerModeSelects() {
 // (value, checked, disabled, hidden, display, class) after any change, and while the modal is open.
 var _roomMirror = { built: false, pairs: [] };
 var _ROOM_MIRROR_JOBS = [
-    { src: '#roomControlsPanel #room-settings-section > :not(h6):not([data-room-setting="timerMode"])', mount: 'room-settings-mount' },
+    { src: '#roomControlsPanel #room-settings-section > :not(h6):not(#roomPushControls):not([data-room-setting="timerMode"])', mount: 'room-settings-mount' },
     { src: '#roomControlsPanel [data-room-setting="estimateSet"]', mount: 'room-settings-mount' },
     { src: '#roomControlsPanel #ghostToggleBtn', mount: 'room-settings-mount' },
     { src: '#roomControlsPanel [data-room-setting="timerMode"]', mount: 'tc-timer-mode-mount' }

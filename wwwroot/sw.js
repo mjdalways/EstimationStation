@@ -1,5 +1,5 @@
 // EstimationStation Service Worker
-const CACHE_NAME = 'estimation-station-v9';
+const CACHE_NAME = 'estimation-station-v10';
 const STATIC_ASSETS = [
     '/css/site.css',
     '/js/site.js',
@@ -35,7 +35,7 @@ self.addEventListener('fetch', event => {
     // Only cache GET requests for static assets; skip SignalR/API
     if (event.request.method !== 'GET') return;
     const url = new URL(event.request.url);
-    if (url.pathname.startsWith('/pokerhub')) return;
+    if (url.origin !== self.location.origin || url.pathname.startsWith('/pokerhub') || url.pathname.startsWith('/api/')) return;
     // Never cache the admin usage report or the stats beacon.
     if (url.pathname.startsWith('/admin/') || url.pathname.startsWith('/_stats/')) return;
 
@@ -56,4 +56,25 @@ self.addEventListener('fetch', event => {
     event.respondWith(
         caches.match(event.request).then(cached => cached || fetch(event.request))
     );
+});
+
+self.addEventListener('push', event => {
+    let room;
+    try { room = event.data?.json()?.room; } catch { return; }
+    if (typeof room !== 'string' || !room || room.length > 200) return;
+    event.waitUntil(self.registration.showNotification('Estimation room is starting', {
+        body: `Join ${room} when you’re ready.`, icon: '/icons/icon-192.png', tag: 'starting-' + room, data: { room }
+    }));
+});
+
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    const room = event.notification.data?.room;
+    if (typeof room !== 'string' || !room) return;
+    const url = new URL('/', self.location.origin);
+    url.searchParams.set('room', room);
+    event.waitUntil(self.clients.matchAll({ type: 'window' }).then(clients => {
+        const open = clients.find(client => client.url === url.href);
+        return open ? open.focus() : self.clients.openWindow(url.href);
+    }));
 });

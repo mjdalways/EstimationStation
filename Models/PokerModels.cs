@@ -303,6 +303,8 @@ public class Room
     public bool PetEnabled { get; set; } = true;
     public bool PlanningOnly { get; set; }
     public string? ReflectionBoardCode { get; set; }
+    public List<RoomPushSubscription> PushSubscriptions { get; set; } = new();
+    public DateTime LastRoomPushUtc { get; set; }
 }
 
 public class WordSearchFoundEntry
@@ -461,3 +463,4 @@ public class RoomViewModel
 }
 
 public sealed record RoomJoinCard(string RoomName, string JoinUrl, string QrPngBase64);
+public sealed record RoomPushSubscription(string BrowserKeyHash, string Endpoint, string PublicKey, string Auth);
