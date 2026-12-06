@@ -3623,8 +3623,45 @@ window.THREE = THREE;
 
         // Apply initial pose
         if (seated) _poseRobotSeated(root);
+        if (scene3d.character === 'humanoid') _applyHumanoid(root, base);
         // standing = neutral pose (all rotations 0)
         return root;
+    }
+
+    function _applyHumanoid(root, color) {
+        _loadModel('/models/avatars/humanoid.gltf').then(template => {
+            if (!_scene || root.parent !== _scene) return;
+            const j = root.userData.joints;
+            const attachments = [
+                [j.hips, 'Torso'], [j.neck, 'Head'],
+                [j.lShoulder, 'UpperArm'], [j.rShoulder, 'UpperArm'],
+                [j.lElbow, 'LowerArm'], [j.rElbow, 'LowerArm'],
+                [j.lHip, 'Thigh'], [j.rHip, 'Thigh'],
+                [j.lKnee, 'Shin'], [j.rKnee, 'Shin'],
+                [j.lAnkle, 'Foot'], [j.rAnkle, 'Foot']
+            ].map(([joint, name]) => [joint, template.getObjectByName(name)]);
+            if (attachments.some(([, part]) => !part)) return;
+
+            let coloredFabric;
+            for (const [joint, part] of attachments) {
+                const attached = part.clone();
+                attached.traverse(object => {
+                    if (!object.isMesh || object.material?.name !== 'TeamFabric') return;
+                    if (!coloredFabric) {
+                        coloredFabric = object.material.clone();
+                        coloredFabric.color.setHex(color);
+                    }
+                    object.material = coloredFabric;
+                });
+                for (const child of joint.children) if (child.isMesh) child.visible = false;
+                joint.add(attached);
+            }
+            root.userData.humanoidFabric = coloredFabric;
+        }).catch(() => { /* Keep the robot when the avatar asset is unavailable. */ });
+    }
+
+    function _disposeHumanoid(root) {
+        root?.userData.humanoidFabric?.dispose();
     }
 
     // ── Robot pose helpers ────────────────────────────────────
@@ -3843,6 +3880,7 @@ window.THREE = THREE;
         // Remove robots, rings, labels and their DOM nodes.
         Object.keys(_robotMap).forEach(function(k){
             var r=_robotMap[k];
+            _disposeHumanoid(r.robot);
             ['robot','chair','ring','labelObj'].forEach(function(f){
                 if(r[f]&&_scene) _scene.remove(r[f]);
             });
@@ -3903,7 +3941,7 @@ window.THREE = THREE;
         var label = null, labelObj = null;
         if (p && CSS2DObject) { label = _makeLabel(p, rs, true); labelObj = new CSS2DObject(label); _scene.add(labelObj); }
         // wasGray: robot was created with no participant data → needs body rebuild in _refreshRoamers.
-        return { robot: robot, ring: ring, label: label, labelObj: labelObj, headY: headY, wasGray: !p, ringStateVisible: (vs !== 'none') };
+        return { robot: robot, ring: ring, label: label, labelObj: labelObj, headY: headY, wasGray: !p, avatarData: p?.avatarData, ringStateVisible: (vs !== 'none') };
     }
     // Live position update for a roaming participant (local or remote).
     function applyAvatarMove(cid, x, z, yaw, pose) {
@@ -3920,6 +3958,7 @@ window.THREE = THREE;
     }
     function clearRoamer(cid) {
         var r = _roamers[cid]; if (!r) return;
+        _disposeHumanoid(r.robot);
         if (_scene) { if (r.robot) _scene.remove(r.robot); if (r.ring) _scene.remove(r.ring); if (r.labelObj) _scene.remove(r.labelObj); }
         if (r.label && r.label.parentNode) r.label.parentNode.removeChild(r.label);
         delete _roamers[cid];
@@ -4143,13 +4182,15 @@ window.THREE = THREE;
             // Roamer was created before the participant was in the list (wasGray = true).
             // Now that the participant is available, rebuild the robot body and label with the
             // correct colour so it stops being gray.
-            if (r.wasGray && p && _scene) {
-                if (r.robot) _scene.remove(r.robot);
+            if (p && _scene && (r.wasGray || r.avatarData !== p.avatarData)) {
+                if (r.robot) { _disposeHumanoid(r.robot); _scene.remove(r.robot); }
                 var vs2 = _voteState(p, rs);
                 r.robot = _makeRobot(_parseColor(p), vs2, false, _parseScene3d(p));
                 r.robot.position.set(r.x || 0, 0, r.z || 0);
                 r.robot.rotation.y = r.yaw || 0;
                 _scene.add(r.robot);
+                _applyViewScale(r.robot);
+                r.avatarData = p.avatarData;
                 // Build label now that we know who this is.
                 if (!r.label && CSS2DObject) {
                     r.label = _makeLabel(p, rs, true);
@@ -4448,6 +4489,7 @@ window.THREE = THREE;
             var _sc = _myCid();
             if (_sc && _roamers[_sc]) {
                 var _sr = _roamers[_sc];
+                _disposeHumanoid(_sr.robot);
                 if (_sr.robot)    _scene.remove(_sr.robot);
                 if (_sr.ring)     _scene.remove(_sr.ring);
                 if (_sr.labelObj) _scene.remove(_sr.labelObj);
@@ -5050,7 +5092,7 @@ window.THREE = THREE;
     // P13: parses the "||s3d:hat=...,eyes=...,tint=..." suffix appended to AvatarData
     // (avatar.js's buildScene3dSuffix). Returns defaults if absent/unparseable.
     function _parseScene3d(p) {
-        var out = { hat: 'none', eyes: 'round', tint: null };
+        var out = { character: 'robot', hat: 'none', eyes: 'round', tint: null };
         if (!p || !p.avatarData) return out;
         var s = String(p.avatarData);
         var idx = s.indexOf('||s3d:');
@@ -5059,7 +5101,8 @@ window.THREE = THREE;
             var eq = kv.indexOf('=');
             if (eq < 0) return;
             var k = kv.substring(0, eq), v = kv.substring(eq + 1);
-            if (k === 'hat') out.hat = v;
+            if (k === 'character' && v === 'humanoid') out.character = v;
+            else if (k === 'hat') out.hat = v;
             else if (k === 'eyes') out.eyes = v;
             else if (k === 'tint' && /^[0-9a-fA-F]{6}$/.test(v)) out.tint = v;
         });
@@ -5303,6 +5346,7 @@ window.THREE = THREE;
         _wbBoard = null; _wbVer = -1;
         Object.keys(_roamers).forEach(function (cid) {
             var r = _roamers[cid];
+            _disposeHumanoid(r.robot);
             if (r.label && r.label.parentNode) r.label.parentNode.removeChild(r.label);
         });
         _roamers = {}; _iAmRoaming = false; _walkToActive = false; _walkToSitIdx = null; _topSteerActive = false;

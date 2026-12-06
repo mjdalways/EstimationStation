@@ -1661,6 +1661,10 @@
 
                         <!-- Recent changes -->
                         <h6 class="fw-bold mb-2">📋 What's New</h6>
+                        <p class="mb-2"><strong>12/6/2026 (240)</strong></p>
+                        <ul class="mb-2">
+                            <li>Choose a humanoid or robot in Room Designer → My avatar. Both can sit, walk, jump and animate during vote reveals.</li>
+                        </ul>
                         <p class="mb-2"><strong>12/6/2026 (239)</strong></p>
                         <ul class="mb-2">
                             <li>Draw a pixel-art icon together from the room header. Hosts can publish the shared draft as the room icon.</li>
@@ -3461,6 +3465,13 @@
             </div>
             <div id="room-avatar-section" class="collapse mb-3">
                 <div class="row g-2 mt-1">
+                    <div class="col-12">
+                        <label class="form-label mb-1" for="rs-avatar-character">Character</label>
+                        <select id="rs-avatar-character" class="form-select form-select-sm" data-action-change="save-avatar3d-from-form">
+                            <option value="robot">Robot</option>
+                            <option value="humanoid">Humanoid</option>
+                        </select>
+                    </div>
                     <div class="col-6">
                         <label class="form-label mb-1" for="rs-avatar-hat">Hat / accessory</label>
                         <select id="rs-avatar-hat" class="form-select form-select-sm" data-action-change="save-avatar3d-from-form">
@@ -3488,7 +3499,7 @@
                             style="width:2.4rem;" data-action-change="save-avatar3d-from-form" title="Robot body colour" />
                     </div>
                 </div>
-                <div class="rs-hint mt-2">Changes your robot's look for everyone in the room.</div>
+                <div class="rs-hint mt-2">Everyone in the Room Scene sees this character. Hat and eye options apply to the robot.</div>
             </div>
 
             <!-- Walk controls (first / third person) -->

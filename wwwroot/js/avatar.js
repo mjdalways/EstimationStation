@@ -4,7 +4,7 @@
 // (initials/dicebear/robohash/unavatar/upload) is completely unaffected by it.
 var SCENE3D_MARKER = '||s3d:';
 var AVATAR3D_SETTINGS_KEY = 'es_avatar3dSettings';
-var DEFAULT_AVATAR3D_SETTINGS = { hat: 'none', eyes: 'round', useTeamColor: true, tint: '#5b8dee' };
+var DEFAULT_AVATAR3D_SETTINGS = { character: 'robot', hat: 'none', eyes: 'round', useTeamColor: true, tint: '#5b8dee' };
 
 function getAvatar3dSettings() {
     try {
@@ -24,6 +24,7 @@ function _stripScene3dSuffix(avatarData) {
 function buildScene3dSuffix(s) {
     if (!s) return '';
     var parts = [];
+    if (s.character === 'humanoid') parts.push('character=humanoid');
     if (s.hat && s.hat !== 'none') parts.push('hat=' + s.hat);
     if (s.eyes && s.eyes !== 'round') parts.push('eyes=' + s.eyes);
     if (!s.useTeamColor && s.tint) parts.push('tint=' + s.tint.replace('#', ''));
@@ -397,10 +398,12 @@ function saveAvatarFromForm() {
 
 function populateAvatar3dForm() {
     var s = getAvatar3dSettings();
+    var characterEl = document.getElementById('rs-avatar-character');
     var hatEl  = document.getElementById('rs-avatar-hat');
     var eyesEl = document.getElementById('rs-avatar-eyes');
     var tintEl = document.getElementById('rs-avatar-tint');
     var teamEl = document.getElementById('rs-avatar-team-color');
+    if (characterEl) characterEl.value = s.character === 'humanoid' ? 'humanoid' : 'robot';
     if (hatEl)  hatEl.value  = s.hat;
     if (eyesEl) eyesEl.value = s.eyes;
     if (teamEl) teamEl.checked = !!s.useTeamColor;
@@ -408,11 +411,13 @@ function populateAvatar3dForm() {
 }
 
 function saveAvatar3dFromForm() {
+    var characterEl = document.getElementById('rs-avatar-character');
     var hatEl  = document.getElementById('rs-avatar-hat');
     var eyesEl = document.getElementById('rs-avatar-eyes');
     var tintEl = document.getElementById('rs-avatar-tint');
     var teamEl = document.getElementById('rs-avatar-team-color');
     var s3d = {
+        character: characterEl?.value === 'humanoid' ? 'humanoid' : 'robot',
         hat: hatEl ? hatEl.value : 'none',
         eyes: eyesEl ? eyesEl.value : 'round',
         useTeamColor: teamEl ? teamEl.checked : true,
