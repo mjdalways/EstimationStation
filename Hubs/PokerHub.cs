@@ -910,13 +910,26 @@ public class PokerHub : Hub
         lock (room)
         {
             EnsureSetupHost(room);
-            var settings = new RoomSetupSettings(room.EstimateSet, room.CustomEstimates, room.TimerMode, room.AutoReveal,
-                room.RevealMajorityFirst, room.GhostModeEnabled, room.CountProxyVotes, room.PetEnabled, room.PlanningOnly);
+            var settings = SnapshotSetupSettings(room);
             var stories = room.Stories.Select(story => new RoomSetupStory(story.Title, story.Description, story.Notes,
                 story.JiraKey, story.JiraUrl, story.IssueType)).ToList();
             return new RoomSetup(1, settings, stories);
         }
     }
+
+    public RoomSetupSettings GetRoomPresetSettings()
+    {
+        var room = GetSetupRoom();
+        lock (room)
+        {
+            EnsureSetupHost(room);
+            return SnapshotSetupSettings(room);
+        }
+    }
+
+    private static RoomSetupSettings SnapshotSetupSettings(Room room) => new(room.EstimateSet, room.CustomEstimates,
+        room.TimerMode, room.AutoReveal, room.RevealMajorityFirst, room.GhostModeEnabled, room.CountProxyVotes,
+        room.PetEnabled, room.PlanningOnly);
 
     public async Task<int> ImportRoomSetup(RoomSetup setup)
     {
