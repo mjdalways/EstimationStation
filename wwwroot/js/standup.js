@@ -21,11 +21,7 @@
     var _limits = { min: 15, max: 600 };
     var _noteDraftTimer = null;
 
-    function _esc(s) {
-        return String(s === undefined || s === null ? '' : s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
+    const _esc = EstimationDom.escapeMarkup;
 
     function _me() { return (window.ROOM_CONFIG && ROOM_CONFIG.playerName) || ''; }
     function _isHost() { return !!(window.roomState && roomState.isHost); }

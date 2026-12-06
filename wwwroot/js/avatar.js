@@ -81,11 +81,9 @@ function renderAvatar(avatarData, name, size) {
     }
 
     var url = avatarDataToUrl(avatarData, size);
-    if (url) {
-        var img = document.createElement('img');
+    var img = EstimationDom.image(url || avatarData, name);
+    if (img) {
         img.className = 'av-image';
-        img.src = url;
-        img.alt = name || '';
         img.onerror = function() {
             wrapper.innerHTML = '';
             var fb = document.createElement('div');
@@ -108,12 +106,6 @@ function renderAvatar(avatarData, name, size) {
         el.style.background = bgCol;
         el.textContent = getInitials(name);
         wrapper.appendChild(el);
-    } else if (avatarData.startsWith('data:')) {
-        var imgEl = document.createElement('img');
-        imgEl.className = 'av-image';
-        imgEl.src = avatarData;
-        imgEl.alt = name || '';
-        wrapper.appendChild(imgEl);
     } else {
         var el2 = document.createElement('div');
         el2.className = 'av-initials';

@@ -828,10 +828,7 @@ function spinDecider() {
     var winner = Math.floor(Math.random() * names.length);
     var totalFrames = 60;
     var frame = 0;
-    function _escHtml(str) {
-        if (!str) return '';
-        return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
+    const _escHtml = EstimationDom.escapeMarkup;
     function tick() {
         var progress = frame / totalFrames;
         _drawDeciderWheel(frame < totalFrames ? undefined : winner);

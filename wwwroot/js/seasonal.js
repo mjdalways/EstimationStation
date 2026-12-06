@@ -2271,7 +2271,7 @@ function _seaBuildAnimRow(fnName, c, isUserAdded) {
     return row + '</div>';
 }
 
-function _escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const _escHtml = EstimationDom.escapeMarkup;
 
 // Convert any CSS color (rgba/named) to #rrggbb for <input type="color">
 function _cssColorToHex(val) {

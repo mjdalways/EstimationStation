@@ -33,11 +33,7 @@
     };
     var NOTE_COLOURS = ['#fff3bf', '#d3f9d8', '#d0ebff', '#ffd8a8', '#f3d9fa', '#ffe3e3'];
 
-    function _esc(s) {
-        return String(s === undefined || s === null ? '' : s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
+    const _esc = EstimationDom.escapeMarkup;
     function _isHost() { return !!(window.roomState && roomState.isHost); }
     function _phaseIdx(p) { return (_b && _b.phases ? _b.phases : []).indexOf(p || (_b && _b.phase)); }
     function _atLeast(p) { return _phaseIdx(_b && _b.phase) >= _phaseIdx(p); }
@@ -126,8 +122,9 @@
                 '<th>Key</th><th>Summary</th><th>Status</th><th>Pts</th><th title="Rounds it took us to estimate it">Rounds</th><th>Our estimate</th>' +
                 '</tr></thead><tbody>' +
                 (ctx.issues || []).map(function (i) {
+                    const issueUrl = EstimationDom.httpsLink(i.url);
                     return '<tr class="' + (i.statusCategory === 'done' ? '' : 'retro-row-carried') + '">' +
-                        '<td>' + (i.url ? '<a href="' + _esc(i.url) + '" target="_blank" rel="noopener">' + _esc(i.key) + '</a>' : _esc(i.key)) + '</td>' +
+                        '<td>' + (issueUrl ? '<a href="' + _esc(issueUrl) + '" target="_blank" rel="noopener">' + _esc(i.key) + '</a>' : _esc(i.key)) + '</td>' +
                         '<td>' + _esc(i.summary) + '</td>' +
                         '<td>' + _esc(i.status) + '</td>' +
                         '<td>' + (i.storyPoints === null || i.storyPoints === undefined ? '—' : i.storyPoints) + '</td>' +
@@ -381,7 +378,7 @@
                         (a.owner ? '<span>👤 ' + _esc(a.owner) + '</span>' : '') +
                         (a.dueDateUtc ? '<span>📅 ' + _esc(String(a.dueDateUtc).slice(0, 10)) + '</span>' : '') +
                         (a.jiraKey
-                            ? '<a href="' + _esc(a.jiraUrl || '#') + '" target="_blank" rel="noopener">🔗 ' + _esc(a.jiraKey) + '</a>'
+                            ? '<a href="' + _esc(EstimationDom.httpsLink(a.jiraUrl) || '#') + '" target="_blank" rel="noopener">🔗 ' + _esc(a.jiraKey) + '</a>'
                             : '') +
                     '</div>' +
                     (_editable()

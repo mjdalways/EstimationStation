@@ -75,14 +75,7 @@
         }
     }
 
-    function esc(value) {
-        return String(value == null ? '' : value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
+    const esc = EstimationDom.escapeMarkup;
 
     function participantInitial(name) {
         var clean = String(name || '?').trim();

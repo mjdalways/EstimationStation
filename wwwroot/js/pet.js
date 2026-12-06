@@ -34,11 +34,7 @@
     var _obscuredPoll = null;
     var _drag = null;
 
-    function _esc(s) {
-        return String(s === undefined || s === null ? '' : s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
+    const _esc = EstimationDom.escapeMarkup;
 
     function _reducedMotion() {
         try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }

@@ -278,10 +278,13 @@ function _applyRoomIcon(icon) {
         if (icon) {
             badge.classList.remove('d-none'); badge.classList.add('d-inline-flex');
             if (icon.indexOf('data:') === 0) {
-                var img = document.createElement('img');
-                img.src = icon; img.alt = 'Room icon';
-                img.style.cssText = 'height:26px;width:26px;object-fit:cover;border-radius:5px;';
-                badge.replaceChildren(img);
+                var img = EstimationDom.image(icon, 'Room icon');
+                if (img) {
+                    img.style.cssText = 'height:26px;width:26px;object-fit:cover;border-radius:5px;';
+                    badge.replaceChildren(img);
+                } else {
+                    badge.replaceChildren();
+                }
             } else {
                 badge.textContent = icon;
             }
@@ -1664,7 +1667,7 @@ function renderStories() {
             ? `<span class="jira-type-chip" style="background:${_ti ? _ti.bg : '#ebecf0'};color:${_ti ? _ti.color : '#344563'};">${escHtml(s.issueType)}</span>`
             : '';
         const jiraBadge = s.jiraKey
-            ? `${typeChip}<a class="jira-key-badge" href="${escHtml(s.jiraUrl || '#')}" target="_blank" rel="noopener"
+            ? `${typeChip}<a class="jira-key-badge" href="${escHtml(EstimationDom.httpsLink(s.jiraUrl) || '#')}" target="_blank" rel="noopener"
                   title="Open in Jira">${escHtml(s.jiraKey)} ↗</a><span id="jira-wb-${escHtml(s.jiraKey)}" class="jira-wb-icon" title="Write estimate to Jira"></span>`
             : '';
         const _descTooltip = s.description
@@ -3262,15 +3265,7 @@ function _acUpdateAnalogHands(container, now, tz, styleData) {
 // ============================================================
 // Helpers
 // ============================================================
-function escHtml(str) {
-    if (!str) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
+const escHtml = EstimationDom.escapeMarkup;
 
 // ============================================================
 // Vibe Check
@@ -3826,7 +3821,7 @@ function addCustomSoundSlot() {
     slot.dataset.slotId = slotId;
     var saved = _customSounds[slotId];
     slot.innerHTML = '<span class="small text-muted" style="min-width:60px;">' + slotId + '</span>'
-        + (saved ? '<span class="small text-success">✓ ' + (saved.label || slotId) + '</span>' : '<span class="small text-muted">No file</span>')
+        + (saved ? '<span class="small text-success">✓ ' + escHtml(saved.label || slotId) + '</span>' : '<span class="small text-muted">No file</span>')
         + '<input type="file" accept="audio/*" style="display:none;" />'
         + '<button type="button" class="btn btn-outline-secondary btn-sm" style="font-size:0.7rem;padding:1px 7px;">📂 Choose</button>'
         + (saved ? '<button type="button" class="btn btn-outline-primary btn-sm" style="font-size:0.7rem;padding:1px 7px;" data-action-click="play-custom-slot">▶ Play</button>'

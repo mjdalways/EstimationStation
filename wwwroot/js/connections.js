@@ -33,10 +33,7 @@
     // Difficulty 0..3, easiest first — the familiar yellow/green/blue/purple ladder.
     var DIFF_COLOURS = ['#f9df6d', '#a0c35a', '#b0c4ef', '#ba81c5'];
 
-    function _esc(s) {
-        return String(s === undefined || s === null ? '' : s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
+    const _esc = EstimationDom.escapeMarkup;
 
     function _solvedWordSet() {
         var set = {};

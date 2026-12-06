@@ -15,11 +15,7 @@
     var _root = null;
     var _bodyEl = null;
 
-    function _esc(s) {
-        return String(s === undefined || s === null ? '' : s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
+    const _esc = EstimationDom.escapeMarkup;
 
     function _rounds() {
         return (window.roomState && roomState.sessionRounds) || [];
