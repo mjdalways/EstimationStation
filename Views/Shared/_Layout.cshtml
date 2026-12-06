@@ -1661,6 +1661,10 @@
 
                         <!-- Recent changes -->
                         <h6 class="fw-bold mb-2">📋 What's New</h6>
+                        <p class="mb-2"><strong>12/6/2026 (242)</strong></p>
+                        <ul class="mb-2">
+                            <li>Set personal Room Scene quality in Room Designer. High adds finer shadows and soft window light. Reduced lowers the rendering load.</li>
+                        </ul>
                         <p class="mb-2"><strong>12/6/2026 (241)</strong></p>
                         <ul class="mb-2">
                             <li>The gaming chair, beanbag and throne now use original 3D models in the Room Scene.</li>
@@ -3511,6 +3515,12 @@
                 🚶 Walk controls <span class="rs-note">(3D room)</span> <span class="settings-section-chevron">▾</span>
             </div>
             <div id="room-walk-section" class="collapse">
+                <label class="form-label mt-2" for="rs-render-quality">Room Scene rendering quality</label>
+                <select id="rs-render-quality" class="form-select form-select-sm mb-2" data-action-change="set-room-render-quality">
+                    <option value="reduced">Reduced</option>
+                    <option value="standard">Standard</option>
+                    <option value="high">High</option>
+                </select>
                 <div class="rs-hint mt-2 mb-2">In <strong>3D</strong>, click <strong>🚶 Walk</strong> (or press its key) to walk around. Move with the arrow keys, <strong>Alt</strong> to jump, <strong>Ctrl</strong> to crouch, <strong>E</strong> facing a chair to sit / furniture to grab, <strong>V</strong> to swap first/third person. Drag to look around. Esc to exit. To rebind, click an action then press the new key.</div>
                 <div class="mb-2 d-flex align-items-center gap-2 flex-wrap">
                     <label class="form-label mb-0" style="font-size:.76rem;min-width:80px;">Camera mode</label>

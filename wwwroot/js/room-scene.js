@@ -28,6 +28,7 @@
         tableMaterial: 'wood',// wood | glass | marble
         lighting: 'normal',   // normal | warm | cool | neon
         roomSize: 'wide',     // small | medium | wide | large — overall room footprint
+        renderQuality: 'standard', // personal renderer settings, excluded from the shared field list
         walkCameraMode: 'first', // first = first-person | third = third-person follow camera
         // Walk feel (personal — not shared with the room)
         walkSpeed: 2.7,       // m/s, 1.5–4.5
@@ -135,6 +136,7 @@
         var lighting   = document.getElementById('rs-lighting');
         var roomSize   = document.getElementById('rs-room-size');
         var walkSpeed  = document.getElementById('rs-walk-speed');
+        var quality    = document.getElementById('rs-render-quality');
         var lookSens   = document.getElementById('rs-look-sensitivity');
         var invertY    = document.getElementById('rs-invert-y');
         if (preset)     preset.value          = state.config.preset;
@@ -157,6 +159,7 @@
         if (walkSpeed)  walkSpeed.value        = state.config.walkSpeed != null ? state.config.walkSpeed : 2.7;
         if (lookSens)   lookSens.value         = state.config.lookSensitivity != null ? state.config.lookSensitivity : 0.005;
         if (invertY)    invertY.checked        = !!state.config.invertY;
+        if (quality) quality.value = ['reduced', 'high'].includes(state.config.renderQuality) ? state.config.renderQuality : 'standard';
     }
 
     // Public re-render hook (also called by RS3D after claim changes). When WebGL owns the
@@ -267,6 +270,10 @@
 
     // silent=true: received from another participant — apply locally but don't echo back.
     function updateConfig(patch, silent) {
+        if (silent && patch && Object.hasOwn(patch, 'renderQuality')) {
+            patch = { ...patch };
+            delete patch.renderQuality;
+        }
         state.config = Object.assign({}, state.config, patch || {});
         RoomSceneStore.set({ config: state.config }, {
             source: silent ? 'remote' : 'local',

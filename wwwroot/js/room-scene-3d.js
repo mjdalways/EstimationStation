@@ -279,9 +279,8 @@ window.THREE = THREE;
         var H = _container.clientHeight || 300;
 
         _renderer = new THREE.WebGLRenderer({ antialias: true });
-        _renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        _applyRenderQuality();
         _renderer.setSize(W, H);
-        _renderer.shadowMap.enabled = true;
         // PCFSoftShadowMap is deprecated in r184 (falls back to PCFShadowMap with a console
         // warning per program compile) — use PCFShadowMap directly.
         _renderer.shadowMap.type    = THREE.PCFShadowMap;
@@ -1106,13 +1105,43 @@ window.THREE = THREE;
         var spot = new THREE.SpotLight(L.spot, L.spotI);
         spot.position.set(0,ROOM_H-0.05,0); spot.target.position.set(0,0,0);
         spot.angle=Math.PI/3.6; spot.penumbra=0.55; spot.castShadow=true;
-        spot.shadow.mapSize.set(1024,1024); spot.shadow.camera.near=0.5; spot.shadow.camera.far=7;
+        var mapSize = _cfg.renderQuality === 'high' ? 2048 : 1024;
+        spot.shadow.mapSize.set(mapSize, mapSize); spot.shadow.camera.near=0.5; spot.shadow.camera.far=7;
+        if (_cfg.renderQuality === 'high') spot.shadow.radius = 2;
         _scene.add(spot); _scene.add(spot.target);
         var fill = new THREE.DirectionalLight(L.fill, L.fillI);
         fill.position.set(0,2.5,-ROOM_D/2); _scene.add(fill);
+        if (_cfg.renderQuality === 'high') _buildWindowLighting();
         var shade = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.30,0.08,12,1,true),
             new THREE.MeshStandardMaterial({color:L.spot,side:THREE.BackSide,emissive:L.spot,emissiveIntensity:0.55}));
         shade.position.set(0,ROOM_H-0.01,0); _scene.add(shade);
+    }
+
+    function _applyRenderQuality() {
+        const quality = _cfg.renderQuality;
+        const maxRatio = quality === 'reduced' ? 1 : quality === 'high' ? 2.5 : 2;
+        _renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));
+        _renderer.shadowMap.enabled = quality !== 'reduced';
+    }
+
+    function _buildWindowLighting() {
+        const view = _windowView();
+        if (view === 'none' || view === 'custom') return;
+        const time = _timeOfDay();
+        const outside = WINDOW_VIEWS[view] || WINDOW_VIEWS.skyline;
+        const tint = new THREE.Color(outside.glass || 0xffffff).lerp(new THREE.Color(0xffffff), 0.65);
+        if (time.tintOpacity) tint.lerp(new THREE.Color(time.tint), time.tintOpacity);
+        const reach = Math.max(4, ROOM_D * 0.8);
+        // Spread the window light along the glass so furniture receives a soft fill.
+        for (const x of [-ROOM_W * 0.28, 0, ROOM_W * 0.28]) {
+            const light = new THREE.PointLight(tint, 2.4 * time.emi, reach, 2);
+            light.position.set(x, ROOM_H * 0.64, -ROOM_D / 2 + 0.25);
+            _scene.add(light);
+        }
+    }
+
+    function _disposeRoomShadows() {
+        _scene?.traverse(object => { if (object.isLight) object.shadow?.dispose(); });
     }
 
     // ── Phase 3: Furniture system ─────────────────────────────
@@ -5283,6 +5312,7 @@ window.THREE = THREE;
     function dispose() {
         if (_ro)     { _ro.disconnect(); _ro = null; }
         if (_animId) { cancelAnimationFrame(_animId); _animId = null; }
+        _disposeRoomShadows();
         _clearRobots();
         _clearFurniture();
         if (_container) {
@@ -5368,7 +5398,9 @@ window.THREE = THREE;
         // selected) — don't leave edit mode "on" pointing at nothing, or a stale chip up.
         _setEditMode(false);
         // Merge new config
+        const previousQuality = _cfg.renderQuality;
         if (newConfig) Object.assign(_cfg, newConfig);
+        if (previousQuality !== _cfg.renderQuality) _applyRenderQuality();
         _applyRoomSize();
         // Save furniture layout, clamping into the (possibly smaller) new room bounds
         var savedFurniture = getFurnitureLayout();
@@ -5382,6 +5414,7 @@ window.THREE = THREE;
         _disposePropLabels();
         _disposeHoverTip();
         // Remove everything from scene (lights, room geo, table, furniture)
+        _disposeRoomShadows();
         while (_scene.children.length > 0) { _scene.remove(_scene.children[0]); }
         _furnitureObjs = []; // groups already removed above
         _resetSelection();   // _selRing was just removed with the scene; clear stale refs

@@ -405,6 +405,7 @@
         'upload-season-background': function () { _seaSetThemeBackground(this.dataset.season, this); },
         'clear-season-background': function () { _seaSetThemeBackground(this.dataset.season); },
         'preview-season-theme': function () { _seaShowTheme(this.dataset.season, true); },
+        'set-room-render-quality': function () { window.RoomScene?.updateConfig({ renderQuality: this.value }); },
     }));
 
     function dispatch(event, target) {
