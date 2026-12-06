@@ -5415,6 +5415,22 @@ public class PokerHub : Hub
     }
 
     /// <summary>F11/P8 — room-wide off switch. (The per-viewer hide lives in localStorage.)</summary>
+    public async Task SetPlanningOnly(bool enabled)
+    {
+        var name = _roomService.GetRoomForConnection(Context.ConnectionId);
+        var room = name == null ? null : _roomService.GetRoom(name);
+        if (room == null) return;
+
+        lock (room)
+        {
+            if (room.HostConnectionId != Context.ConnectionId) return;
+            room.PlanningOnly = enabled;
+            _roomService.SaveRoom(room);
+        }
+
+        await Clients.Group(room.Name).SendAsync("PlanningOnlyUpdated", enabled);
+    }
+
     public async Task SetPetEnabled(bool enabled)
     {
         var roomName = _roomService.GetRoomForConnection(Context.ConnectionId);
@@ -5774,6 +5790,7 @@ public class PokerHub : Hub
                     : new List<object>(),
                 // P8 — the team pet. Rendered page-wide by wwwroot/js/pet.js; owned by the room.
                 petEnabled = room.PetEnabled,
+                planningOnly = room.PlanningOnly,
                 pet = PetPayload(room),
                 petSpecies = PetSpecies,
                 // Per-game setup state and the day's locked-in tunables, one entry per game in

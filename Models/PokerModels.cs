@@ -301,6 +301,7 @@ public class Room
     // Room-wide off switch for teams who find it insufferable. (There is also a per-viewer
     // localStorage hide, for the one person who does.)
     public bool PetEnabled { get; set; } = true;
+    public bool PlanningOnly { get; set; }
 }
 
 public class WordSearchFoundEntry

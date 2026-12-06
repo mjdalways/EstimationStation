@@ -675,6 +675,7 @@ async function initSignalR() {
 // Event Handlers
 // ============================================================
 function registerHandlers() {
+    connection.on('PlanningOnlyUpdated', _applyPlanningOnly);
     connection.on('RoomState', (state) => {
         _openRoomMediaSession();
         // P3 (Feature9): rooms are in-memory server-side — a restart during an outage
@@ -700,6 +701,7 @@ function registerHandlers() {
         currentEstimateValues = state.estimateValues || currentEstimateValues;
         // AD1 — host fields
         roomState.isHost = state.isHost === true;
+        _applyPlanningOnly(state.planningOnly === true);
         roomState.hostConnectionId = state.hostConnectionId || null;
         roomState.settingsLockMode = state.settingsLockMode || 'none';
         roomState.leaveRequestTimeoutSeconds = state.leaveRequestTimeoutSeconds || 60;
@@ -4140,6 +4142,25 @@ function _setGamesMenuCollapsed(collapsed) {
     var section = document.getElementById('games-menu-section');
     if (section) section.classList.toggle('collapsed', collapsed);
 }
+function _applyPlanningOnly(enabled) {
+    const changed = document.body.classList.contains('planning-only') !== enabled;
+    roomState.planningOnly = enabled;
+    document.body.classList.toggle('planning-only', enabled);
+    const check = document.getElementById('planningOnlyCheck');
+    if (check) check.checked = enabled;
+    if (changed) window.RoomScene?.ensureStarted();
+    _roomMirrorSync();
+}
+
+document.getElementById('planningOnlyCheck')?.addEventListener('change', async event => {
+    const enabled = event.target.checked;
+    event.target.checked = !!roomState.planningOnly;
+    if (roomState.isHost && connection) {
+        try { await connection.invoke('SetPlanningOnly', enabled); }
+        catch (error) { _showToastAD(error.message || 'Could not update room mode.', 'warning'); }
+    }
+});
+
 function toggleGamesMenu() {
     var section = document.getElementById('games-menu-section');
     var collapsed = section ? !section.classList.contains('collapsed') : true;

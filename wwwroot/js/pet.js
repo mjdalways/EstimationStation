@@ -156,7 +156,8 @@
     }
 
     function _shouldShow() {
-        return _enabled && !!_pet && !_hiddenByViewer && !_obscured();
+        return _enabled && !!_pet && !_hiddenByViewer && !_obscured()
+            && !document.body.classList.contains('planning-only');
     }
 
     function _applyVisibility() {

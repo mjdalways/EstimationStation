@@ -199,7 +199,7 @@
     // 3D is the orbit/walk view. Returns false only if mode is somehow unset.
     function _wantGl() {
         var m = state.config.mode;
-        return m === '3d-gl' || m === '2d';
+        return !document.body.classList.contains('planning-only') && (m === '3d-gl' || m === '2d');
     }
 
     // Static placeholder shown only while RS3D hasn't taken over the stage yet

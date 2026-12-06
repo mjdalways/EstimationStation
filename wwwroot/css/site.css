@@ -2980,6 +2980,11 @@ body.vote-back-seasonal.season-autumn .poker-card:not(.selected) { background: l
 /* ── Presentation Mode ── */
 body.presentation-mode #mainNav { display: none !important; }
 body.presentation-mode #storiesPanel { display: none !important; }
+body.planning-only :is(#games-menu-section, #roomScenePanel, #roomSceneHintChip,
+  #wordle-overlay, #crossword-overlay, #hangman-overlay, #wordsearch-overlay,
+  #spellingbee-overlay, #jumble-overlay, #acrostic-overlay, #connections-overlay,
+  #leaderboard-overlay),
+body.planning-only .wgt-float:has(#roomScenePanel) { display: none !important; }
 body.presentation-mode #chatPanel  { display: none !important; }
 body.presentation-mode .controls-panel { display: none !important; }
 body.presentation-mode #vibeCheckPanel { display: none !important; }
