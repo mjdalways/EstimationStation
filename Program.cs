@@ -47,6 +47,12 @@ builder.Services.AddHostedService<RoomCleanupService>();
 builder.Services.AddHostedService<RoomPersistenceService>();
 builder.Services.AddHostedService<ParticipantSweepService>();
 builder.Services.AddHttpClient("jira");
+builder.Services.AddHttpClient("github-issues", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+    client.MaxResponseContentBufferSize = 8 * 1024 * 1024;
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddTransient<GitHubIssueService>();
 builder.Services.AddTransient<JiraService>();
 builder.Services.AddSingleton<WordListService>();
 builder.Services.AddSingleton<CrosswordGenerator>();

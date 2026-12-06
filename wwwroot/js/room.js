@@ -1023,9 +1023,10 @@ function registerHandlers() {
         renderStories();
     });
 
-    connection.on('StoriesImported', (stories) => {
+    connection.on('StoriesImported', (stories, source) => {
         stories.forEach(s => roomState.stories.push(s));
         renderStories();
+        if (source === 'github') return;
         const status = document.getElementById('jiraImportStatus');
         if (status) {
             status.textContent = `✅ Imported ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'}`;
@@ -1672,6 +1673,10 @@ function renderStories() {
             ? `${typeChip}<a class="jira-key-badge" href="${escHtml(EstimationDom.httpsLink(s.jiraUrl) || '#')}" target="_blank" rel="noopener"
                   title="Open in Jira">${escHtml(s.jiraKey)} ↗</a><span id="jira-wb-${escHtml(s.jiraKey)}" class="jira-wb-icon" title="Write estimate to Jira"></span>`
             : '';
+        const gitHubUrl = EstimationDom.httpsLink(s.gitHubIssueUrl);
+        const gitHubBadge = gitHubUrl
+            ? `<a class="jira-key-badge" href="${escHtml(gitHubUrl)}" target="_blank" rel="noopener" title="Open in GitHub">GitHub ↗</a>`
+            : '';
         const _descTooltip = s.description
             ? ` title="${escHtml(s.description.substring(0, 200).replace(/\n/g, ' '))}"`
             : '';
@@ -1687,7 +1692,7 @@ function renderStories() {
             <div class="story-row-main d-flex align-items-start gap-1">
                 <span class="story-drag-handle" title="Drag to reorder">⠿</span>
                 <div class="story-text flex-grow-1 min-w-0">
-                    <span class="story-item-title"${_descTooltip || ` title="${escHtml(s.title)}"`}>${jiraBadge}${displayTitle}</span>
+                    <span class="story-item-title"${_descTooltip || ` title="${escHtml(s.title)}"`}>${jiraBadge}${gitHubBadge}${displayTitle}</span>
                     ${s.isCompleted ? `<span class="story-item-estimate">${escHtml(s.finalEstimate || '')}</span>` : ''}
                     ${hasNote ? `<div class="story-notes-preview text-muted small">${escHtml(s.notes.substring(0, 80))}${s.notes.length > 80 ? '…' : ''}</div>` : ''}
                 </div>
@@ -2733,6 +2738,23 @@ async function importFromJira() {
         if (status) status.textContent = `❌ ${e.message || 'Import failed'}`;
     }
 }
+
+document.getElementById('importGitHubIssues')?.addEventListener('click', async event => {
+    if (!roomState.isHost || !connection) return;
+    const button = event.currentTarget;
+    const repository = document.getElementById('gitHubRepository').value.trim();
+    const tokenField = document.getElementById('gitHubIssueToken');
+    const status = document.getElementById('gitHubImportStatus');
+    const token = tokenField.value.trim();
+    tokenField.value = '';
+    button.disabled = true;
+    status.textContent = 'Importing…';
+    try {
+        const count = await connection.invoke('ImportFromGitHub', repository, token || null);
+        status.textContent = count ? `Imported ${count} issues.` : 'No new open issues in the returned results.';
+    } catch (error) { status.textContent = error.message || 'GitHub import failed.'; }
+    finally { button.disabled = false; }
+});
 
 // ============================================================
 // Skip Vote Toggle

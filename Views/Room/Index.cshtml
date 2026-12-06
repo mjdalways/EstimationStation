@@ -55,6 +55,17 @@
                         <div id="jiraImportStatus" class="small mt-1"></div>
                     </div>
                 </details>
+                <details class="mt-2" data-host-only style="display:none;">
+                    <summary class="small text-muted">Import GitHub issues…</summary>
+                    <label class="small d-block mt-1">Repository
+                        <input class="form-control form-control-sm" id="gitHubRepository" placeholder="owner/repository" maxlength="140" />
+                    </label>
+                    <label class="small d-block mt-1">Token for private repositories
+                        <input type="password" class="form-control form-control-sm" id="gitHubIssueToken" maxlength="255" autocomplete="off" />
+                    </label>
+                    <button type="button" class="btn btn-sm btn-outline-primary w-100 mt-1" id="importGitHubIssues">Import open issues</button>
+                    <div class="small mt-1" id="gitHubImportStatus"></div>
+                </details>
             </div>
             <div id="storiesList" class="stories-list"></div>
             <div id="sprintDashboard" class="px-1 pt-1 border-top" style="display:none;">

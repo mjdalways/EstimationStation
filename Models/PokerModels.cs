@@ -433,6 +433,7 @@ public class Story
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public string? JiraKey { get; set; }
     public string? JiraUrl { get; set; }
+    public string? GitHubIssueUrl { get; set; }
     public string? Description { get; set; }
     public string? Notes { get; set; }
     public string? IssueType { get; set; }

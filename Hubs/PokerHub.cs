@@ -19,6 +19,7 @@ public class PokerHub : Hub
     private readonly JumbleGenerator _jumbleGen;
     private readonly ConnectionsGenerator _connectionsGen;
     private readonly RoomCreationGuard _roomGuard;
+    private readonly GitHubIssueService _gitHubIssues;
 
     // AD3 — Pending setting-change requests for "ask" lock mode
     private static readonly ConcurrentDictionary<string, PendingSettingRequest> _pendingRequests = new();
@@ -42,9 +43,10 @@ public class PokerHub : Hub
 
     public PokerHub(RoomService roomService, JiraService jiraService, LeaveRequestStore leaveStore, WordListService wordList, CrosswordGenerator crosswordGen,
         WordSearchGenerator wordSearchGen, SpellingBeeGenerator spellingBeeGen, JumbleGenerator jumbleGen,
-        ConnectionsGenerator connectionsGen, RoomCreationGuard roomGuard)
+        ConnectionsGenerator connectionsGen, RoomCreationGuard roomGuard, GitHubIssueService gitHubIssues)
     {
         _roomGuard = roomGuard;
+        _gitHubIssues = gitHubIssues;
         _connectionsGen = connectionsGen;
         _roomService = roomService;
         _jiraService = jiraService;
@@ -912,7 +914,7 @@ public class PokerHub : Hub
             EnsureSetupHost(room);
             var settings = SnapshotSetupSettings(room);
             var stories = room.Stories.Select(story => new RoomSetupStory(story.Title, story.Description, story.Notes,
-                story.JiraKey, story.JiraUrl, story.IssueType)).ToList();
+                story.JiraKey, story.JiraUrl, story.IssueType, story.GitHubIssueUrl)).ToList();
             return new RoomSetup(1, settings, stories);
         }
     }
@@ -939,7 +941,7 @@ public class PokerHub : Hub
             || settings.TimerMode is not ("auto" or "manual") || settings.CustomEstimates?.Length > 500
             || stories.Any(s => s == null || string.IsNullOrWhiteSpace(s.Title) || s.Title.Length > 200
                 || s.Description?.Length > 5_000 || s.Notes?.Length > 2_000 || s.JiraKey?.Length > 80
-                || s.JiraUrl?.Length > 1_000 || s.IssueType?.Length > 80))
+                || s.JiraUrl?.Length > 1_000 || s.IssueType?.Length > 80 || s.GitHubIssueUrl?.Length > 1_000))
             throw new HubException("This room setup file has an unsupported version or invalid values.");
 
         string[] participants;
@@ -958,8 +960,11 @@ public class PokerHub : Hub
                 var jiraUrl = Uri.TryCreate(story.JiraUrl, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps
                     && url.UserInfo.Length == 0 && url.Host.EndsWith(".atlassian.net", StringComparison.OrdinalIgnoreCase)
                     ? url.AbsoluteUri : null;
+                var gitHubUrl = Uri.TryCreate(story.GitHubIssueUrl, UriKind.Absolute, out var gitHub)
+                    && gitHub.Scheme == Uri.UriSchemeHttps && gitHub.IsDefaultPort && gitHub.UserInfo.Length == 0 && gitHub.Host == "github.com"
+                    ? gitHub.AbsoluteUri : null;
                 room.Stories.Add(new Story { Title = title, Description = story.Description, Notes = story.Notes,
-                    JiraKey = jiraUrl == null ? null : story.JiraKey, JiraUrl = jiraUrl, IssueType = story.IssueType });
+                    JiraKey = jiraUrl == null ? null : story.JiraKey, JiraUrl = jiraUrl, GitHubIssueUrl = gitHubUrl, IssueType = story.IssueType });
                 added++;
             }
 
@@ -1714,6 +1719,46 @@ public class PokerHub : Hub
         var senderName = room?.Participants.FirstOrDefault(p => p.ConnectionId == Context.ConnectionId)?.Name ?? "Someone";
 
         await Clients.Group(roomName).SendAsync("SoundTriggered", soundId, senderName);
+    }
+
+    public async Task<int> ImportFromGitHub(string repository, string? token)
+    {
+        var room = GetSetupRoom();
+        lock (room) { EnsureSetupHost(room); }
+        if (RateLimited("githubIssues", TimeSpan.FromSeconds(5))) throw new HubException("Wait a few seconds before trying another GitHub import.");
+
+        List<GitHubIssueService.GitHubIssue> issues;
+        try { issues = await _gitHubIssues.ListOpenAsync(repository, token, Context.ConnectionAborted); }
+        catch (ArgumentException ex) { throw new HubException(ex.Message); }
+        catch (InvalidOperationException ex) { throw new HubException(ex.Message); }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        { throw new HubException("Could not read issues from GitHub."); }
+
+        var added = new List<Story>();
+        lock (room)
+        {
+            EnsureSetupHost(room);
+            var known = room.Stories.Select(s => s.GitHubIssueUrl).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var issue in issues)
+            {
+                if (!known.Add(issue.Url)) continue;
+                var title = $"[#{issue.Number}] {issue.Title}";
+                var story = new Story
+                {
+                    Title = title.Length > 200 ? title[..200] : title,
+                    Description = issue.Description is { Length: > 5_000 } body ? body[..5_000] : issue.Description,
+                    GitHubIssueUrl = issue.Url
+                };
+                room.Stories.Add(story);
+                added.Add(story);
+            }
+            if (added.Count != 0) _roomService.SaveRoom(room);
+        }
+
+        if (added.Count != 0)
+            await Clients.Group(room.Name).SendAsync("StoriesImported", added.Select(s => new
+            { id = s.Id, title = s.Title, createdAt = s.CreatedAt, description = s.Description, gitHubIssueUrl = s.GitHubIssueUrl }), "github");
+        return added.Count;
     }
 
     public async Task ImportFromJira(string domain, string email, string token, string jql)
@@ -5154,6 +5199,7 @@ public class PokerHub : Hub
                     title = s.Title,
                     jiraKey = s.JiraKey,
                     jiraUrl = s.JiraUrl,
+                    gitHubIssueUrl = s.GitHubIssueUrl,
                     description = s.Description,
                     isCurrent = s.Id == room.CurrentStoryId
                 }).ToList(),
@@ -5713,6 +5759,7 @@ public class PokerHub : Hub
                     jiraUrl = s.JiraUrl,
                     description = s.Description,
                     notes = s.Notes,
+                    gitHubIssueUrl = s.GitHubIssueUrl,
                     issueType = s.IssueType
                 }).ToList(),
                 // Room Scene seating so a joiner immediately sees who sits where.
