@@ -288,6 +288,11 @@
                         data-action-click="open-10">🔗 Four Groups</button>
                 <button type="button" class="rs-setup-btn" title="View game leaderboards and today's badges"
                         data-action-click="open-11">🏆 Leaderboard</button>
+                @if (Uri.TryCreate(SiteConfig["CompanionSites:AlwaysPuzzled"], UriKind.Absolute, out var puzzleUrl)
+                    && puzzleUrl.Scheme == Uri.UriSchemeHttps && puzzleUrl.UserInfo.Length == 0)
+                {
+                    <a class="rs-setup-btn" href="@puzzleUrl.AbsoluteUri" target="_blank" rel="noopener">Play solo on AlwaysPuzzled</a>
+                }
             </div>
         </div>
 

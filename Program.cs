@@ -14,6 +14,12 @@ builder.AddSiteStats(); // anonymous usage stats, report at /admin/stats
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+if (Uri.TryCreate(builder.Configuration["CompanionSites:AlwaysPuzzled"], UriKind.Absolute, out var puzzleSite)
+    && puzzleSite.Scheme == Uri.UriSchemeHttps && puzzleSite.UserInfo.Length == 0)
+    builder.Services.AddCors(options => options.AddPolicy("AlwaysPuzzled", policy =>
+        policy.WithOrigins(puzzleSite.GetLeftPart(UriPartial.Authority)).WithMethods("GET")));
+else
+    builder.Services.AddCors(options => options.AddPolicy("AlwaysPuzzled", policy => policy.WithMethods("GET")));
 builder.Services.AddSingleton<ActivityHubFilter>();
 builder.Services.AddSignalR(o =>
 {
@@ -62,6 +68,7 @@ builder.Services.AddSingleton<WordSearchGenerator>();
 builder.Services.AddSingleton<SpellingBeeGenerator>();
 builder.Services.AddSingleton<JumbleGenerator>();
 builder.Services.AddSingleton<ConnectionsGenerator>();
+builder.Services.AddSingleton<DailyPuzzleService>();
 
 var app = builder.Build();
 
@@ -96,6 +103,7 @@ if (app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 // After forwarded headers so the real client is seen, before everything else so every request is counted.
 app.UseSiteStats();
 app.UseRouting();
+app.UseCors();
 app.UseRateLimiter();
 app.Use(async (ctx, next) =>
 {
