@@ -25,12 +25,21 @@
     <EmbeddedResource Remove="EstimationStation.Tests\**" />
   </ItemGroup>
 
-  <!-- rooms\ holds local test rooms (the app's data folder). Never publish it: uploading would put test rooms on
-       the live site and could overwrite a real room with the same name. -->
+  <!-- Room data, room media, and local backups belong to the installation that created them. -->
   <ItemGroup>
-    <Content Remove="rooms\**" />
-    <None Remove="rooms\**" />
+    <Content Remove="rooms\**;_assets\**;Backups\**" />
+    <None Remove="rooms\**;_assets\**;Backups\**" />
+    <Compile Remove="rooms\**;_assets\**;Backups\**" />
+    <EmbeddedResource Remove="rooms\**;_assets\**;Backups\**" />
   </ItemGroup>
+
+  <Target Name="RejectRuntimeDataInPublish" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <RuntimeDataInPublish Include="@(ResolvedFileToPublish)"
+          Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ResolvedFileToPublish.RelativePath)', '(?i)^(rooms|_assets|Backups)[/\\]'))" />
+    </ItemGroup>
+    <Error Condition="'@(RuntimeDataInPublish)' != ''" Text="The publish package includes local room data, media, or backups." />
+  </Target>
 
   <!-- Word-list data (Re-Enable validity dictionary, NGSL common/defined words) loaded once
        at startup by Services/WordListService.cs — must ship next to the app binary. -->
