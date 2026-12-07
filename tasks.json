@@ -1,0 +1,1170 @@
+{
+ "next": {
+  "ESTIMATION": 97
+ },
+ "tasks": [
+  {
+   "id": "ESTIMATION-1",
+   "title": "Back up live data now and regularly",
+   "notes": "Back up live data now and regularly: rooms are JSON files in a rooms folder and media in _assets , both INSIDE the app folder, not in App_Data. If an upload replaces the whole folder, every room is gone. Download rooms and _assets from IONOS; later move under App_Data (needs your OK, existing users\u0027 data).",
+   "status": "open",
+   "tags": [
+    "priority",
+    "high"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-3 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L84)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-2",
+   "title": "Exclude Backups\\** from publish (old September copy of the app, 7 room files, nested web.config can cause IIS errors \u2026",
+   "notes": "Publish exclusion done in a6dc7cc; still to do: delete dict/nul (reserved device name) from disk.",
+   "status": "open",
+   "tags": [
+    "priority"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-4 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L85)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-3",
+   "title": "Rename the NYT-trademarked game names (\u0027Wordle\u0027 registered, \u0027Spelling Bee\u0027, \u0027Connections\u0027",
+   "notes": "Rename the NYT-trademarked game names (\u0027Wordle\u0027 registered, \u0027Spelling Bee\u0027, \u0027Connections\u0027; Views/Home/Index.cshtml:254\u2013268 and What\u0027s New): e.g. \u0027Five Letters\u0027, \u0027Letter Hive\u0027, \u0027Four Groups\u0027. Also \u0027Jeopardy\u0027 and \u0027Jaws\u0027 timer themes in audio.js to \u0027Quiz countdown\u0027 and \u0027Shark approach\u0027. Leave old What\u0027s New entries.",
+   "status": "done",
+   "tags": [
+    "priority"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-5 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L86)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "5bf60f4"
+  },
+  {
+   "id": "ESTIMATION-4",
+   "title": "Record or replace the music and word-list sources (see Licences)",
+   "notes": "Record or replace the music and word-list sources (see Licences).",
+   "status": "open",
+   "tags": [
+    "priority"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-6 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L87)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-5",
+   "title": "Commit three months of work (62 files)",
+   "notes": "Commit three months of work (62 files).",
+   "status": "done",
+   "tags": [
+    "priority"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-7 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L88)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "d75223c"
+  },
+  {
+   "id": "ESTIMATION-6",
+   "title": "Anyone could create unlimited rooms by joining any name",
+   "notes": "Anyone could create unlimited rooms by joining any name; each writes a file; each room can hold 60 MB of media. FIXED IN SOURCE (not uploaded): a new room name at most 20 times per hour per IP and 500 per hour overall ( Limits:NewRoomsPerIpPerHour , Limits:NewRoomsPerHour ); total media capped at 5 GB ( Limits:MediaMaxMegabytes ). Still to check: how long the cleanup service keeps empty/expired rooms. SEC, SR",
+   "status": "done",
+   "tags": [
+    "security",
+    "high"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-8 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L94)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "20504c6"
+  },
+  {
+   "id": "ESTIMATION-7",
+   "title": "No rate limiting anywhere, no CSP or security headers",
+   "notes": "No rate limiting anywhere, no CSP or security headers; media endpoints have no login by design, so anyone who knows or guesses a room name can list, upload to and delete that room\u0027s media. FIXED IN SOURCE: rate limiter (uploads and deletes 20 per minute per IP, reads 600, live-connection setup 120), nosniff and referrer headers. NOT DONE: room PIN for media, CSP. Require the room PIN (when set) for media; add CSP (test first; staged plan below).\n[Partly: headers added; full CSP still needs the inline handlers moved]",
+   "status": "done",
+   "tags": [
+    "security",
+    "high"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-9 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L95)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "20504c6"
+  },
+  {
+   "id": "ESTIMATION-8",
+   "title": "Sign-in/room data",
+   "notes": "Sign-in/room data: no CSP (482 inline on\u2026= handlers, 9 inline script blocks, images from four hosts, Google Fonts). Stage 1 now: object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027; img-src \u0027self\u0027 data: blob: https://flagcdn.com https://api.dicebear.com https://robohash.org https://unavatar.io enforced, plus the full target policy as Content-Security-Policy-Report-Only . Stage 2: one click listener per panel reading data-action ; scripts into files; script-src \u0027self\u0027 . Stage 3: Trusted Types in report-only ( require-trusted-types-for \u0027script\u0027 ) to list every innerHTML write. M\u2013L SD\n[Partly: headers added; full CSP still needs the inline handlers moved]",
+   "status": "done",
+   "tags": [
+    "security"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-10 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L96)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "cdec8b2"
+  },
+  {
+   "id": "ESTIMATION-9",
+   "title": "Upload size capped (15 MB per file, 60 MB per room, oldest evicted)",
+   "notes": "Upload size capped (15 MB per file, 60 MB per room, oldest evicted); type checked against first bytes (png, jpeg, gif, webp, mp4, webm); files stored as sent, not re-encoded. Acceptable; re-encoding images would remove metadata but is optional. SEC",
+   "status": "done",
+   "tags": [
+    "security"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-11 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L97)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-10",
+   "title": "The live connection accepts messages up to 1 MB and broadcasts them (custom audio)",
+   "notes": "The live connection accepts messages up to 1 MB and broadcasts them (custom audio); sounds, reactions and audio are throttled per connection but other messages are not. Optional general per-connection limit.",
+   "status": "open",
+   "tags": [
+    "security"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-13 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L99)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-11",
+   "title": "Avatars load from api.dicebear.com, robohash.org, unavatar.io and flags from flagcdn.com",
+   "notes": "Avatars load from api.dicebear.com, robohash.org, unavatar.io and flags from flagcdn.com: every room member\u0027s address goes to four third parties, none named in a privacy page. Generate DiceBear avatars in the browser (library is client-side; keep CC BY credits), self-host the flags, name the rest.",
+   "status": "open",
+   "tags": [
+    "security"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-14 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L100)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-12",
+   "title": "A room named con , nul or com1 becomes a reserved Windows file name and may fail to save",
+   "notes": "A room named con , nul or com1 becomes a reserved Windows file name and may fail to save. Prefix room file names or reject those names.",
+   "status": "done",
+   "tags": [
+    "security"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-15 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L101)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "f98a534"
+  },
+  {
+   "id": "ESTIMATION-13",
+   "title": "Counts",
+   "notes": "Counts: gradients 57, glows 24, glass blur 4, hover lifts 45, animations 108 (only 3 reduced-motion rules), !important 112, stock Tailwind colours 224, inline styles written by scripts 1,032, style attributes 436. Remove hover lifts, card glows, purple gradients in lobby and dialogs, emoji in buttons and tabs, ambient animations. Celebration effects can stay as content (off for reduced motion).",
+   "status": "open",
+   "tags": [
+    "ui",
+    "high"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-17 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L110)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-14",
+   "title": "Dark-mode colour leaks",
+   "notes": "Dark-mode colour leaks: scripts write Tailwind greys (#374151, #6b7280, #9ca3af) into built HTML, so dark text lands on dark panels in dark themes. Classes using theme variables; CI check that fails on #[0-9a-f]{6} in .js files.",
+   "status": "open",
+   "tags": [
+    "ui"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-18 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L111)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-15",
+   "title": "Phone lobby",
+   "notes": "Phone lobby: logo with curved lettering fills about a quarter of the screen; header says \u0027EstimationStation\u0027; emoji tabs (\u2728 Create Room, \uD83D\uDEAA Join Room); Create and Join each appear twice on the home page; nothing says what the app does; no footer or privacy link; menu button instead of a bottom bar. Logo 72\u201396 px on phones; \u0027Estimation Station\u0027; plain tab labels; two lines under the form (\u0027Share the room link. Everyone votes in secret, then the cards turn over together.\u0027); family footer.",
+   "status": "open",
+   "tags": [
+    "ui"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-19 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L112)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-16",
+   "title": "Copy now \u0027EstimationStation \u00B7 Collaborative Planning Poker for your team\u0027",
+   "notes": "Copy now \u0027EstimationStation \u00B7 Collaborative Planning Poker for your team\u0027. \u0027Estimation Station \u00B7 Planning poker for your team. Free, no sign-up.\u0027",
+   "status": "done",
+   "tags": [
+    "ui"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-20 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L113)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "32986d6"
+  },
+  {
+   "id": "ESTIMATION-17",
+   "title": "Does not start from the system light/dark setting",
+   "notes": "Does not start from the system light/dark setting; 0 :focus-visible rules; no skip link; no width toggle noted; not many reduced-motion rules.",
+   "status": "open",
+   "tags": [
+    "ui"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-21 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L114)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-18",
+   "title": "Home HTML is 439 KB mostly inline script",
+   "notes": "Home HTML is 439 KB mostly inline script; 38 MB of web assets including background music; 2.2 MB of PNG/JPEG artwork with no WebP. Move scripts into cached files; load music on demand; convert artwork.",
+   "status": "done",
+   "tags": [
+    "ui"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-22 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L115)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "da22486"
+  },
+  {
+   "id": "ESTIMATION-19",
+   "title": "Fixed \u0027What\u0027s New\u0027 entries live inline in the layout",
+   "notes": "Fixed \u0027What\u0027s New\u0027 entries live inline in the layout: split settings dialogs, What\u0027s New list and modals into partials; keep What\u0027s New on the About tab but read entries from a JSON file.",
+   "status": "open",
+   "tags": [
+    "ui"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-23 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L116)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-20",
+   "title": "Escape functions",
+   "notes": "Escape functions: ten separate ones, one ( _escIcon ) skips quotes. Single front-end escaping helper (ReflectionStation\u0027s h() , esc() , event delegation).",
+   "status": "open",
+   "tags": [
+    "ui"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-24 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L117)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-21",
+   "title": "Background music",
+   "notes": "Background music: lofi.mp3 8.7 MB (SoundHelix), cafe.mp3 3.3 MB and rain.mp3 0.2 MB (downloaded Freesound previews) are not in OPEN-SOURCE-CREDITS.txt ; Freesound licences are per sound and some are NC. models/chairs/office.glb has no credit. Record where each came from and its licence, or replace with CC0 recordings. Tip link: verify before enabling.",
+   "status": "open",
+   "tags": [
+    "licence"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-26 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L124)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-22",
+   "title": "NGSL word list with definitions ( Data/wordlists/ngsl.tsv , published) is CC BY-SA 4.0 (check version)",
+   "notes": "NGSL word list with definitions ( Data/wordlists/ngsl.tsv , published) is CC BY-SA 4.0 (check version): credit it; lists adapted from it stay CC BY-SA.",
+   "status": "open",
+   "tags": [
+    "licence"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-27 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L125)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-23",
+   "title": "Other credits missing",
+   "notes": "Other credits missing: Re-Enable word list (MIT), three.js (MIT), KayKit models (CC0), Share Tech Mono and other Google Fonts (OFL). Avatar services are credited (DiceBear styles CC BY 4.0, RoboHash CC BY 4.0, Unavatar MIT).",
+   "status": "open",
+   "tags": [
+    "licence"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-28 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L126)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-24",
+   "title": "Name who receives visitors\u0027 addresses in the privacy page",
+   "notes": "Name who receives visitors\u0027 addresses in the privacy page: DiceBear, RoboHash, Unavatar, flagcdn, Google Fonts.",
+   "status": "open",
+   "tags": [
+    "licence"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-29 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L127)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-25",
+   "title": "Real users",
+   "notes": "Real users: migrations or moving rooms under App_Data need explicit approval. Do the move with a short notice and a final copy; lower DNS TTL a day before any VPS move (last site to move). SR, SD",
+   "status": "open",
+   "tags": [
+    "engineering",
+    "hosting",
+    "high"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-30 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L133)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-26",
+   "title": "Front end",
+   "notes": "Front end: one escape helper instead of ten; event delegation instead of 482 inline handlers; classes instead of 1,032 inline style writes; split room.js and PokerHub.cs by feature (room, games, retro, stand-up). Makes the CSP possible. M\u2013L SD",
+   "status": "open",
+   "tags": [
+    "engineering",
+    "hosting"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-32 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L135)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-27",
+   "title": "Eight word puzzles live inside the estimation room",
+   "notes": "Eight word puzzles live inside the estimation room. Move them to a separate puzzle site (AlwaysPuzzled) to simplify the room.",
+   "status": "open",
+   "tags": [
+    "engineering",
+    "hosting"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-33 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L136)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-28",
+   "title": "EstimationStation/dict holds ZIPs, a spreadsheet, a 1990s makelist.exe and a second stray nul file next to the lists \u2026",
+   "notes": "EstimationStation/dict holds ZIPs, a spreadsheet, a 1990s makelist.exe and a second stray nul file next to the lists the app loads ( Data/wordlists ). Move the sources out (move, don\u0027t delete).",
+   "status": "open",
+   "tags": [
+    "engineering",
+    "hosting"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-34 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L137)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-29",
+   "title": "Estimation and ReflectionStation both implement retros",
+   "notes": "Retros linked via fc2fcdb; README is still a one-liner.",
+   "status": "open",
+   "tags": [
+    "engineering",
+    "hosting"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-35 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L138)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-30",
+   "title": "Simple mode",
+   "notes": "Simple mode: hide games, pets and the 3D room for teams that only estimate (about 100 live actions now). S\u2013M SR",
+   "status": "done",
+   "tags": [
+    "idea"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-37 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L145)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "6269a07"
+  },
+  {
+   "id": "ESTIMATION-31",
+   "title": "Azure DevOps and GitHub Issues import like the Jira import",
+   "notes": "Azure DevOps and GitHub Issues import like the Jira import; tokens never stored or logged; outbound proxy.",
+   "status": "done",
+   "tags": [
+    "idea"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-38 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L146)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "fdd5d85"
+  },
+  {
+   "id": "ESTIMATION-32",
+   "title": "Room export and import",
+   "notes": "Room export and import: host downloads stories and settings; doubles as a backup.",
+   "status": "done",
+   "tags": [
+    "idea"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-39 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L147)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "a624781"
+  },
+  {
+   "id": "ESTIMATION-33",
+   "title": "Accessibility pass",
+   "notes": "Accessibility pass: vote and reveal announced to screen readers, keyboard-only voting.",
+   "status": "open",
+   "tags": [
+    "idea"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-40 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L148)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-34",
+   "title": "Saved room presets (deck, timers, settings) if templates do not already cover it",
+   "notes": "Saved room presets (deck, timers, settings) if templates do not already cover it. S\u2013M SR",
+   "status": "done",
+   "tags": [
+    "idea"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-41 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L149)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "5993c6d"
+  },
+  {
+   "id": "ESTIMATION-35",
+   "title": "Rejoin as me on this device (falls out of the participant-key fix)",
+   "notes": "Rejoin as me on this device (falls out of the participant-key fix).",
+   "status": "done",
+   "tags": [
+    "idea"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-42 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L150)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "9760c2a"
+  },
+  {
+   "id": "ESTIMATION-36",
+   "title": "Slack and Teams posting of results through an incoming-webhook URL (allow only Slack and Microsoft hosts",
+   "notes": "Slack and Teams posting of results through an incoming-webhook URL (allow only Slack and Microsoft hosts; outbound proxy).",
+   "status": "done",
+   "tags": [
+    "idea"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-43 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L151)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "9ea9e63"
+  },
+  {
+   "id": "ESTIMATION-37",
+   "title": "Print-ready \u0027join this room\u0027 QR cards",
+   "notes": "Print-ready \u0027join this room\u0027 QR cards; web push (\u0027your room is starting\u0027); Jira push (shared with ReflectionStation actions).",
+   "status": "done",
+   "tags": [
+    "idea"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-44 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L152)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "218f2d1"
+  },
+  {
+   "id": "ESTIMATION-38",
+   "title": "AlwaysPuzzled daily puzzle site reusing the eight generators and Re-Enable word list",
+   "notes": "AlwaysPuzzled daily puzzle site reusing the eight generators and Re-Enable word list.",
+   "status": "done",
+   "tags": [
+    "idea"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md ESTIMA-45 (Docs\\Reviewed\\Docs\\site-estimationstation.html:L153)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "b5a2eaa"
+  },
+  {
+   "id": "ESTIMATION-39",
+   "title": "AB Image upload with crop/pan/zoom",
+   "notes": "AB Image upload with crop/pan/zoom: Deferred.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-120 (EstimationStation\\FEATURE-PLAN-6.0.md:L23)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "e554298"
+  },
+  {
+   "id": "ESTIMATION-40",
+   "title": "J Mobile experience (stories bottom sheet, vote tap targets, lite mode)",
+   "notes": "J Mobile experience (stories bottom sheet, vote tap targets, lite mode): Deferred.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-121 (EstimationStation\\FEATURE-PLAN-6.0.md:L24)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "f00bccb"
+  },
+  {
+   "id": "ESTIMATION-41",
+   "title": "K Room persistence (JSON file per room, survive restart, 7-day TTL)",
+   "notes": "K Room persistence (JSON file per room, survive restart, 7-day TTL): Deferred.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-122 (EstimationStation\\FEATURE-PLAN-6.0.md:L25)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "1d2c458"
+  },
+  {
+   "id": "ESTIMATION-42",
+   "title": "AP2 collaborative pixel-art room icon designer",
+   "notes": "AP2 collaborative pixel-art room icon designer: future.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-123 (EstimationStation\\FEATURE-PLAN-6.0.md:L27)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "8489ce6"
+  },
+  {
+   "id": "ESTIMATION-43",
+   "title": "Azure DevOps / Linear import",
+   "notes": "Azure DevOps / Linear import: \u0022revisit if demand emerges\u0022.",
+   "status": "dropped",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-124 (EstimationStation\\FEATURE-PLAN-6.0.md:L69)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-44",
+   "title": "Phase C2 humanoid glTF avatars",
+   "notes": "Phase C2 humanoid glTF avatars: deferred, implement only on explicit request.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-125 (EstimationStation\\Feature6_Fable5.md:L552)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "fcabfb7"
+  },
+  {
+   "id": "ESTIMATION-45",
+   "title": "P11 follow-up partial",
+   "notes": "P11 follow-up partial: gaming/beanbag/throne chairs still primitives (no style-matched CC0 models).",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-126 (EstimationStation\\Feature6_Fable5.md:L489)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "e0dba63"
+  },
+  {
+   "id": "ESTIMATION-46",
+   "title": "Deliberately deferred/out of scope",
+   "notes": "Deliberately deferred/out of scope: touch joystick/gamepad (later done, L488, code-complete but no hardware test).",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-127 (EstimationStation\\Feature6_Fable5.md:L582-583)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-47",
+   "title": "P3 connection-loss visibility/reconnect",
+   "notes": "P3 connection-loss visibility/reconnect: unverified, needs live test.",
+   "status": "dropped",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-128 (EstimationStation\\Feature9_Fable5.md:L975)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-48",
+   "title": "P4 stop idle walk broadcasts",
+   "notes": "P4 stop idle walk broadcasts: unverified, needs live test.",
+   "status": "dropped",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-129 (EstimationStation\\Feature9_Fable5.md:L1034)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-49",
+   "title": "P5 cameras never inside geometry",
+   "notes": "P5 cameras never inside geometry: unverified, needs live test.",
+   "status": "dropped",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-130 (EstimationStation\\Feature9_Fable5.md:L1080)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-50",
+   "title": "P7 walk-mode exits/toolbar dismissal",
+   "notes": "P7 walk-mode exits/toolbar dismissal: unverified, needs live test.",
+   "status": "dropped",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-131 (EstimationStation\\Feature9_Fable5.md:L1182)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-51",
+   "title": "P8 phantom \u0022Error loading video",
+   "notes": "P8 phantom \u0022Error loading video: MediaError\u0022: unverified, needs live test.",
+   "status": "dropped",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-132 (EstimationStation\\Feature9_Fable5.md:L1221)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-52",
+   "title": "P9 polish cluster",
+   "notes": "P9 polish cluster: unverified, needs live test.",
+   "status": "dropped",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-133 (EstimationStation\\Feature9_Fable5.md:L1257)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-53",
+   "title": "P10 \u0022Edit layout\u0022 mode gate",
+   "notes": "P10 \u0022Edit layout\u0022 mode gate: unverified, needs live test.",
+   "status": "dropped",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-134 (EstimationStation\\Feature9_Fable5.md:L1300)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-54",
+   "title": "AB1-4, J1-4 and K1-6 are unbuilt (deferred)",
+   "notes": "AB1-4, J1-4 and K1-6 are unbuilt (deferred); decide whether to build. K (room persistence) matters because EstimationStation has real users.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-136 (EstimationStation\\impl\\v5-impl-09-hard-items.md:L3490-3880)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-55",
+   "title": "AB5 Season background image import (deferred from AA4)",
+   "notes": "AB5 Season background image import (deferred from AA4).",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-138 (EstimationStation\\plans\\FEATURE-PLAN-6.0-AB.md:L46)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "c25f293"
+  },
+  {
+   "id": "ESTIMATION-56",
+   "title": "AB6 Custom seasonal theme builder (deferred from AA9)",
+   "notes": "AB6 Custom seasonal theme builder (deferred from AA9).",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-139 (EstimationStation\\plans\\FEATURE-PLAN-6.0-AB.md:L57)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "c25f293"
+  },
+  {
+   "id": "ESTIMATION-57",
+   "title": "7 verification boxes unticked",
+   "notes": "7 verification boxes unticked; feature unbuilt.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-140 (EstimationStation\\plans\\FEATURE-PLAN-6.0-AB.md:L1-535)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-58",
+   "title": "Open question",
+   "notes": "Open question: where the room icon is stored long-term (room JSON base64, uploads folder, or memory).",
+   "status": "open",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-149 (EstimationStation\\plans\\FEATURE-PLAN-6.0-AP.md:L53)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-59",
+   "title": "Open question",
+   "notes": "Open question: should the icon survive a restart (depends on room persistence, Group K).",
+   "status": "open",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-150 (EstimationStation\\plans\\FEATURE-PLAN-6.0-AP.md:L54)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-60",
+   "title": "Open question",
+   "notes": "Open question: strip EXIF metadata from uploaded images?",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-151 (EstimationStation\\plans\\FEATURE-PLAN-6.0-AP.md:L55)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-61",
+   "title": "6 verification boxes unticked (AP1 upload/picker/favicon, AP2 sync, build)",
+   "notes": "6 verification boxes unticked (AP1 upload/picker/favicon, AP2 sync, build).",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-152 (EstimationStation\\plans\\FEATURE-PLAN-6.0-AP.md:L61-66)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "8489ce6"
+  },
+  {
+   "id": "ESTIMATION-62",
+   "title": "J unbuilt",
+   "notes": "J unbuilt; 6 verification boxes unticked.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-155 (EstimationStation\\plans\\FEATURE-PLAN-6.0-J.md:L1-42)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "f00bccb"
+  },
+  {
+   "id": "ESTIMATION-63",
+   "title": "K status \u0022Investigation\u0022",
+   "notes": "K status \u0022Investigation\u0022: unknown whether room persistence was built (REVIEW-2026-07-08 L11,L49 refer to persisted room files and RoomCleanupService).",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-156 (EstimationStation\\plans\\FEATURE-PLAN-6.0-K.md:L8)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "1d2c458"
+  },
+  {
+   "id": "ESTIMATION-64",
+   "title": "README says only \u0022Planning poker\u0022",
+   "notes": "README says only \u0022Planning poker\u0022; write a proper README (setup, hosting, real users, licences).",
+   "status": "open",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-157 (EstimationStation\\README.md:L1-2)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-65",
+   "title": "A1 (red) Kick/timeout/idle removal never frees server-side chair claim (ghost avatars)",
+   "notes": "A1 (red) Kick/timeout/idle removal never frees server-side chair claim (ghost avatars).",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-158 (EstimationStation\\REVIEW-2026-07-08.md:L9)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-66",
+   "title": "A2 transient duplicate on rejoin (cosmetic)",
+   "notes": "A2 transient duplicate on rejoin (cosmetic).",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-159 (EstimationStation\\REVIEW-2026-07-08.md:L15)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-67",
+   "title": "A3 ParticipantJoined client handler has no dedupe",
+   "notes": "A3 ParticipantJoined client handler has no dedupe.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-160 (EstimationStation\\REVIEW-2026-07-08.md:L18)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-68",
+   "title": "A4 same-name takeover removes a live user with the same display name",
+   "notes": "A4 same-name takeover removes a live user with the same display name.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-161 (EstimationStation\\REVIEW-2026-07-08.md:L21)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-69",
+   "title": "B1 (red) Culture-dependent vote parsing in CalculateStats / FindShameParticipantId",
+   "notes": "B1 (red) Culture-dependent vote parsing in CalculateStats / FindShameParticipantId.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-162 (EstimationStation\\REVIEW-2026-07-08.md:L26)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-70",
+   "title": "B2 (red) BuildRoomState returns lazy LINQ over mutable collections (serialisation race)",
+   "notes": "B2 (red) BuildRoomState returns lazy LINQ over mutable collections (serialisation race).",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-163 (EstimationStation\\REVIEW-2026-07-08.md:L29)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-71",
+   "title": "B3 unlocked Participants reads race with locked mutations",
+   "notes": "B3 unlocked Participants reads race with locked mutations.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-164 (EstimationStation\\REVIEW-2026-07-08.md:L32)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-72",
+   "title": "B4 SetCurrentStory half-resets the round",
+   "notes": "B4 SetCurrentStory half-resets the round.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-165 (EstimationStation\\REVIEW-2026-07-08.md:L35)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-73",
+   "title": "B5 WhiteboardDraw never marks the room dirty",
+   "notes": "B5 WhiteboardDraw never marks the room dirty.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-166 (EstimationStation\\REVIEW-2026-07-08.md:L38)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-74",
+   "title": "B6 ExecuteSettingChange(\u0022estimateSet\u0022) can throw KeyNotFoundException",
+   "notes": "B6 ExecuteSettingChange(\u0022estimateSet\u0022) can throw KeyNotFoundException.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-167 (EstimationStation\\REVIEW-2026-07-08.md:L41)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-75",
+   "title": "B7 vote and custom estimate values unvalidated (length/count caps)",
+   "notes": "B7 vote and custom estimate values unvalidated (length/count caps).",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-168 (EstimationStation\\REVIEW-2026-07-08.md:L44)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-76",
+   "title": "B8 in-memory rooms never evicted",
+   "notes": "B8 in-memory rooms never evicted; deleted rooms can resurrect.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-169 (EstimationStation\\REVIEW-2026-07-08.md:L48)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-77",
+   "title": "B9 minor server items",
+   "notes": "B9 minor server items: sync save on hub thread; PIN bypass once room is empty; SetRoomPin with no host; PIN format validation; Jira search pagination and deprecated endpoint; permission checks on reveal/reset/etc.; yaw clamp.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-170 (EstimationStation\\REVIEW-2026-07-08.md:L51-59)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-78",
+   "title": "C1 (red) Sound settings key chaos",
+   "notes": "C1 (red) Sound settings key chaos: several mute/sound-preference features are no-ops.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-171 (EstimationStation\\REVIEW-2026-07-08.md:L63)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-79",
+   "title": "C2 (red) _RS3D_VERSION cache-bust not bumped for pending room-scene-3d.js changes (also your cache-version rule)",
+   "notes": "Built in 7e8f946; verify _RS3D_VERSION was bumped after later room-scene-3d.js changes.",
+   "status": "open",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-172 (EstimationStation\\REVIEW-2026-07-08.md:L75)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-80",
+   "title": "C3 lobby PIN saved under raw room name, read under normalised name",
+   "notes": "C3 lobby PIN saved under raw room name, read under normalised name.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-173 (EstimationStation\\REVIEW-2026-07-08.md:L78)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-81",
+   "title": "C4 private reactions lose the sender name",
+   "notes": "C4 private reactions lose the sender name.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-174 (EstimationStation\\REVIEW-2026-07-08.md:L81)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-82",
+   "title": "C5 stale selected card after reconnect/RoomState",
+   "notes": "C5 stale selected card after reconnect/RoomState.",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-175 (EstimationStation\\REVIEW-2026-07-08.md:L84)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-83",
+   "title": "C6 minor client items (wgt-test.js ships in production",
+   "notes": "C6 minor client items (wgt-test.js ships in production; settingsResetAll wipes Jira credentials; blocking alert()).",
+   "status": "done",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-176 (EstimationStation\\REVIEW-2026-07-08.md:L87-96)",
+   "created": "2026-12-06",
+   "doneOn": "2026-12-06",
+   "doneCommit": "7e8f946"
+  },
+  {
+   "id": "ESTIMATION-84",
+   "title": "D security callouts",
+   "notes": "Still open: Jira token in localStorage; 1 MB hub audio relay unlimited. X-Forwarded trust fixed in 383ebe8.",
+   "status": "open",
+   "tags": [
+    "from-docs"
+   ],
+   "source": "ArchiveDocs\\Docs\\OverallPlan20261102.md D-177 (EstimationStation\\REVIEW-2026-07-08.md:L99-101)",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-85",
+   "title": "Confirm the scheduled server backup covers rooms and _assets; record the last run; restore a room JSON and its media together in a scratch environment (ESTIMA-3/4/30)",
+   "status": "open",
+   "tags": [
+    "backup"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\20261206_LatestPlan.md Review 1",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-86",
+   "title": "Manual Feature 9 browser pass: blocked movement, camera at walls and other multiplayer acceptance; check live IONOS behaviour, production backup restore and third-party delivery",
+   "status": "open",
+   "tags": [
+    "testing"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\20261206_LatestPlan.md Review 2",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-87",
+   "title": "Deploy the matching ReflectionStation update and set the same ReflectionIntegration__SharedKey (32\u002B characters) on both apps to enable board creation from a room",
+   "status": "open",
+   "tags": [
+    "deploy"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\20261206_LatestPlan.md Later follow-ups",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-88",
+   "title": "Turn on full script enforcement once browser acceptance passes; optional broader hub throttling and image re-encoding (ESTIMA-8/9/10/13/15/32)",
+   "status": "open",
+   "tags": [
+    "security"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\20261206_LatestPlan.md Review 3",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-89",
+   "title": "Decide the scope of the mobile and interface work: smaller phone lobby, simpler Create/Join, theme variables, accessibility, hostname/redirect (J, ESTIMA-17-24/40)",
+   "status": "open",
+   "tags": [
+    "question",
+    "ui"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\20261206_LatestPlan.md Review 4",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-90",
+   "title": "Room Scene follow-ups: selective bloom, more character styles",
+   "status": "open",
+   "tags": [
+    "idea"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\20261206_LatestPlan.md Deferred",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-91",
+   "title": "Confirm which build IONOS serves and preserve the live rooms, _assets, Backups and App_Data folders on every upload",
+   "status": "open",
+   "tags": [
+    "deploy"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\20261206_LatestPlan.md Review 1 #2",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-92",
+   "title": "Source and attribution inventory and privacy-page work (ESTIMA-6/14/26-29)",
+   "status": "open",
+   "tags": [
+    "licence",
+    "privacy"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\20261206_LatestPlan.md Review 3 #2",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-93",
+   "title": "Verify the rebuilt deployment picks up shared SiteStats keys in App_Data/keys; fill the README with the Shared dependency and test/publish instructions (ESTIMA-7/16/31/34/35)",
+   "status": "open",
+   "tags": [
+    "deploy",
+    "docs"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\20261206_LatestPlan.md Review 3 #3",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-94",
+   "title": "Consolidate EstimationStation and ReflectionStation; Azure DevOps and Linear integrations are shelved",
+   "status": "open",
+   "tags": [
+    "idea"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\20261206_LatestPlan.md Deferred #2",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-95",
+   "title": "Check the 17 fixes in the 17 May 2026 issues list (season dates, card previews, search highlight, sidebar, vibe check clear) and fix what is still wrong",
+   "notes": "Old list, status unknown: check the code and drop what is done.\n\nFixes:\n1. Dates on Seasons tab should be in braces after Season date and only if not the same as the actual date, so for example 2nd Monm Oct is fine.  Dates for \u0022variable shoul;d also be added)\n2. Still have some custom - why cant these be customized?\n3. The cards in the visual preview dont actually represent the vote and participant cards\n4.Events and Particpant Card Backs are still wrong theme and dont collapse\n5.Move participant card backs to Visual (not part of theme) - we need to show front and back and be able to test flip animation on View tab\n6. search should highlight word\n7. Can we move search to top where export/import are?\n8. collapsible sections need to be clearer (different color heading and ideally an arrow to indicate collapsible)\n9. Edit Note/Delete Note (and likely other icons) are too far right, seem to being push right based on how large not is.\n10. Sidebar to lowest width can cause icons to disappear\n11. Star wars scroll color should be adjustable (and the text)\n12. Can we add more emojis to the picker?\n13. I cant find the active season status bar - AA1 doesnt appear to be done\n14. Add more keys for cards - allow arrow keys and/or \u003C\u003E to move to next card\n15. Add small inidcator to side bar to indicate it can be adjusted,\n16. Allow vibe check to be cleared (double click on selected unselects it and have a clear button)\n17. AA6 doesnt appear to have been completed\n\nDo P after Z/AA/AC/N",
+   "status": "open",
+   "tags": [
+    "unverified"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\OLD_IGNORE\\Issues20260517.txt whole file",
+   "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-96",
+   "title": "Check the 16 May 2026 next-steps list (card flip, card backs, seasons tab, Floor is Lava, image crop, settings search) and fix what is still wrong",
+   "notes": "Old list, status unknown: check the code and drop what is done.\n\nEnsure O6 also applies to season customizations including corner, particles and runner.\nOverride/Accept is not clear, it should indicate - add to story and accept (3) should change if override is 1\nTrying to change reveal code causes error:\n\nInvalidStateError: recognition has already started.\nLine 73\nvoice.js\n    _voiceRecog.onerror = function(e) {\n        if (e.error !== \u0027no-speech\u0027) console.warn(\u0027Voice error:\u0027, e.error);\n    };\n    _voiceRecog.onend = function() {\n        var cs = getVoiceSettings();\n        if (cs.enabled \u0026\u0026 _voiceActive) {\n            setTimeout(function() { if (_voiceActive) _voiceRecog.start(); }, 300);\n        }\n    };\nNeed a way to turn off listening mode - likely just click microphone\nAll icons and buttons should have hover text (change name/leave do not - check all)\nVoice activate reveal should be in audio\nAllow stories sidebar to be sized, minimum size should be for largest button text \u002B icon width.\nHover over buttons and drop downs in sidebar should also show full text in case its been made to small to see it all.\nPlay and delete buttons on story need hover text\nNotes for stories should be under story name and not on far right causing buttons to move left\nI\u0027m logged in as mark but its showing me as Unknown in session awards?\nCompact particpant cards test needs to show before/after as the checkbox is changed, or show both before/after in preview.  It should be moved to a new setting tab called Visual as it changes immediately and isnt saved with a theme (if it is saved with a theme, leave it where it is, but make it not immediate it will apply when the theme is saved).  Check others for similar\nThere needs to be a proper live view of an actual card and actual participant that changes as the settings are changed\nAdd a flip animation when a user votes and the card is \u0022turned over\u0022\nAdd search for settings\nIs \u0022how confident are you\u0022 popup a setting that can be toggled?\nEvents and Card Backs are not showing same style as Stories \u0026 Chat/Celebration Colors and they aren\u0027t collapsible.\nCard Backs should say Particpant Card Backs - when we say cards I assume we ment voting cards.\nWhen a user has voted the cards should flip over and they should have click change vote to flip them back over and vote - or they can click the back of a card, it will flip over to reveal the number, change the vote and the flip back to the card back.\nVote card backs should be able to be configured differently from particpant card backs\nCard backs and fronts should be shown in live prevew, along with button to test flip - with flip speeds configurable\nMore styles for card backs, including gradients and import image file.\nMake flip gap more obvious what it does, add test and visual confirmation of changes.\nFloor is lava test doesnt toggle to stop, just resets time\nFloor is lava color/countdown time changes dont apply to test and they should\nA button is needed to set all event checkboxes to off/on and reset everything to defaults.  This should be for every tab, maybe even at the top of settings it should allow you to turn everything off, turn everything on, reset everything to defaults, export settings/import settings to a file.\nSeasons tab should show current season that is active, and also season that would apply if all were active (e.g. if Labor Day was unchecked and it was Labor Day it would say Autumn (overriding Labor day)\nShow next season actual date next to date range unles it is a range or defined date)\nAutumn should say Fall/Autumn\nStar Wars day should have scrolling text that was iconic to the move where it scrolls up from the bottom.\nCan we get actual star wars characters to display?  Maybe we need an image import to allow use as emojis/images for seasons\nOcean Week shark and fish swim wrong way by default\nwe should be able to modify shark swim as to the image, the direction, and flip the image - not sure why this is consider complex?\nAdd test buttons to each season individual animation settings\navatar image uploads (and any image upload) should allow user to move the image and choose where it is cropped, and possibly even make it smaller so more fits or make it large so less fits.",
+   "status": "open",
+   "tags": [
+    "unverified"
+   ],
+   "source": "ArchiveDocs\\EstimationStation\\OLD_IGNORE\\NextSteps_20260516_4PM.txt whole file",
+   "created": "2026-12-06"
+  }
+ ]
+}
