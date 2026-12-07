@@ -1,35 +1,11 @@
 <div class="tab-pane fade h-100 overflow-auto p-3" id="tab-room" role="tabpanel">
     <p class="small text-muted mb-3">These are your own Room Scene settings: only you see them. Shared room settings (table, chairs, window view, furniture) are in the <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-action-click="open-room-designer">🏠 Room Designer</button>.</p>
 
-    <!-- View & interaction (personal — not shared with the room) -->
-    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#room-view-section">
-        🖥️ View &amp; interaction <span class="settings-section-chevron">▾</span>
-    </div>
-    <div id="room-view-section" class="collapse show mb-3">
-        <div class="row g-2 mt-1">
-            <div class="col-6">
-                <label class="form-label mb-1" for="rs-2d-style">2D view style</label>
-                <select id="rs-2d-style" class="form-select form-select-sm" data-action-change="update-config-17">
-                    <option value="topdown">⬇️ Top-down 3D (mirrors the 3D room)</option>
-                    <option value="flat">🗺️ Flat diagram</option>
-                </select>
-            </div>
-            <div class="col-6">
-                <label class="form-label mb-1" for="rs-dragmode">3D move / orbit control</label>
-                <select id="rs-dragmode" class="form-select form-select-sm" data-action-change="update-config-18">
-                    <option value="select">Click to select, then drag</option>
-                    <option value="doubleselect">Double-click to select, then drag</option>
-                    <option value="direct">Drag item to move (Shift+drag orbits)</option>
-                </select>
-            </div>
-        </div>
-    </div>
-
     <!-- Avatar customization (P13) -->
     <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#room-avatar-section">
         🤖 My avatar <span class="rs-note">(3D room)</span> <span class="settings-section-chevron">▾</span>
     </div>
-    <div id="room-avatar-section" class="collapse mb-3">
+    <div id="room-avatar-section" class="collapse show mb-3">
         <div class="row g-2 mt-1">
             <div class="col-12">
                 <label class="form-label mb-1" for="rs-avatar-character">Character</label>

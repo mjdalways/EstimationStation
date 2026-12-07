@@ -321,8 +321,6 @@
         'confirm': function (event) { if(confirm('Reset the room layout and design for everyone?')) window.RS3D && RS3D.resetRoom(); },
         'rs-room-icon-upload': function (event) { _rsRoomIconUpload && _rsRoomIconUpload(this); },
         'set-room-icon': function (event) { window.setRoomIcon && setRoomIcon(''); },
-        'update-config-17': function (event) { RoomScene.updateConfig({ twoDStyle: this.value }); },
-        'update-config-18': function (event) { RoomScene.updateConfig({ dragMode: this.value }); },
         'save-avatar3d-from-form': function (event) { saveAvatar3dFromForm(); },
         'save-avatar3d-from-form-2': function (event) { document.getElementById('rs-avatar-tint').disabled = this.checked; saveAvatar3dFromForm(); },
         'update-config-19': function (event) { window.RoomScene && RoomScene.updateConfig({ walkCameraMode: this.value }); },
