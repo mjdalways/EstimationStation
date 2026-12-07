@@ -162,7 +162,13 @@ window.THREE = THREE;
         _camera = (v === 'top') ? _orthoCam : _perspCam;
         var W = (_container && _container.clientWidth)  || 400;
         var H = (_container && _container.clientHeight) || 300;
-        if (v === 'top') _setOrthoFrustum(W, H);
+        if (v === 'top') {
+            // Always re-enter 2D from the standard overhead framing, so a camera left in a
+            // bad spot can be recovered by toggling 3D → 2D.
+            _orthoCam.position.set(0, 20, 0);
+            _orthoCam.zoom = 1;
+            _setOrthoFrustum(W, H);
+        }
         else { _perspCam.aspect = W / H; _perspCam.updateProjectionMatrix(); }
         _applyControls();
         _rescaleAllRobots();   // P6: robots built under the other view need the new view's scale
@@ -3625,7 +3631,13 @@ window.THREE = THREE;
         }
 
         // ── Hat / head accessory (P13) ──
-        (function buildHat(type) {
+        // Hats hang off their own group (not straight off the neck) so the humanoid swap,
+        // which hides the neck's robot meshes, keeps them; _applyHumanoid refits the group.
+        var hatGroup = new THREE.Group();
+        hatGroup.name = 'hatGroup';
+        hatGroup.userData.type = scene3d.hat;
+        neck.add(hatGroup);
+        (function buildHat(type, neck) {
             if (type === 'cap') {
                 var capTop = box(0.21, 0.07, 0.19, lm);
                 capTop.position.y = 0.255; neck.add(capTop);
@@ -3652,7 +3664,7 @@ window.THREE = THREE;
                     cup.rotation.z = Math.PI / 2; cup.position.set(side * 0.145, 0.12, 0); neck.add(cup);
                 });
             }
-        })(scene3d.hat);
+        })(scene3d.hat, hatGroup);
 
         // ── Arms ──
         function buildArm(side) {
@@ -3741,6 +3753,9 @@ window.THREE = THREE;
                 for (const child of joint.children) if (child.isMesh) child.visible = false;
                 joint.add(attached);
             }
+            // The humanoid's hair sits ~5 cm above the robot head box: lift the hat to fit.
+            const hat = j.neck.getObjectByName('hatGroup');
+            if (hat) hat.position.y = ({ cap: 0.05, crown: 0.045, antennaBobble: 0.045, headphones: 0.02 })[hat.userData.type] || 0;
             root.userData.humanoidFabric = coloredFabric;
         }).catch(() => { /* Keep the robot when the avatar asset is unavailable. */ });
     }
@@ -4811,6 +4826,22 @@ window.THREE = THREE;
         });
         if (!targetPos) return;
 
+        // 2D top-down: the ortho camera must stay overhead (its near/far planes only cover
+        // y≈0–3 from y=20) — the 3D framing below dropped it to head height, which drew
+        // nothing but grey. Pan over the person and zoom in instead.
+        if (_view === 'top') {
+            _flyTarget = {
+                startCam: _camera.position.clone(),
+                endCam: new THREE.Vector3(targetPos.x, _camera.position.y, targetPos.z),
+                startOrb: _controls.target.clone(),
+                endOrb: new THREE.Vector3(targetPos.x, _controls.target.y, targetPos.z),
+                startZoom: _orthoCam.zoom, endZoom: Math.max(_orthoCam.zoom, 2),
+                t: 0, dur: 0.8
+            };
+            _topFollow.suspended = true;   // don't drag the view back to my own avatar
+            return;
+        }
+
         _flyTarget = {
             startCam: _camera.position.clone(),
             endCam: new THREE.Vector3(targetPos.x + 0, targetPos.y + 1.9, targetPos.z + 2.6),
@@ -5339,6 +5370,10 @@ window.THREE = THREE;
                 var ease = 1 - Math.pow(1 - _flyTarget.t, 3);
                 _camera.position.lerpVectors(_flyTarget.startCam, _flyTarget.endCam, ease);
                 _controls.target.lerpVectors(_flyTarget.startOrb, _flyTarget.endOrb, ease);
+                if (_flyTarget.endZoom && _camera.isOrthographicCamera) {
+                    _camera.zoom = _flyTarget.startZoom + (_flyTarget.endZoom - _flyTarget.startZoom) * ease;
+                    _camera.updateProjectionMatrix();
+                }
                 if (_flyTarget.t >= 1.0) _flyTarget = null;
             }
             if (_controls) _controls.update();

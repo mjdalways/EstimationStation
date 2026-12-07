@@ -12,6 +12,12 @@
         'add-story': function (event) { addStory(); },
         'import-stories': function (event) { importStories(); },
         'open-settings-modal-4': function (event) { openSettingsModal('jira');return false; },
+        'open-settings-room-tab': function (event) {
+            var oc = document.getElementById('roomDesignerOffcanvas');
+            var inst = oc && window.bootstrap && bootstrap.Offcanvas.getInstance(oc);
+            if (inst) inst.hide();
+            openSettingsModal('room');
+        },
         'import-from-jira': function (event) { importFromJira(); },
         'manual-timer-toggle': function (event) { manualTimerToggle(); },
         'manual-timer-action': function (event) { manualTimerAction('reset'); },

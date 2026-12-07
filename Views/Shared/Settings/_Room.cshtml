@@ -1,4 +1,115 @@
 <div class="tab-pane fade h-100 overflow-auto p-3" id="tab-room" role="tabpanel">
-    <p class="small text-muted mb-3">Room Scene settings (table, chairs, window view, furniture, walk controls, and more) now live in the <strong>Room Designer</strong> — a side panel that stays open next to the live 3D room while you tweak it.</p>
-    <button type="button" class="btn btn-sm btn-primary" data-action-click="open-room-designer">🏠 Open room designer →</button>
+    <p class="small text-muted mb-3">These are your own Room Scene settings: only you see them. Shared room settings (table, chairs, window view, furniture) are in the <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-action-click="open-room-designer">🏠 Room Designer</button>.</p>
+
+    <!-- View & interaction (personal — not shared with the room) -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#room-view-section">
+        🖥️ View &amp; interaction <span class="settings-section-chevron">▾</span>
+    </div>
+    <div id="room-view-section" class="collapse show mb-3">
+        <div class="row g-2 mt-1">
+            <div class="col-6">
+                <label class="form-label mb-1" for="rs-2d-style">2D view style</label>
+                <select id="rs-2d-style" class="form-select form-select-sm" data-action-change="update-config-17">
+                    <option value="topdown">⬇️ Top-down 3D (mirrors the 3D room)</option>
+                    <option value="flat">🗺️ Flat diagram</option>
+                </select>
+            </div>
+            <div class="col-6">
+                <label class="form-label mb-1" for="rs-dragmode">3D move / orbit control</label>
+                <select id="rs-dragmode" class="form-select form-select-sm" data-action-change="update-config-18">
+                    <option value="select">Click to select, then drag</option>
+                    <option value="doubleselect">Double-click to select, then drag</option>
+                    <option value="direct">Drag item to move (Shift+drag orbits)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Avatar customization (P13) -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#room-avatar-section">
+        🤖 My avatar <span class="rs-note">(3D room)</span> <span class="settings-section-chevron">▾</span>
+    </div>
+    <div id="room-avatar-section" class="collapse mb-3">
+        <div class="row g-2 mt-1">
+            <div class="col-12">
+                <label class="form-label mb-1" for="rs-avatar-character">Character</label>
+                <select id="rs-avatar-character" class="form-select form-select-sm" data-action-change="save-avatar3d-from-form">
+                    <option value="robot">Robot</option>
+                    <option value="humanoid">Humanoid</option>
+                    <option value="astronaut">Astronaut</option>
+                    <option value="fox">Fox</option>
+                </select>
+            </div>
+            <div class="col-6">
+                <label class="form-label mb-1" for="rs-avatar-hat">Hat / accessory</label>
+                <select id="rs-avatar-hat" class="form-select form-select-sm" data-action-change="save-avatar3d-from-form">
+                    <option value="none">None</option>
+                    <option value="cap">🧢 Cap</option>
+                    <option value="antennaBobble">📡 Antenna bobble</option>
+                    <option value="crown">👑 Crown</option>
+                    <option value="headphones">🎧 Headphones</option>
+                </select>
+            </div>
+            <div class="col-6">
+                <label class="form-label mb-1" for="rs-avatar-eyes">Eyes</label>
+                <select id="rs-avatar-eyes" class="form-select form-select-sm" data-action-change="save-avatar3d-from-form">
+                    <option value="round">Round</option>
+                    <option value="visor">Visor</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex align-items-center gap-2 mt-1">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="rs-avatar-team-color"
+                        data-action-change="save-avatar3d-from-form-2" />
+                    <label class="form-check-label" for="rs-avatar-team-color">Use my team colour</label>
+                </div>
+                <input type="color" class="form-control form-control-sm form-control-color" id="rs-avatar-tint"
+                    style="width:2.4rem;" data-action-change="save-avatar3d-from-form" title="Robot body colour" />
+            </div>
+        </div>
+        <div class="rs-hint mt-2">Everyone in the Room Scene sees this character. Hats work on every character; the eye style is for the robot and fox.</div>
+    </div>
+
+    <!-- Walk controls (first / third person) -->
+    <div class="settings-section-header" data-bs-toggle="collapse" data-bs-target="#room-walk-section">
+        🚶 Walk controls <span class="rs-note">(3D room)</span> <span class="settings-section-chevron">▾</span>
+    </div>
+    <div id="room-walk-section" class="collapse">
+        <label class="form-label mt-2" for="rs-render-quality">Room Scene rendering quality</label>
+        <select id="rs-render-quality" class="form-select form-select-sm mb-2" data-action-change="set-room-render-quality">
+            <option value="reduced">Reduced</option>
+            <option value="standard">Standard</option>
+            <option value="high">High</option>
+        </select>
+        <label class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="rs-contact-shading" data-action-change="set-contact-shading" />
+            <span class="form-check-label">Contact shading in High 3D</span>
+        </label>
+        <div class="rs-hint mt-2 mb-2">In <strong>3D</strong>, click <strong>🚶 Walk</strong> (or press its key) to walk around. Move with the arrow keys, <strong>Alt</strong> to jump, <strong>Ctrl</strong> to crouch, <strong>E</strong> facing a chair to sit / furniture to grab, <strong>V</strong> to swap first/third person. Drag to look around. Esc to exit. To rebind, click an action then press the new key.</div>
+        <div class="mb-2 d-flex align-items-center gap-2 flex-wrap">
+            <label class="form-label mb-0" style="font-size:.76rem;min-width:80px;">Camera mode</label>
+            <select class="form-select form-select-sm" style="max-width:190px;" id="rs-walk-cam-mode"
+                data-action-change="update-config-19">
+                <option value="first">👁️ First person</option>
+                <option value="third">🎥 Third person</option>
+            </select>
+        </div>
+        <div class="mb-2 d-flex align-items-center gap-2 flex-wrap">
+            <label class="form-label mb-0" style="font-size:.76rem;min-width:80px;" for="rs-walk-speed">Walk speed</label>
+            <input type="range" id="rs-walk-speed" min="1.5" max="4.5" step="0.1" style="width:120px;"
+                data-action-change="update-config-20" />
+        </div>
+        <div class="mb-2 d-flex align-items-center gap-2 flex-wrap">
+            <label class="form-label mb-0" style="font-size:.76rem;min-width:80px;" for="rs-look-sensitivity">Look speed</label>
+            <input type="range" id="rs-look-sensitivity" min="0.002" max="0.012" step="0.001" style="width:120px;"
+                data-action-change="update-config-21" />
+            <div class="form-check form-switch mb-0 ms-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="rs-invert-y"
+                    data-action-change="update-config-22" />
+                <label class="form-check-label" for="rs-invert-y" style="font-size:.76rem;">Invert Y</label>
+            </div>
+        </div>
+        <div id="rs-keybinds" class="d-flex flex-wrap gap-2"></div>
+        <button type="button" class="btn btn-sm btn-link p-0 mt-2" data-action-click="rs-reset-key-binds">Reset to defaults</button>
+    </div>
 </div><!-- end tab-room -->

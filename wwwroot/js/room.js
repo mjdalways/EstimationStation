@@ -4246,7 +4246,8 @@ function toggleGamesMenu() {
 }
 window.toggleGamesMenu = toggleGamesMenu;
 (function() {
-    if (localStorage.getItem('es_gamesMenuCollapsed') === '1') _setGamesMenuCollapsed(true);
+    // Collapsed by default (the markup starts collapsed); expand only if the user opened it.
+    _setGamesMenuCollapsed(localStorage.getItem('es_gamesMenuCollapsed') !== '0');
 })();
 
 // ============================================================

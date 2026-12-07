@@ -1,6 +1,6 @@
 {
  "next": {
-  "ESTIMATION": 97
+  "ESTIMATION": 98
  },
  "tasks": [
   {
@@ -1165,6 +1165,14 @@
    ],
    "source": "ArchiveDocs\\EstimationStation\\OLD_IGNORE\\NextSteps_20260516_4PM.txt whole file",
    "created": "2026-12-06"
+  },
+  {
+   "id": "ESTIMATION-97",
+   "title": "Room Scene fixes: 2D grey on name click, personal settings to Settings \u003E Room, games collapsed by default, humanoid hats",
+   "status": "done",
+   "tags": [],
+   "created": "2026-12-07",
+   "doneOn": "2026-12-07"
   }
  ]
 }

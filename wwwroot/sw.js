@@ -1,5 +1,5 @@
 // EstimationStation Service Worker
-const CACHE_NAME = 'estimation-station-v11';
+const CACHE_NAME = 'estimation-station-v12';
 const STATIC_ASSETS = [
     '/css/site.css',
     '/js/site.js',

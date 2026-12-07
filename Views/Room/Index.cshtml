@@ -264,7 +264,7 @@
             <button class="btn btn-outline-secondary btn-sm w-100 mb-2" data-action-click="open-settings-modal-3" title="View all keyboard shortcuts">⌨️ Shortcuts Help <kbd class="btn-kb-hint">?</kbd></button>
         </div>
 
-        <div class="control-group" id="games-menu-section">
+        <div class="control-group collapsed" id="games-menu-section">
             <h6 class="control-title games-menu-header" data-action-click="toggle-games-menu" title="Collapse / expand games menu">
                 <span>🎮 Games</span>
                 <span class="games-menu-toggle-icon" id="gamesMenuToggleIcon">▾</span>
@@ -681,7 +681,7 @@
     // Manual cache-bust constant — bump when room-scene-3d.js (or its module-graph
     // dependencies under /lib/three/) changes; asp-append-version can't run inside
     // a dynamic import() specifier.
-    window._RS3D_VERSION = 'reduced-textures-1';
+    window._RS3D_VERSION = 'humanoid-hats-1';
     window._rs3dEnsure = (function () {
         var p = null;
         return function () {
